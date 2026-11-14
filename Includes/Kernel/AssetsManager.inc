@@ -10,6 +10,7 @@ AssetsManager
 .MemAllocation      EQU Bootloader.KernelMinimal.AssetsManager.MemAllocation        ; выделить участок памяти
 .MemAllocation.Wrap EQU Bootloader.KernelMinimal.AssetsManager.MemAllocation.Wrap   ; выделить участок памяти                                   (обёртка)
 .MemRelease         EQU Bootloader.KernelMinimal.AssetsManager.MemRelease           ; освободить ранее выделенный участок памяти
+.MemRelease.Wrap    EQU Bootloader.KernelMinimal.AssetsManager.MemRelease.Wrap  ; освободить ранее выделенный участок памяти                    (обёртка)
 .Release.Force      EQU Bootloader.KernelMinimal.AssetsManager.ClaerForce           ; освободить ранее занятую область данными в доступной ОЗУ  (принудительно)
 .ReleaseAsset       EQU Bootloader.KernelMinimal.AssetsManager.ReleaseAsset         ; освободить ранее загруженный ресурс
 .Allocation         EQU Bootloader.KernelMinimal.AssetsManager.Allocation           ; распределение ресурса

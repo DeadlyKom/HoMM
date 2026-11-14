@@ -12,6 +12,6 @@ Combat:         ; загрузка или возобновление "сраже
                 SET_PAGE_ASSETS                                                 ; включение страницы менеджера ресурсов
                 PRE_LAUNCH_CHECK ASSETS_ID_COMBAT                               ; проверка перед запуском ресурса
                 LOAD_OR_RESUME_ASSETS ASSETS_ID_COMBAT, Combat.Restore          ; загрузка или возобновление "сражения"
-.Page           DB #00                                                          ; страница расположения загруженого FAssets'а
+.Page           DB #00                                                          ; страница загруженного ресурса "сражения"
 
                 endif ; ~_MODULE_COMBAT_EXECUTE_
