@@ -3,8 +3,6 @@
                 define _GRAPHICS_HEXAGON_BUILD_INCLUDE_
 
                 module Build                                                    ; строения
-                
-
 
                 endmodule
 

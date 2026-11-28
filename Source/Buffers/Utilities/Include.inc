@@ -4,6 +4,7 @@
 
                 module Utilities
                 include "GetFogBit.asm"
+                include "GetSurface.asm"
                 include "GetAdrArrayByCoord.asm"
                 include "GetHextileIDByCoord.asm"
                 include "GetRenderBufferByIndex.asm"

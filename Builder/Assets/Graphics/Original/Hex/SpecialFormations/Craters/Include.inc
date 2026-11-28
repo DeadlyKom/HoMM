@@ -4,7 +4,6 @@
 
                 module Craters                                                  ; кратеры
 
-
                 endmodule
 
                 endif ; ~ _GRAPHICS_HEXAGON_CRATERS_INCLUDE_

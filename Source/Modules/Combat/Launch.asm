@@ -6,12 +6,12 @@
 ; In:
 ; Out:
 ; Corrupt:
-;   HL, DE, BC, AF, AF', IX
 ; Note:
 ;   ℹ️ адрес исполнения неизвестен
 ; -----------------------------------------
 Launch:         SAVE_ASSETS_PAGE Kernel.Modules.Combat.Page                     ; сохранение страницы загруженного ресурса
 
+                CALL Launch.LoadPreset                                          ; загрузка пресета поля "сражения"
                 CALL Launch.Deploy                                              ; развёртывание общего кода "сражения"
                 CALL Launch.Submodules                                          ; загрузка сабмодулей "сражения"
                 CALL Launch.ClearState                                          ; очистка временных состояний "сражения"

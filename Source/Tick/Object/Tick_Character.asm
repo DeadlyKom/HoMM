@@ -52,7 +52,6 @@ Character:      ; сохранить параметры текущего cadence
 
 Move.Init       CALL SetDistance
                 CALL Tick.Utils.Movement.UpdateEffectiveStepCost                ; рассчитать стоимость шага начального гекса
-
 Move            ; --------------------------------------------------------------
                 ; перемещение
 

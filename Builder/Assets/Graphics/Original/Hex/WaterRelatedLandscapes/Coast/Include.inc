@@ -4,7 +4,6 @@
 
                 module Coast                                                    ; морское побережье
 
-
                 endmodule
 
                 endif ; ~ _GRAPHICS_HEXAGON_COAST_INCLUDE_

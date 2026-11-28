@@ -15,9 +15,13 @@ BufferUtilities:
 .GetIndexRender.Wrap            EQU Page1.Buffer.Utilities.GetIndexRender.Wrap              ; определение индекса Render-буфера по координатам гексагона    (обёртка)
 .GetMapArrayAdr                 EQU Page1.Buffer.Utilities.GetMapArrayAdr                   ; получение адреса массива карты по координатам
 .GetMetaArrayAdr                EQU Page1.Buffer.Utilities.GetMetaArrayAdr                  ; получение адреса массива метаданных карты по координатам
-.GetHextileIDByCoord            EQU Page1.Buffer.Utilities.GetHextileIDByCoord              ; получение идентификатора гексагона по координатам
-.GetHextileIDByCoord.Wrap       EQU Page1.Buffer.Utilities.GetHextileIDByCoord.Wrap         ; получение идентификатора гексагона по координатам             (обёртка)
-.GetSurfaceStepCostByCoord.Wrap EQU Page1.Buffer.Utilities.GetSurfaceStepCostByCoord.Wrap   ; получение стоимости поверхности по координатам                (обёртка)
+.GetHextileID.ByCoord           EQU Page1.Buffer.Utilities.GetHextileID.ByCoord             ; получение идентификатора гексагона по координатам
+.GetHextileID.ByCoord.Wrap      EQU Page1.Buffer.Utilities.GetHextileID.ByCoord.Wrap        ; получение идентификатора гексагона по координатам             (обёртка)
+.GetSurfaceStepCostByCoord      EQU Page1.Buffer.Utilities.GetSurface.StepCost.ByCoord      ; получение стоимости поверхности по координатам
+.GetSurfaceStepCostByCoord.Wrap EQU Page1.Buffer.Utilities.GetSurface.StepCost.ByCoord.Wrap ; получение стоимости поверхности по координатам                (обёртка)
+.GetSurfaceProperty             EQU Page1.Buffer.Utilities.GetSurface.Property              ; получение полного свойства поверхности по координатам
+.GetSurfaceProperty.Wrap        EQU Page1.Buffer.Utilities.GetSurface.Property.Wrap         ; получение полного свойства поверхности по координатам         (обёртка)
+.GetSurface                     EQU Page1.Buffer.Utilities.GetSurface                       ; получение обоих байтов поверхности по координатам
 .UpdateHextile                  EQU Page1.Buffer.Hextile                                    ; обновление Render-буфера указанного гексогонального тайла
 .AdjRenderBufCol                EQU Page1.Buffer.AdjRenderBufCol                            ; корректировка столбцов рендер буфера
 .SpriteBound                    EQU Page1.Buffer.SpriteBound                                ; обновление Render-буфера указанного bound спрайта

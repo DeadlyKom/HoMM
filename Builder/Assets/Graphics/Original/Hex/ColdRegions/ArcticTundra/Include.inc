@@ -4,7 +4,6 @@
 
                 module ArcticTundra                                             ; арктическая тундра
 
-
                 endmodule
 
                 endif ; ~ _GRAPHICS_HEXAGON_ARCTIC_TUNDRA_INCLUDE_

@@ -295,13 +295,20 @@ TransferBudget: LD B, A                                                         
 ;         * TerrainDebuffScale
 ; -----------------------------------------
 UpdateEffectiveStepCost:
+                ; получить базовую стоимость поверхности по координатам объекта
                 LD E, (IX + FObject.Position.X.High)
                 LD D, (IX + FObject.Position.Y.High)
-                EXX
-                ; получить базовую стоимость поверхности по координатам объекта
-                CALL_IN_PAGE \
-                    Page.Page1, \
-                    BufferUtilities.GetSurfaceStepCostByCoord.Wrap              ; вызов функции - получение стоимости поверхности по координатам
+
+                ; -----------------------------------------
+                ; получение стоимости перемещения по координатам гексагона 
+                ; In:
+                ;   DE - координаты гексагона под объектом (D - y, E - x)
+                ; Out:
+                ;   A' - базовая стоимость DDA-шага для поверхности
+                ; Corrupt:
+                ;   HL, AF
+                ; -----------------------------------------
+                CALL_IN_PAGE Page.Page1, BufferUtilities.GetSurfaceStepCostByCoord.Wrap
                 EX AF, AF'
 
                 PUSH IX                                                         ; сохранить адрес объекта

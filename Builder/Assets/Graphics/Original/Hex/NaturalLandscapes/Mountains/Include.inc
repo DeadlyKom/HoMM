@@ -3,8 +3,6 @@
                 define _GRAPHICS_HEXAGON_MOUNTAINS_INCLUDE_
 
                 module Mountains                                                ; горы
-                
-                
 
                 endmodule
 

@@ -154,7 +154,7 @@ FAIDirector:
 
 1. читает `HextileID` из `Adr.Hextile`;
 2. получает `FMapSurface.Passability` через `Adr.SurfPassability`;
-3. выделяет `SURFACE_TYPE_MASK`;
+3. выделяет `SURFACE_DIST_TYPE_MASK`;
 4. определяет обычную поверхность, дорогу или поселение;
 5. записывает начальное упакованное значение в `Adr.DistanceMap`.
 
@@ -166,7 +166,7 @@ FAIDirector:
 111 — поселение
 ```
 
-Текущая тестовая таблица `DataBlock.HextileProperty` содержит поселения, но пока не содержит ни одного тайла с `SURFACE_TYPE_ROAD`.
+Текущая тестовая таблица `DataBlock.HextileProperty` содержит поселения, но пока не содержит ни одного тайла с `SURFACE_DIST_TYPE_ROAD`.
 До добавления временной или загружаемой дороги старший полубайт `DistanceMap` на тестовой карте будет оставаться равным `15`.
 
 ### Формирование расстояний

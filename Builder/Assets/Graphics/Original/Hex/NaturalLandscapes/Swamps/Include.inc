@@ -3,8 +3,6 @@
                 define _GRAPHICS_HEXAGON_SWAMPS_INCLUDE_
 
                 module Swamps                                                   ; болота
-                
-                
 
                 endmodule
 

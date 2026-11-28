@@ -21,7 +21,7 @@ Initialize:     ; инициализация
 .Loop           ; чтение типа поверхности текущего гексагона
                 LD E, (HL)                                                      ; индекс гексагона
                 LD A, (DE)                                                      ; чтение FMapSurface.Passability
-                AND SURFACE_TYPE_MASK
+                AND SURFACE_DIST_TYPE_MASK
 
                 ; обычные типы  → #FF   (DISTANCE_PACKED_FAR)
                 ; дорога        → #0F
@@ -29,7 +29,7 @@ Initialize:     ; инициализация
                 RES 7, H
                 LD (HL), DISTANCE_PACKED_FAR
 
-                SUB SURFACE_TYPE_ROAD
+                SUB SURFACE_DIST_TYPE_ROAD
                 JR C, .NextHextile                                              ; переход, если тип поверхности не является дорогой или поселением
 
                 ; выбор инструкции изменения нужного полубайта:

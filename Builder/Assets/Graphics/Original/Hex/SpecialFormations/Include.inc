@@ -3,8 +3,6 @@
                 define _GRAPHICS_HEXAGON_SPECIAL_FORMATIONS_INCLUDE_
 
                 module SpecialFormations                                        ; особые образования
-                
-
 
                 endmodule
 

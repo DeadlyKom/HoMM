@@ -4,7 +4,6 @@
 
                 module Snowfields                                               ; снеговые поля
 
-
                 endmodule
 
                 endif ; ~ _GRAPHICS_HEXAGON_SNOWFIELDS_INCLUDE_

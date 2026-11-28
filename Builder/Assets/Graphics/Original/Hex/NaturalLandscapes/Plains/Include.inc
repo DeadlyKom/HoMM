@@ -3,8 +3,6 @@
                 define _GRAPHICS_HEXAGON_PLAINS_INCLUDE_
 
                 module Plains                                                   ; равнины
-                
-                
 
                 endmodule
 

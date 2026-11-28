@@ -4,7 +4,6 @@
 
                 module LakesRivers                                              ; озёра/реки
 
-
                 endmodule
 
                 endif ; ~ _GRAPHICS_HEXAGON_LAKES_RIVERS_INCLUDE_

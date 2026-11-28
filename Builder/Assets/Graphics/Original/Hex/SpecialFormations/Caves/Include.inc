@@ -4,7 +4,6 @@
 
                 module Caves                                                    ; пещеры
 
-
                 endmodule
 
                 endif ; ~ _GRAPHICS_HEXAGON_CAVES_INCLUDE_

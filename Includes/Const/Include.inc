@@ -30,6 +30,7 @@
                 include "Item/Include.inc"
                 include "Event/Include.inc"
                 include "Input/Include.inc"
+                include "Combat/Include.inc"
                 include "Object/Include.inc"
                 include "Player/Include.inc"
                 include "Character/Include.inc"

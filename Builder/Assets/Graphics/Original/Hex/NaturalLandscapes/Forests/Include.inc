@@ -4,8 +4,6 @@
 
                 module Forests                                                  ; леса
 
-
-
                 endmodule
 
                 endif ; ~ _GRAPHICS_HEXAGON_FORESTS_INCLUDE_

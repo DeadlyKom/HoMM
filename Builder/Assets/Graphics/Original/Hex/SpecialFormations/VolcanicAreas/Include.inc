@@ -4,7 +4,6 @@
 
                 module VolcanicAreas                                            ; вулканические области
 
-
                 endmodule
 
                 endif ; ~ _GRAPHICS_HEXAGON_VOLCANIC_AREAS_INCLUDE_

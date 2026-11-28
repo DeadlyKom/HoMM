@@ -4,7 +4,6 @@
 
                 module Islands                                                  ; острова
 
-
                 endmodule
 
                 endif ; ~ _GRAPHICS_HEXAGON_ISLANDS_INCLUDE_

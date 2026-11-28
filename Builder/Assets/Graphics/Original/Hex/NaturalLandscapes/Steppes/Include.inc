@@ -3,8 +3,6 @@
                 define _GRAPHICS_HEXAGON_STEPPES_INCLUDE_
 
                 module Steppes                                                  ; степи
-                
-                
 
                 endmodule
 

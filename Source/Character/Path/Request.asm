@@ -253,7 +253,7 @@ Request:        ; проверить границы начальной и кон
                 OR A
                 JR Z, .NotFound                                                 ; переход, если соседний целевой гексагон непроходим
 
-                CALL Page1.Buffer.Utilities.GetHextileIDByCoord
+                CALL BufferUtilities.GetHextileID.ByCoord
                 LD HL, Adr.SortBuffer
                 LD (HL), E                                                      ; FPath.HexCoord.X
                 INC HL
@@ -439,7 +439,7 @@ Request:        ; проверить границы начальной и кон
 ;   0 означает blocked, ненулевая цена участвует в tentativeG и не зависит
 ;   от количества визуальных DDA-итераций.
 ; -----------------------------------------
-.CanTraverse:   JP Page1.Buffer.Utilities.GetSurfaceStepCostByCoord
+.CanTraverse:   JP BufferUtilities.GetSurfaceStepCostByCoord
 ; -----------------------------------------
 ; получить адрес байта локальной карты родителей
 ; In:
@@ -507,7 +507,7 @@ Request:        ; проверить границы начальной и кон
                 LD (HL), D                                                      ; FPath.HexCoord.Y
                 INC HL
                 PUSH HL
-                CALL Page1.Buffer.Utilities.GetHextileIDByCoord
+                CALL BufferUtilities.GetHextileID.ByCoord
                 POP HL
                 LD (HL), A                                                      ; FPath.HextileID
                 INC HL

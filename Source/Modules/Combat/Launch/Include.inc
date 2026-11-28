@@ -6,6 +6,7 @@
                 include "Deploy.asm"
                 include "Window.asm"
                 include "ClearState.asm"
+                include "LoadPreset.asm"
                 include "Submodules.asm"
                 include "CombatInitialize.asm"
                 endmodule

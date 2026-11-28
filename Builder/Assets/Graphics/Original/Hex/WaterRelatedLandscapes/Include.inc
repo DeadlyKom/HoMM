@@ -3,8 +3,6 @@
                 define _GRAPHICS_HEXAGON_WATER_RELATED_LANDSCAPES_INCLUDE_
 
                 module WaterRelatedLandscapes                                   ; водные местности
-                
-
 
                 endmodule
 
