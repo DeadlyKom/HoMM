@@ -7,8 +7,8 @@ GetSurface:
 ; In:
 ;   DE - координаты гексагона (D - y, E - x)
 ; Out:
-;   D - свойство поверхности (FMapSurface.Property)
-;   E - проходимость поверхности (FMapSurface.Passability)
+;   D  - свойство поверхности (FMapSurface.Property)
+;   E  - проходимость поверхности (FMapSurface.Passability)
 ; Corrupt:
 ;   HL, AF
 ; Note:

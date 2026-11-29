@@ -21,7 +21,7 @@ BufferUtilities:
 .GetSurfaceStepCostByCoord.Wrap EQU Page1.Buffer.Utilities.GetSurface.StepCost.ByCoord.Wrap ; получение стоимости поверхности по координатам                (обёртка)
 .GetSurfaceProperty             EQU Page1.Buffer.Utilities.GetSurface.Property              ; получение полного свойства поверхности по координатам
 .GetSurfaceProperty.Wrap        EQU Page1.Buffer.Utilities.GetSurface.Property.Wrap         ; получение полного свойства поверхности по координатам         (обёртка)
-.GetSurface                     EQU Page1.Buffer.Utilities.GetSurface                       ; получение обоих байтов поверхности по координатам
+.GetSurface.ByCoord             EQU Page1.Buffer.Utilities.GetSurface.ByCoord               ; получение данных поверхности по координатам гексагона
 .UpdateHextile                  EQU Page1.Buffer.Hextile                                    ; обновление Render-буфера указанного гексогонального тайла
 .AdjRenderBufCol                EQU Page1.Buffer.AdjRenderBufCol                            ; корректировка столбцов рендер буфера
 .SpriteBound                    EQU Page1.Buffer.SpriteBound                                ; обновление Render-буфера указанного bound спрайта
