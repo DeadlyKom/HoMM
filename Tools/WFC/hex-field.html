@@ -1,0 +1,920 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Гексы HoMM</title>
+    <style>
+        :root { color-scheme: dark; font: 100%/1.5 system-ui, sans-serif; }
+        body { margin: 0; background: #15191c; color: #edf1ec; }
+        main { width: min(72rem, calc(100% - 2rem)); margin: 2rem auto; }
+        h1 { margin: 0 0 1rem; font-size: 1.65rem; }
+        .editor { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+        .palette { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.25rem; }
+        button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #596461;
+            border-radius: 0.25rem;
+            background: #232a2d;
+            color: inherit;
+            font: inherit;
+            cursor: pointer;
+        }
+        .palette button { position: relative; min-width: 0; width: min(100%, 54px); padding: 2px; }
+        .palette canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+        .palette button[data-excluded="true"] canvas { opacity: 0.36; }
+        .palette button[data-excluded="true"]::after {
+            content: ''; position: absolute; width: 78%; height: 2px;
+            background: #ffad8e; transform: rotate(-38deg); pointer-events: none;
+        }
+        .palette button:disabled { cursor: default; opacity: 0.45; }
+        #eraser { grid-column: span 3; width: auto; padding-inline: 0.5rem; }
+        button[aria-pressed="true"] { border-color: #c3df8c; background: #353e2c; }
+        button:focus-visible { outline: 2px solid #c3df8c; outline-offset: 2px; }
+        #field {
+            display: block;
+            width: min(100%, 768px);
+            height: auto;
+            background: #101416;
+            image-rendering: pixelated;
+            cursor: crosshair;
+            touch-action: none;
+        }
+        #generate, #clear-generated, #clear-field, #download-log, #edit-exclusions { margin-bottom: 0.75rem; padding: 0.5rem 0.75rem; }
+        #status, #selection, #generation-status { margin: 0.5rem 0 0; color: #c9d2cc; font-variant-numeric: tabular-nums; }
+        #generation-status:empty { display: none; }
+        @media (max-width: 700px) {
+            .editor { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+            .palette { width: min(100%, 344px); }
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>Гексы HoMM</h1>
+        <div class="editor">
+            <div>
+                <button id="edit-exclusions" type="button" aria-pressed="false">Исключения для генерации</button>
+                <div class="palette" role="group" aria-label="Палитра тайлов"></div>
+                <p id="selection" aria-live="polite"></p>
+            </div>
+            <div>
+                <button id="generate" type="button">Сгенерировать</button>
+                <button id="clear-generated" type="button">Стереть сгенерированное</button>
+                <button id="clear-field" type="button">Стереть всё</button>
+                <button id="download-log" type="button">Скачать журнал</button>
+                <canvas id="field" aria-label="Поле боя на 86 гексов">Для поля нужен браузер с поддержкой Canvas.</canvas>
+                <p id="status"></p>
+                <p id="generation-status" role="status"></p>
+            </div>
+        </div>
+    </main>
+    <script>
+        const hexWidth = 24;
+        const hexHeight = 22;
+        const spriteHeight = 21;
+        const rowOffset = 12;
+        const rowStep = 16;
+        const rowCount = 9;
+        const longRow = 10;
+        const padding = 8;
+        const shoulder = hexHeight - rowStep;
+        const board = document.querySelector('#field');
+        const ctx = board.getContext('2d');
+        const status = document.querySelector('#status');
+        const palette = document.querySelector('.palette');
+        const editExclusions = document.querySelector('#edit-exclusions');
+        const selection = document.querySelector('#selection');
+        const generationStatus = document.querySelector('#generation-status');
+        const tileButtons = [];
+        const excludedTiles = new Set();
+        const diagnosticEvents = [];
+        const tiles = new Map();
+        const cells = [];
+        const rows = [];
+        let selectedTile = 'meadow';
+        let editingExclusions = false;
+        let hoveredCell = null;
+        let conflictCell = null;
+        let stroke = null;
+        let generationNumber = 0;
+        let lastGeneration = null;
+
+        // Грани идут по часовой стрелке от восточной, начиная с верхней правой вершины.
+        const spriteCorners = [
+            [hexWidth, shoulder - 1], [hexWidth, spriteHeight - shoulder + 1],
+            [rowOffset, spriteHeight + 1], [0, spriteHeight - shoulder + 1],
+            [0, shoulder - 1], [rowOffset, -1]
+        ];
+        const directions = ['В', 'ЮВ', 'ЮЗ', 'З', 'СЗ', 'СВ'];
+        const ground = 1;
+        const water = 2;
+        const grassContacts = [1, 2, 4];
+        const [tier1Contact, tier2Contact, tier3Contact] = grassContacts;
+        const bankContact = 8;
+        const waterContact = 16;
+        const allGrassContacts = tier1Contact | tier2Contact | tier3Contact;
+        const allContacts = allGrassContacts | bankContact | waterContact;
+        const compatibleContacts = {
+            [tier1Contact]: tier1Contact | tier2Contact | bankContact,
+            [tier2Contact]: allGrassContacts | bankContact,
+            [tier3Contact]: tier2Contact | tier3Contact | bankContact,
+            [bankContact]: allGrassContacts,
+            [waterContact]: waterContact
+        };
+        const pixelSteps = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+
+        function spriteInset(y) {
+            return Math.max(0, 10 - 2 * Math.min(y, spriteHeight - 1 - y));
+        }
+
+        function containsSpritePixel(x, y) {
+            if (y < 0 || y >= spriteHeight) return false;
+            const inset = spriteInset(y);
+            return x >= inset && x < hexWidth - inset;
+        }
+
+        function mapSpriteContacts() {
+            const offsets = [[hexWidth, 0], [rowOffset, rowStep], [-rowOffset, rowStep],
+                [-hexWidth, 0], [-rowOffset, -rowStep], [rowOffset, -rowStep]];
+            const contacts = new Uint8Array(hexWidth * spriteHeight);
+            // Краевой пиксель относится к той грани, через которую касается соседнего спрайта.
+            for (let y = 0; y < spriteHeight; y++) {
+                const inset = spriteInset(y);
+                for (let x = inset; x < hexWidth - inset; x++) {
+                    offsets.forEach(([dx, dy], direction) => {
+                        if (pixelSteps.some(([px, py]) => containsSpritePixel(x + px - dx, y + py - dy))) {
+                            contacts[y * hexWidth + x] |= 1 << direction;
+                        }
+                    });
+                }
+            }
+            return contacts;
+        }
+
+        const spriteContacts = mapSpriteContacts();
+
+        // Пиксели исходных PNG в порядке строк, по четыре двухбитных индекса на байт.
+        const sourcePixels = {
+            'coast-1-4': 'AADwDwAAAAD//wAAAPD//wUAAP///5UA8P//f6kK////f6qq////X6qq////X6qq////f6mq/////6Wq/////6Wq1f///6WqVf1ffamqqlVVVaqqqlqllqqqqqqqqqqqoKqqqqoKAKqqqqoAAKCqqgoAAACqqgAAAACgCgAA',
+            'coast-1-3': 'AACgCgAAAACqqgAAAHCqqgoAAH+qpaoA8F9alaoK/19VVaqq/3/VX6qq///1f6mq////f6mq////f6mq////f6qq////f6qq/3/9V6qq/19Wlaqq/1+ppaqq/3+lqqqq8P+pqqoKAH+pqqoAAFCqqgoAAACqqgAAAACgCgAA',
+            'coast-1-2': 'AACgCgAAAACqqgAAAKCqqgoAAKqqqqoAoKqqqqoKqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqaqqqqqqlapVqqqqVWlVlaqqX1V/Vaqq/1X/X6qq/9f/f6mq8P//f6UKAP///5UAAPD//wUAAAD//wAAAADwDwAA',
+            'coast-1-1': 'AACgCgAAAACqqgAAAKCqqgoAAKqqqqoAoKqqqqoKqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqpqqqqmqqpWqmqVVWlVqlpdfVX9qlp9/Vf/qlr/////oGr9//8PAFb9//8AAFD//w8AAAD//wAAAADwDwAA',
+            'coast-1-0': 'AACgCgAAAACqqgAAAKCqqgUAAKqqalUAoKqqav0PqqqqWv//qqqqWv//qqqqWv//qqqqav//qqqqav3/qqqqqvX/qqqqqvX/qqqqavX/qqqqWv3/qqqqWv//qqqqav3/oKqqavUPAKqqqtUAAKCqqgUAAACqqgAAAACgCgAA',
+            'coast-1-5': 'AADwDwAAAAD//wAAAFD//w8AAFr///8AoGr9//8Pqqr1////qmr1////qlr9////qmr9////qmr9////qmr///9/qlr///9Xqlr9V31VqqpVaZWqqqpqaqqqqqqqqqqqoKqqqqoKAKqqqqoAAKCqqgoAAACqqgAAAACgCgAA',
+            'water': 'AADwDwAAAAD//wAAAPD//w8AAP////8A8P////8P////////////////////////////////////////////////////////////////////////////////////////8P////8PAP////8AAPD//w8AAAD//wAAAADwDwAA',
+            'meadow': 'AACgCgAAAABqqgAAAKCqmgYAAJqqqqoAoKqmqqoKpqqqqqqpqmpqqqaqqqmqmqqqqaqqqqqqqmqaqmqqqqqqaqqmpqmqqaqqqqqmqqqqqpqqqmmqqqqqqqpqaqqmpqqqoKqqqmoKAGqqaqoAAKCaqgoAAACqqgAAAACgCgAA',
+            'meadow-1': 'AACgCQAAAACqqQAAAGCqqgkAAKqqqqYAoKqaqqYKmpqmpqqqmmqmqaqaqmqqqaZqqqmqqqlqqqaqqqmqqqaammqqpqqmpqqpmqqmpqqpmqqqqqqqqqaqqqmqppqpqqaqoJqmpqYJAKqmqWoAAKCqqQoAAACqqgAAAACgBgAA',
+            'meadow-2': 'AACgCQAAAACaqQAAAKCmqgYAAGqmmqYAYJqqaqoGqZmaZpqqqqmmqWpqmpqmqWZqpmqqmqmqpmaqpmlqqqmapqqZqammaqaZpqqmmZqqZmpqmppqqplmqqqZppmpqmmaoKqpZmoKAJqqaaoAAKCaqQoAAACmqgAAAACgCgAA',
+            'meadow-3': 'AABQBgAAAABqpQAAAKCqpgYAAJaqqqUAYKVaamkGWqpqmaqZaqmqpaqqqqVqqaqqZalqqapqqaVZqqpqqmZmqqpZqpqqqWWVqqqqVVqmaamqmlqqVqqWqmaqmpqVmWqZoFZZVVoGAGWpmpUAAKBqqgYAAABaqgAAAACQCgAA',
+        };
+
+        function packedSprite(width, height, data, colors) {
+            const sprite = document.createElement('canvas');
+            sprite.width = width;
+            sprite.height = height;
+            const pixels = sprite.getContext('2d');
+            const packed = atob(data);
+            for (let i = 0; i < width * height; i++) {
+                const color = colors[(packed.charCodeAt(i >> 2) >> (2 * (i & 3))) & 3];
+                if (color === null) continue;
+                pixels.fillStyle = color;
+                pixels.fillRect(i % width, Math.floor(i / width), 1, 1);
+            }
+            return sprite;
+        }
+
+        function sourceSprite(id) {
+            const colors = [null, '#000000', '#00c000', id === 'water' ? '#00c0c0' : '#00ffff'];
+            return packedSprite(hexWidth, spriteHeight, sourcePixels[id], colors);
+        }
+
+        function retouchCoast(sprite, waterMask) {
+            const pixels = sprite.getContext('2d');
+            const image = pixels.getImageData(0, 0, hexWidth, spriteHeight);
+            const dried = [];
+            // Подгоняем край по существующим стыкам, в общем углу приоритет у суши.
+            for (const [index, contact] of spriteContacts.entries()) {
+                if (contact === 0) continue;
+                const pixel = index * 4;
+                const wet = image.data[pixel + 2] !== 0;
+                const wetContact = (contact & ~waterMask) === 0;
+                if (wet === wetContact) continue;
+                image.data[pixel] = 0;
+                image.data[pixel + 1] = wetContact ? 255 : 192;
+                image.data[pixel + 2] = wetContact ? 255 : 0;
+                if (!wetContact) dried.push(index);
+            }
+
+            // Восстанавливаем чёрную кромку на один пиксель вглубь там, где вода доходила до сухой грани.
+            for (const index of dried) {
+                const x = index % hexWidth;
+                const y = Math.floor(index / hexWidth);
+                for (const [dx, dy] of pixelSteps) {
+                    if (!containsSpritePixel(x + dx, y + dy)) continue;
+                    const neighbor = (y + dy) * hexWidth + x + dx;
+                    const pixel = neighbor * 4;
+                    if (spriteContacts[neighbor] === 0 && image.data[pixel + 2] !== 0) {
+                        image.data.fill(0, pixel, pixel + 3);
+                    }
+                }
+            }
+            pixels.putImageData(image, 0, 0);
+        }
+
+        const objectPixels = [
+            [23, 21, 'AAAAAKgAAAAAoCYAAAAAWAoAoAKAlgAAmApgJQAAWgpaCgAAVoqVAACAVmIlAACAlmoKAACAmpqqAAAqpqmlAICpZpmmgGqlmVklaFVmlaaJplpWaapilWqWpgCYWmqlCQAqammZAgAAqJkpAAAAoJUCAAAAoCoAAA=='],
+            [14, 10, 'qgKoYqWgpZqplolmmqlgmpkAmmUKgGkmAFiWAoBWCgCgKgA='],
+            [18, 18, 'oAIAAICmAAAAWikAqmJmCmilapmimQmapmaqgGmaJgBoppkCAKalCQBgaqYAAJpmAgCAaSkAAGimAAAAWgIAAIAmAAAAYAIAAAAmAAAAoAIA'],
+            [33, 36, 'AACgAgAAAAAAAKCpKgAAAACogJmaAKACAGApmpkCgAkAgFaqWYKqCQAoYJZmCmYlAGAKppUpaCYAgJaapZZgpooKqJVVaYqZliYApqWapallpYBWZapZWWUlAKamqVZpVWoCqJiaZmqZaqoAYKalaWmqZQKgWalmpZlZCoCpWZalZlmlACZampZqWWkCqGCVWqlZqQoAgFalpWUmAAAAWJqapZkAAABgZmmlZQIAAIBpZmmlCQAAAJqaaakqAAAAYGKmKQAAAACAqqklAAAAAACAZZoCAAAAAICWVgkAAAAAoFaZpgAAAACgZZlaCgAAAKBlaaUlAAAAgFlpZZoCAAAAVmaVlQkAAACoZpllJQAAAABWaqaqAAAAAKiKlQAAAAAAAACqAgAA'],
+            [15, 11, 'AICqAABopQCqpqagVWommppWiqlaamqWpmlqWaqZqFqaKQBaqQIAqgIA'],
+            [15, 13, 'AKoCAKCVCgDafwqA/X8KaP9/Cvb3f6r9d1fa/12V9v9Xqf13paJ1VQqgVqoAgKoAAA=='],
+            [30, 20, 'AAAAoKoAAAAAAKBWKQAAAACo1n8qAAAAoNX/XwoAAAD2//+fAAAAaP///ykAAID9//9XAgAA2l//VyUAAGD/3VdVCgCA9t9/VZUAANh//1d9qQKg/fd99VUmAPbff9dXlQJqf/13XVWlaPX3X/VVFal9ff9VV1Wl9l/1X1UVpWLfVV0VRaYJmmVWZqWpqoCqqqqqqgAA'],
+            [30, 16, 'AAAAAAAAAAAAAACoKgAAAAAAoFUKAAAAAID2nwIAAAAA2v+lAAAAAGD/XykAAAAA9vdVAgCAqmBdXyUAgFqp2t2pqgBaf4lmplopaP+fqqpqf4r9f5UAoH2X2l9VCgBml2n2ZSoAoKqqqmYqAAAAAACgKgAAAAAA'],
+        ];
+        const objectColors = [null, '#000000', '#00c000', '#ffffff'];
+        const objectSprites = objectPixels.map(([width, height, data]) => packedSprite(width, height, data, objectColors));
+
+        const extraMeadowId = 'meadow-3';
+        const meadowTiers = { meadow: 1, 'meadow-1': 2, 'meadow-2': 3, [extraMeadowId]: 3 };
+        const meadowIds = Object.keys(meadowTiers);
+
+        function polygon(points) {
+            const path = new Path2D();
+            path.moveTo(...points[0]);
+            for (const point of points.slice(1)) path.lineTo(...point);
+            path.closePath();
+            return path;
+        }
+
+        const island = polygon([[6, 10], [9, 9], [9, 7], [12, 6], [13, 8], [16, 7], [18, 10],
+            [16, 11], [17, 13], [14, 15], [11, 14], [9, 15], [7, 13], [8, 12]]);
+        const bankProfile = [0, 0.3, -1.9, -0.9, 1.7, 1.2, -1.6, -1.2, 1.8, 0.5, 0];
+
+        function coastPath(first, count) {
+            const corners = [];
+            for (let i = 0; i <= count; i++) corners.push(spriteCorners[(first + i) % 6]);
+            const coast = new Path2D();
+            coast.moveTo(...corners[0]);
+            for (const corner of corners.slice(1)) coast.lineTo(...corner);
+            const [ax, ay] = corners[0];
+            const [bx, by] = corners[count];
+            const cx = hexWidth / 2;
+            const cy = spriteHeight / 2;
+            const chord = Math.hypot(ax - bx, ay - by);
+            const nx = (by - ay) / chord;
+            const ny = (ax - bx) / chord;
+            const controlA = [(bx + 3 * cx) / 4, (by + 3 * cy) / 4 + 2];
+            const controlB = [(ax + 3 * cx) / 4, (ay + 3 * cy) / 4 - 2];
+            // Ломаная вдоль основной кривой формирует выступы и выемки, сохраняя углы стыка.
+            for (let i = 1; i < bankProfile.length; i++) {
+                const t = i / (bankProfile.length - 1);
+                const s = 1 - t;
+                const offset = (first % 2 ? -1 : 1) * bankProfile[i];
+                const x = s ** 3 * bx + 3 * s * s * t * controlA[0] + 3 * s * t * t * controlB[0] + t ** 3 * ax;
+                const y = s ** 3 * by + 3 * s * s * t * controlA[1] + 3 * s * t * t * controlB[1] + t ** 3 * ay;
+                coast.lineTo(x + nx * offset, y + ny * offset);
+            }
+            coast.closePath();
+            return coast;
+        }
+
+        function makeSprite(count, first, isIsland) {
+            const sprite = document.createElement('canvas');
+            sprite.width = hexWidth;
+            sprite.height = spriteHeight;
+            const pixels = sprite.getContext('2d');
+            const terrain = new Uint8Array(hexWidth * spriteHeight);
+            const coast = count > 0 && count < 6 ? coastPath(first, count) : null;
+
+            for (let y = 0; y < spriteHeight; y++) {
+                // Силуэт по строкам совпадает с силуэтом исходных гексов.
+                const inset = spriteInset(y);
+                for (let x = inset; x < hexWidth - inset; x++) {
+                    const px = x + 0.5;
+                    const py = y + 0.5;
+                    const wet = count === 6 || (coast && pixels.isPointInPath(coast, px, py));
+                    const dryIsland = isIsland && pixels.isPointInPath(island, px, py);
+                    terrain[y * hexWidth + x] = wet && !dryIsland ? water : ground;
+                }
+            }
+
+            function waterAt(x, y) {
+                return x >= 0 && x < hexWidth && terrain[y * hexWidth + x] === water;
+            }
+
+            // Вдоль воды чередуются тонкие участки кромки и утолщения на стороне грунта.
+            for (let y = 0; y < spriteHeight; y++) {
+                for (let x = 0; x < hexWidth; x++) {
+                    const i = y * hexWidth + x;
+                    if (terrain[i] === 0) continue;
+                    const wideBank = (x + 2 * y + 3 * first) % 11 < 7;
+                    const bank = terrain[i] === ground && (
+                        waterAt(x - 1, y) || waterAt(x + 1, y) || waterAt(x, y - 1) || waterAt(x, y + 1) ||
+                        (wideBank && (waterAt(x - 2, y) || waterAt(x + 2, y) || waterAt(x, y - 2) || waterAt(x, y + 2) ||
+                                      waterAt(x - 1, y - 1) || waterAt(x + 1, y - 1) || waterAt(x - 1, y + 1) || waterAt(x + 1, y + 1)))
+                    );
+                    pixels.fillStyle = bank ? '#000000' : terrain[i] === water ? '#00ffff' : '#00c000';
+                    pixels.fillRect(x, y, 1, 1);
+                }
+            }
+            return sprite;
+        }
+
+        function addTile(id, label, count, first = 0, isIsland = false) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.title = label;
+            button.setAttribute('aria-label', label);
+            if (id === 'empty') {
+                button.id = 'eraser';
+                button.textContent = label;
+            } else {
+                const sprite = sourcePixels[id] ? sourceSprite(id) : makeSprite(count, first, isIsland);
+                sprite.setAttribute('aria-hidden', 'true');
+                let waterMask = 0;
+                for (let i = 0; i < count; i++) waterMask |= 1 << ((first + i) % 6);
+                const grassTier = meadowTiers[id] ?? null;
+                const contacts = directions.map((_, direction) => {
+                    if (grassTier !== null) return grassContacts[grassTier - 1];
+                    return (waterMask & (1 << direction)) ? waterContact : bankContact;
+                });
+                if (count > 0 && count < 6) retouchCoast(sprite, waterMask);
+                tiles.set(id, { id, sprite, waterMask, wetCount: count, grassTier, contacts });
+                button.append(sprite);
+            }
+            button.addEventListener('click', () => {
+                if (editingExclusions) {
+                    if (id === 'empty' || id === 'island' || id === extraMeadowId) return;
+                    if (excludedTiles.has(id)) excludedTiles.delete(id);
+                    else excludedTiles.add(id);
+                    logEvent('exclusion', { tile: id, excluded: excludedTiles.has(id) });
+                } else {
+                    selectedTile = id;
+                    logEvent('brush', { tile: id });
+                }
+                refreshPalette();
+            });
+            tileButtons.push({ id, label, button });
+            palette.append(button);
+        }
+
+        function refreshPalette() {
+            for (const { id, label, button } of tileButtons) {
+                const excluded = excludedTiles.has(id);
+                const manualOnly = id === 'empty' || id === 'island' || id === extraMeadowId;
+                button.disabled = editingExclusions && manualOnly;
+                button.dataset.excluded = String(excluded);
+                button.setAttribute('aria-pressed', String(editingExclusions ? excluded : id === selectedTile));
+                button.setAttribute('aria-label', excluded ? `${label}, исключён из генерации` : label);
+                if (!editingExclusions && id === selectedTile) selection.textContent = label;
+            }
+            if (editingExclusions) {
+                selection.textContent = `Исключено ${excludedTiles.size}. Нажми на тайл, чтобы переключить его участие.`;
+            }
+            editExclusions.setAttribute('aria-pressed', String(editingExclusions));
+        }
+
+        for (let count = 1; count <= 5; count++) {
+            for (let first = 0; first < 6; first++) {
+                const wetEdges = Array.from({ length: count }, (_, i) => directions[(first + i) % 6]);
+                addTile(`coast-${count}-${first}`, `Берег · вода по граням ${wetEdges.join(', ')}`, count, first);
+            }
+        }
+        addTile('water', 'Вода', 6);
+        addTile('island', 'Остров', 6, 0, true);
+        for (const id of meadowIds) {
+            const label = id === extraMeadowId ? 'Трава · тир 3 · ручной вариант' : `Трава · тир ${meadowTiers[id]}`;
+            addTile(id, label, 0);
+        }
+        addTile('empty', 'Ластик', 0);
+        refreshPalette();
+        editExclusions.addEventListener('click', () => {
+            editingExclusions = !editingExclusions;
+            refreshPalette();
+        });
+
+        // Верхнее поле оставляет место для кроны высокого спрайта в первом ряду.
+        const topPadding = padding + Math.max(0, ...objectSprites.map(sprite => sprite.height - rowStep));
+        board.width = longRow * hexWidth + 2 * padding;
+        board.height = topPadding + (rowCount - 1) * rowStep + hexHeight + padding;
+        for (let row = 0; row < rowCount; row++) {
+            const shift = row % 2;
+            rows.push([]);
+            for (let col = 0; col < longRow - shift; col++) {
+                const x = padding + col * hexWidth + shift * rowOffset;
+                const y = topPadding + row * rowStep;
+                const outline = new Path2D();
+                outline.moveTo(x + rowOffset, y);
+                outline.lineTo(x + hexWidth, y + shoulder);
+                outline.lineTo(x + hexWidth, y + rowStep);
+                outline.lineTo(x + rowOffset, y + hexHeight);
+                outline.lineTo(x, y + rowStep);
+                outline.lineTo(x, y + shoulder);
+                outline.closePath();
+                rows[row].push(cells.length);
+                cells.push({ row, col, x, y, outline, tile: 'empty', fixedTile: null, object: null });
+            }
+        }
+
+        // Соседи перечислены в том же порядке, что и биты водных граней.
+        const neighbors = cells.map(({ row, col }) => {
+            const shift = row % 2;
+            return [
+                rows[row][col + 1], rows[row + 1]?.[col + shift], rows[row + 1]?.[col + shift - 1],
+                rows[row][col - 1], rows[row - 1]?.[col + shift - 1], rows[row - 1]?.[col + shift]
+            ];
+        });
+
+        function propagateContacts(domains, changed) {
+            const queue = changed.slice();
+            const queued = new Set(queue);
+            for (let head = 0; head < queue.length; head++) {
+                const index = queue[head];
+                queued.delete(index);
+
+                // Проверяем переходы между тирами травы и совместимость сухих и водных граней.
+                for (let direction = 0; direction < 6; direction++) {
+                    const neighbor = neighbors[index][direction];
+                    if (neighbor === undefined) continue;
+                    let compatible = 0;
+                    for (const tile of domains[index]) compatible |= compatibleContacts[tile.contacts[direction]];
+                    if (compatible === allContacts) continue;
+
+                    const opposite = (direction + 3) % 6;
+                    const options = domains[neighbor];
+                    const allowed = options.filter(tile => compatible & tile.contacts[opposite]);
+                    if (allowed.length === 0) return neighbor;
+                    if (allowed.length === options.length) continue;
+                    domains[neighbor] = allowed;
+                    if (!queued.has(neighbor)) {
+                        queue.push(neighbor);
+                        queued.add(neighbor);
+                    }
+                }
+            }
+            return null;
+        }
+
+        function reachableWater(wetEdges, sources) {
+            const reachable = new Set(sources);
+            const queue = [...sources];
+            for (let head = 0; head < queue.length; head++) {
+                const index = queue[head];
+                for (let direction = 0; direction < 6; direction++) {
+                    const neighbor = neighbors[index][direction];
+                    const opposite = (direction + 3) % 6;
+                    if (neighbor === undefined || !(wetEdges[index] & (1 << direction)) ||
+                        !(wetEdges[neighbor] & (1 << opposite)) || reachable.has(neighbor)) continue;
+                    reachable.add(neighbor);
+                    queue.push(neighbor);
+                }
+            }
+            return reachable;
+        }
+
+        function propagate(domains, changed, waterSources) {
+            let pending = changed;
+            do {
+                const conflict = propagateContacts(domains, pending);
+                if (conflict !== null) return conflict;
+
+                // Проверяем, куда ещё может дойти вода от отмеченных вручную клеток.
+                const wetEdges = domains.map(options => options.reduce((mask, tile) => mask | tile.waterMask, 0));
+                const reachable = reachableWater(wetEdges, waterSources);
+
+                // За пределами достижимой области остаётся суша.
+                pending = [];
+                for (let index = 0; index < domains.length; index++) {
+                    if (!wetEdges[index] || reachable.has(index)) continue;
+                    const land = domains[index].filter(tile => tile.waterMask === 0);
+                    if (land.length === 0) return index;
+                    domains[index] = land;
+                    pending.push(index);
+                }
+            } while (pending.length > 0);
+            return null;
+        }
+
+        function cellPosition(cell) {
+            return { row: cell.row + 1, col: cell.col + 1 };
+        }
+
+        function fieldSnapshot() {
+            return cells.map(cell => ({ ...cellPosition(cell), input: cell.fixedTile, tile: cell.tile,
+                waterMask: tiles.get(cell.tile)?.waterMask ?? null, object: objectSprites.indexOf(cell.object) + 1 }));
+        }
+
+        function logEvent(action, details = {}) {
+            diagnosticEvents.push({ action, ...details });
+            if (diagnosticEvents.length > 80) diagnosticEvents.shift();
+        }
+
+        function downloadLog() {
+            const diagnostic = {
+                format: 1,
+                edgeOrder: directions,
+                selectedBrush: selectedTile,
+                excludedTiles: [...excludedTiles],
+                events: diagnosticEvents,
+                lastGeneration,
+                currentField: fieldSnapshot()
+            };
+            const url = URL.createObjectURL(new Blob([JSON.stringify(diagnostic, null, 2)], { type: 'application/json' }));
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'hex-field-debug.json';
+            document.body.append(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        function minimumGrassRepairs(preferred) {
+            // Конфликты образуют двудольный граф между закреплёнными тирами 1 и 3.
+            const links = preferred.map((tile, index) => tile?.grassTier === 1
+                ? neighbors[index].filter(neighbor => preferred[neighbor]?.grassTier === 3) : []);
+            const left = links.flatMap((edges, index) => edges.length ? [index] : []);
+            const matched = new Map();
+
+            function match(index, seen) {
+                for (const other of links[index]) {
+                    if (seen.has(other)) continue;
+                    seen.add(other);
+                    if (!matched.has(other) || match(matched.get(other), seen)) {
+                        matched.set(other, index);
+                        return true;
+                    }
+                }
+                return false;
+            }
+
+            for (const index of left) match(index, new Set());
+
+            // По чередующимся рёбрам максимального паросочетания находим минимальное покрытие конфликтов.
+            const matchedLeft = new Set(matched.values());
+            const queue = left.filter(index => !matchedLeft.has(index));
+            const reachableLeft = new Set(queue);
+            const reachableRight = new Set();
+            for (const index of queue) {
+                for (const other of links[index]) {
+                    if (matched.get(other) === index || reachableRight.has(other)) continue;
+                    reachableRight.add(other);
+                    const next = matched.get(other);
+                    if (next !== undefined && !reachableLeft.has(next)) {
+                        reachableLeft.add(next);
+                        queue.push(next);
+                    }
+                }
+            }
+            return new Set([...left.filter(index => !reachableLeft.has(index)), ...reachableRight]);
+        }
+
+        function generate() {
+            finishStroke();
+            // Сохраняем входные данные и случайные числа последнего запуска для повтора результата.
+            const run = {
+                number: ++generationNumber,
+                pins: cells.filter(cell => cell.fixedTile !== null)
+                    .map(cell => ({ ...cellPosition(cell), brush: cell.fixedTile })),
+                excludedTiles: [...excludedTiles],
+                randomRolls: []
+            };
+            let attempts = 0;
+            function random() {
+                const roll = Math.random();
+                run.randomRolls.push(roll);
+                return roll;
+            }
+
+            function finish(outcome) {
+                const message = generationStatus.textContent;
+                lastGeneration = { ...run, outcome, attempts, message,
+                    conflict: conflictCell ? cellPosition(conflictCell) : null, field: fieldSnapshot() };
+                logEvent('generate', { number: run.number, outcome, message });
+                render();
+            }
+
+            // Каждый включённый тир травы участвует в выборе вместе с береговыми тайлами.
+            const allTiles = [...tiles.values()].filter(tile => !excludedTiles.has(tile.id) &&
+                tile.id !== 'island' && tile.id !== extraMeadowId);
+            const availableMeadows = allTiles.filter(tile => tile.grassTier !== null);
+            const fullWater = tiles.get('water');
+            const waterBrushTiles = [fullWater, ...allTiles.filter(tile => tile.wetCount < 6)];
+            const paintedWater = cells.map(cell => cell.fixedTile === 'water');
+            const preferred = cells.map(cell => tiles.get(cell.fixedTile));
+            const transition = availableMeadows.find(tile => tile.grassTier === 2);
+            const grassRepairs = transition ? minimumGrassRepairs(preferred) : new Set();
+            const fixed = [];
+            const waterSources = [];
+            const grassPins = [];
+            const domains = preferred.map((tile, index) => {
+                if (!tile) return allTiles;
+                fixed.push(index);
+                if (tile.grassTier !== null) grassPins.push(index);
+                if (tile.waterMask !== 0) waterSources.push(index);
+                // Конфликтующие рисунки заменяем переходным тиром, оставляя эти клетки сушей.
+                if (grassRepairs.has(index)) return [transition];
+                return paintedWater[index] ? waterBrushTiles : [tile];
+            });
+            const emptyDomain = domains.findIndex(options => options.length === 0);
+            if (emptyDomain !== -1) {
+                conflictCell = cells[emptyDomain];
+                generationStatus.textContent = `Нет включённых тайлов для ряда ${conflictCell.row + 1}, клетки ${conflictCell.col + 1}.`;
+                finish('no-enabled-tiles');
+                return;
+            }
+            const attemptLimit = 2048;
+            let grassChangeBudget = Infinity;
+            let conflict = propagate(domains, fixed, waterSources);
+
+            function settleWater(options) {
+                const wetEdges = options.map(([tile]) => tile.waterMask);
+                const settled = options.slice();
+                const visited = new Set();
+                const minimumWaterCells = 3;
+                const changed = new Set();
+                // Считаем связанные водными гранями клетки каждого водоёма.
+                for (let index = 0; index < options.length; index++) {
+                    if (!wetEdges[index] || visited.has(index)) continue;
+                    const component = reachableWater(wetEdges, [index]);
+                    let hasFixedTile = false;
+                    for (const member of component) {
+                        visited.add(member);
+                        if (cells[member].fixedTile !== null && !paintedWater[member]) hasFixedTile = true;
+                    }
+                    if (component.size >= minimumWaterCells || hasFixedTile) continue;
+
+                    // Убираем водоёмы из одной или двух клеток, сохраняя вручную заданные береговые тайлы.
+                    if (availableMeadows.length === 0) {
+                        conflict = index;
+                        return null;
+                    }
+                    for (const member of component) {
+                        settled[member] = availableMeadows;
+                        changed.add(member);
+                        for (const neighbor of neighbors[member]) {
+                            if (neighbor !== undefined) changed.add(neighbor);
+                        }
+                    }
+                }
+                if (changed.size === 0) return options;
+
+                // Для осушённых клеток подбираем траву по тем же стыкам, что и для остальных.
+                const failed = propagate(settled, [...changed], waterSources);
+                if (failed !== null) {
+                    conflict = failed;
+                    return null;
+                }
+                return solve(settled);
+            }
+
+            function solve(options) {
+                if (grassChangeBudget !== Infinity) {
+                    const forced = grassPins.filter(index => !options[index].includes(preferred[index])).length;
+                    if (forced > grassChangeBudget) return null;
+                }
+                // Сначала подбираем форму нарисованной воды, затем заполняем свободные клетки.
+                let least = Infinity;
+                const candidates = [];
+                for (let i = 0; i < options.length; i++) {
+                    const count = options[i].length;
+                    if (count <= 1) continue;
+                    const rank = paintedWater[i] ? count : count + waterBrushTiles.length;
+                    if (rank > least) continue;
+                    if (rank < least) {
+                        least = rank;
+                        candidates.length = 0;
+                    }
+                    candidates.push(i);
+                }
+                if (candidates.length === 0) return settleWater(options);
+
+                const index = candidates[Math.floor(random() * candidates.length)];
+                const choices = options[index].slice();
+                // При тупике восстанавливаем варианты и пробуем другой тайл этой клетки.
+                while (choices.length > 0 && attempts < attemptLimit) {
+                    attempts++;
+                    let pool = choices;
+                    if (paintedWater[index]) {
+                        // Сохраняем как можно больше водных граней, суша остаётся последним вариантом.
+                        const mostWater = Math.max(...choices.map(tile => tile.wetCount));
+                        pool = choices.filter(tile => tile.wetCount === mostWater);
+                    } else if (preferred[index] && choices.includes(preferred[index])) {
+                        pool = [preferred[index]];
+                    }
+                    const tile = pool[Math.floor(random() * pool.length)];
+                    choices.splice(choices.indexOf(tile), 1);
+                    const next = options.slice();
+                    next[index] = [tile];
+                    const failed = propagate(next, [index], waterSources);
+                    if (failed === null) {
+                        const solution = solve(next);
+                        if (solution) return solution;
+                    } else {
+                        conflict = failed;
+                    }
+                }
+                return null;
+            }
+
+            let solution = conflict === null ? solve(domains) : null;
+            if (!solution && !transition && grassPins.length > 0 && availableMeadows.length > 0 && attempts < attemptLimit) {
+                // Без второго тира перебираем допустимое число замен рисунка, начиная с одной.
+                const relaxed = preferred.map((tile, index) => {
+                    if (!tile) return allTiles;
+                    if (paintedWater[index]) return waterBrushTiles;
+                    return tile.grassTier === null ? [tile] : [tile, ...availableMeadows.filter(other => other !== tile)];
+                });
+                conflict = propagate(relaxed, fixed, waterSources);
+                if (conflict === null) {
+                    for (grassChangeBudget = 1; grassChangeBudget <= grassPins.length && attempts < attemptLimit; grassChangeBudget++) {
+                        solution = solve(relaxed);
+                        if (solution) break;
+                    }
+                }
+            }
+            conflictCell = null;
+            if (solution) {
+                cells.forEach((cell, index) => { cell.tile = solution[index][0].id; });
+                placeObjects(random);
+                run.grassChanges = grassPins.filter(index => cells[index].tile !== preferred[index].id)
+                    .map(index => ({ ...cellPosition(cells[index]), from: preferred[index].id, to: cells[index].tile }));
+                const repaired = run.grassChanges.length ? ` Исправлено тиров травы: ${run.grassChanges.length}.` : '';
+                generationStatus.textContent = `Поле сгенерировано. Закреплено вручную: ${fixed.length}.${repaired}`;
+                finish('success');
+            } else if (attempts >= attemptLimit) {
+                generationStatus.textContent = 'Достигнут предел попыток. Можно запустить генерацию ещё раз.';
+                finish('attempt-limit');
+            } else {
+                conflictCell = cells[conflict];
+                generationStatus.textContent = `Несовместимые стыки. Ряд ${conflictCell.row + 1}, клетка ${conflictCell.col + 1}.`;
+                finish('conflict');
+            }
+        }
+
+        function placeObjects(random) {
+            // Объекты появляются примерно на пятой части клеток с травой.
+            for (const cell of cells) cell.object = null;
+            const grass = cells.filter(cell => meadowIds.includes(cell.tile));
+            const count = grass.length === 0 ? 0 : Math.max(1, Math.round(grass.length / 5));
+            for (let i = 0; i < count; i++) {
+                const [cell] = grass.splice(Math.floor(random() * grass.length), 1);
+                cell.object = objectSprites[Math.floor(random() * objectSprites.length)];
+            }
+        }
+
+        function drawTile(cell) {
+            const { x, y, tile, outline } = cell;
+            if (tile === 'empty') {
+                ctx.fillStyle = '#222d31';
+                ctx.fill(outline);
+            } else {
+                ctx.drawImage(tiles.get(tile).sprite, x, y);
+            }
+        }
+
+        function render() {
+            ctx.clearRect(0, 0, board.width, board.height);
+            for (const cell of cells) drawTile(cell);
+            ctx.lineWidth = 1;
+            ctx.strokeStyle = '#39474b';
+            for (const cell of cells) ctx.stroke(cell.outline);
+            // Рисуем объекты от дальнего ряда к ближнему, совмещая основание с центром клетки по X.
+            for (const { x, y, object } of cells) {
+                if (object === null) continue;
+                const left = x + Math.floor((hexWidth - object.width) / 2);
+                ctx.drawImage(object, left, y + rowStep - object.height);
+            }
+            ctx.fillStyle = '#f2e6b1';
+            for (const cell of cells) {
+                if (cell.fixedTile !== null) ctx.fillRect(cell.x + 11, cell.y + 3, 2, 2);
+            }
+            if (hoveredCell) {
+                ctx.strokeStyle = '#f2e6b1';
+                ctx.stroke(hoveredCell.outline);
+            }
+            if (conflictCell) {
+                ctx.strokeStyle = '#ff6868';
+                ctx.stroke(conflictCell.outline);
+            }
+
+            const placed = cells.filter(cell => cell.tile !== 'empty').length;
+            const objects = cells.filter(cell => cell.object !== null).length;
+            const position = hoveredCell ? ` · Ряд ${hoveredCell.row + 1}, клетка ${hoveredCell.col + 1}` : '';
+            status.textContent = `Занято ${placed} из ${cells.length} · Объектов ${objects}${position}`;
+        }
+
+        function fieldPoint(event) {
+            const rect = board.getBoundingClientRect();
+            return {
+                x: (event.clientX - rect.left) * board.width / rect.width,
+                y: (event.clientY - rect.top) * board.height / rect.height
+            };
+        }
+
+        function cellAt(x, y) {
+            return cells.find(cell => ctx.isPointInPath(cell.outline, x, y)) ?? null;
+        }
+
+        function updatePointer(point, from) {
+            const cell = cellAt(point.x, point.y);
+            let painted = false;
+            if (from) {
+                const dx = point.x - from.x;
+                const dy = point.y - from.y;
+                // Проверяем гексы между событиями мыши, чтобы быстрый мазок не оставлял разрывов.
+                const steps = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 3));
+                const brush = stroke.brush;
+                const fixedTile = brush === 'empty' ? null : brush;
+                for (let i = 1; i <= steps; i++) {
+                    const target = i === steps ? cell : cellAt(from.x + dx * i / steps, from.y + dy * i / steps);
+                    if (target && (target.tile !== brush || target.fixedTile !== fixedTile)) {
+                        if (!stroke.changes.has(target)) {
+                            stroke.changes.set(target, { input: target.fixedTile, tile: target.tile });
+                        }
+                        target.tile = brush;
+                        target.fixedTile = fixedTile;
+                        target.object = null;
+                        painted = true;
+                    }
+                }
+            }
+            if (painted) {
+                conflictCell = null;
+                generationStatus.textContent = '';
+            }
+            if (painted || cell !== hoveredCell) {
+                hoveredCell = cell;
+                render();
+            }
+        }
+
+        function finishStroke() {
+            if (stroke?.changes.size) {
+                const changes = [...stroke.changes].map(([cell, before]) => ({ ...cellPosition(cell), before,
+                    after: { input: cell.fixedTile, tile: cell.tile } }));
+                logEvent('paint', { brush: stroke.brush, changes });
+            }
+            stroke = null;
+        }
+
+        function stopStroke(event) {
+            if (stroke?.pointerId === event.pointerId) finishStroke();
+        }
+
+        function clearField(keepManualTiles) {
+            finishStroke();
+            logEvent(keepManualTiles ? 'clear-generated' : 'clear');
+            // Удаляем результат генерации, при частичной очистке восстанавливаем исходные кисти.
+            for (const cell of cells) {
+                if (!keepManualTiles) cell.fixedTile = null;
+                cell.tile = cell.fixedTile ?? 'empty';
+                cell.object = null;
+            }
+            hoveredCell = null;
+            conflictCell = null;
+            generationStatus.textContent = '';
+            render();
+        }
+
+        document.querySelector('#generate').addEventListener('click', generate);
+        document.querySelector('#download-log').addEventListener('click', downloadLog);
+        document.querySelector('#clear-generated').addEventListener('click', () => clearField(true));
+        document.querySelector('#clear-field').addEventListener('click', () => clearField(false));
+        board.addEventListener('contextmenu', event => event.preventDefault());
+        board.addEventListener('pointerdown', event => {
+            if (stroke || (event.button !== 0 && event.button !== 2)) return;
+            const point = fieldPoint(event);
+            const erase = event.button === 2;
+            stroke = { pointerId: event.pointerId, point, changes: new Map(),
+                button: event.button, buttonMask: erase ? 2 : 1, brush: erase ? 'empty' : selectedTile };
+            board.setPointerCapture(event.pointerId);
+            updatePointer(point, point);
+        });
+        board.addEventListener('pointermove', event => {
+            if (stroke && stroke.pointerId !== event.pointerId) return;
+            if (stroke && !(event.buttons & stroke.buttonMask)) stopStroke(event);
+            const point = fieldPoint(event);
+            updatePointer(point, stroke?.point);
+            if (stroke) stroke.point = point;
+        });
+        board.addEventListener('pointerup', event => {
+            if (stroke?.pointerId !== event.pointerId) return;
+            if (event.button === stroke.button) updatePointer(fieldPoint(event), stroke.point);
+            stopStroke(event);
+        });
+        board.addEventListener('pointercancel', stopStroke);
+        board.addEventListener('lostpointercapture', stopStroke);
+        board.addEventListener('pointerleave', () => {
+            if (hoveredCell) {
+                hoveredCell = null;
+                render();
+            }
+        });
+        render();
+    </script>
+</body>
+</html>
