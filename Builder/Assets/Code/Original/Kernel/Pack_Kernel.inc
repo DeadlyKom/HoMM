@@ -55,9 +55,9 @@ Begin:          EQU $
                 include "Source/Input/Include.inc"
 
                 ; draw world
-                include "Source/Draw/HEX/Include.inc"
                 include "Source/Draw/Sprite/Include.inc"
                 include "Source/Draw/Boundary/Include.inc"
+                include "Source/Draw/HEX/World/Include.inc"
 
                 ; курсор
                 include "Source/Cursor/Draw.asm"

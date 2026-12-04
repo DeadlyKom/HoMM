@@ -594,6 +594,6 @@ Column:         ; корректировка начального адреса �
                 INC IYL                                                         ; следующая колонка
                 RET
 
-                display " - Draw hexagon column new:\t\t\t\t", /A, SkipBoundary, "\t= busy [ ", /D, $-SkipBoundary, " byte(s)  ]"
+                display " - Draw hexagon column new:\t\t\t\t", /A, EntryPointDraw, "\t= busy [ ", /D, $-EntryPointDraw, " byte(s)  ]"
 
                 endif ; ~ _DRAW_HEXAGON_COLUMN_NEW_
