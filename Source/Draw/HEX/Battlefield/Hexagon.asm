@@ -1,10 +1,10 @@
-                ifndef _DRAW_HEXAGON_COLUMN_NEW_
-                define _DRAW_HEXAGON_COLUMN_NEW_
+                ifndef _DRAW_HEXAGON_BATTLEFIELD_
+                define _DRAW_HEXAGON_BATTLEFIELD_
 ; -----------------------------------------
 ; вывод гексагона
 ; In:
 ;   HL - адрес спрайта
-;   DE - экранный адрес верхней строки
+;   DE - экранный адрес
 ; Out:
 ; Corrupt:
 ; Note:
@@ -183,12 +183,7 @@ Hex:            ; защитная от порчи данных с разреш�
                 
                 ; переход на знакоместо ниже с сохранением пиксельной строки
                 EX DE, HL
-                SET 5, L    ; переход на знакоместо ниже
-                            ; 39  → 47
-                            ; 71  → 79
-                            ; 103 → 111
-                            ; 135 → 143
-                            ; 167 → 175
+                SET 5, L    ; 39 → 47, 71 → 79, 103 → 111, 135 → 143, 167 → 175
 
                 ; отображение парных рядов змейкой
                 rept 3
@@ -254,12 +249,7 @@ Hex:            ; защитная от порчи данных с разреш�
 
                 ; переход на знакоместо ниже
                 LD A, L
-                ADD A, #20  ; строки перехода:
-                            ; 40  → 48
-                            ; 72  → 80
-                            ; 104 → 112
-                            ; 136 → 144
-                            ; 168 → 176
+                ADD A, #20  ; 40 → 48, 72 → 80, 104 → 112, 136 → 144, 168 → 176
                 LD L, A
                 LD E, L     ; адрес -1 смещения нового знакоместа (атрибуты)
 
@@ -391,5 +381,5 @@ Hex:            ; защитная от порчи данных с разреш�
                 LD SP, #0000
                 RET
 
-                display " - Draw hexagon column new:\t\t\t\t", /A, Hex, "\t= busy [ ", /D, $-Hex, " byte(s)  ]"
-                endif ; ~ _DRAW_HEXAGON_COLUMN_NEW_
+                display " - Draw hexagon battlefield:\t\t\t\t", /A, Hex, "\t= busy [ ", /D, $-Hex, " byte(s)  ]"
+                endif ; ~ _DRAW_HEXAGON_BATTLEFIELD_

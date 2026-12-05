@@ -4,6 +4,7 @@
 
                 module Hex
                 include "Hexagon.asm"
+                include "HexagonShift.asm"
                 endmodule
 
                 endif ; ~ _DRAW_HEX_BATTLEFIELD_INCLUDE_
