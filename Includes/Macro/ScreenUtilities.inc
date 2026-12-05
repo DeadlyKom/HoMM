@@ -10,7 +10,7 @@
 ; Corrupt:
 ;   AF
 ; Note:
-;   Используется подготовленная таблица Adr.ScrAttrAdrTable.
+;   Используется подготовленная таблица Adr.ScrAttrAdrTable
 ; -----------------------------------------
 HL_TO_ATTR_HL   macro
                 LD A, L
