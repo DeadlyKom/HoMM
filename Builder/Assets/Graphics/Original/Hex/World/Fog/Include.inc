@@ -11,8 +11,8 @@ Begin           EQU $
                 include "Pack.inc"
 Size            EQU $-Begin
                 COMPRESSED_ASSET \
-                "Builder/Assets/Graphics/Original/Hex/Fog/Pack.pack", \
-                "Builder/Assets/Graphics/Compressed/Hex/Fog.pack.ar"
+                "Builder/Assets/Graphics/Original/Hex/World/Fog/Pack.pack", \
+                "Builder/Assets/Graphics/Compressed/Hex/World.Fog.pack.ar"
                 endmodule
 
                 endif ; ~ _GRAPHICS_HEXAGON_FOG_INCLUDE_

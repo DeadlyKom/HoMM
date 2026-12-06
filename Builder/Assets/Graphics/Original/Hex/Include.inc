@@ -3,12 +3,8 @@
                 define _GRAPHICS_HEXAGON_INCLUDE_
 
                 module Hexagon
-                include "Fog/Include.inc"
-                include "Build/Include.inc"
-                include "ColdRegions/Include.inc"
-                include "NaturalLandscapes/Include.inc"
-                include "SpecialFormations/Include.inc"
-                include "WaterRelatedLandscapes/Include.inc"
+                include "World/Include.inc"
+                include "Battlefield/Include.inc"
                 endmodule
 
                 endif ; ~ _GRAPHICS_HEXAGON_INCLUDE_

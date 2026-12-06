@@ -215,13 +215,13 @@ REG_BUILD_ASSETS_ID_DEBUG macro Label?, Size?, SizeSec?, FlagAr?, Message?
                                     ASSETS_ARCHIVE, \
                                     "  - Graphics: Items\t\t\t\t\t"
                 REG_BUILD_ASSETS_ID ASSETS_ID_HEX_FOG, \
-                                    Graphics.Hexagon.Fog.Size, \
-                                    Graphics.Hexagon.Fog.Size.Sector.ar, \
+                                    Graphics.Hexagon.World.Fog.Size, \
+                                    Graphics.Hexagon.World.Fog.Size.Sector.ar, \
                                     ASSETS_ARCHIVE, \
                                     "  - Hexagon Fog: 'base'\t\t\t\t"
                 REG_BUILD_ASSETS_ID ASSETS_ID_HEX_GRASSLANDS, \
-                                    Graphics.Hexagon.NaturalLandscapes.Grasslands.Size, \
-                                    Graphics.Hexagon.NaturalLandscapes.Grasslands.Size.Sector.ar, \
+                                    Graphics.Hexagon.World.NaturalLandscapes.Grasslands.Size, \
+                                    Graphics.Hexagon.World.NaturalLandscapes.Grasslands.Size.Sec.ar, \
                                     ASSETS_ARCHIVE, \
                                     "  - Hexagon NaturalLandscapes: 'Grasslands'\t\t"
                 REG_BUILD_ASSETS_ID ASSETS_ID_MAP_DEBUG, \
