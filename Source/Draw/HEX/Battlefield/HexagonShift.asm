@@ -447,5 +447,5 @@ HexShift:       ; защита от порчи данных с разрешён�
                 LD SP, #0000
                 RET
 
-                display " - Draw hexagon battlefield shift:\t\t\t\t", /A, HexShift, "\t= busy [ ", /D, $-HexShift, " byte(s)  ]"
+                display " - Hexagon battlefield shift:\t\t\t\t", /A, HexShift, "\t= busy [ ", /D, $-HexShift, " byte(s)  ]"
                 endif ; ~ _DRAW_HEXAGON_BATTLEFIELD_SHIFT_

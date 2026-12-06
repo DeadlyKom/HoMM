@@ -381,5 +381,5 @@ Hex:            ; защитная от порчи данных с разреш�
                 LD SP, #0000
                 RET
 
-                display " - Draw hexagon battlefield:\t\t\t\t", /A, Hex, "\t= busy [ ", /D, $-Hex, " byte(s)  ]"
+                display " - Hexagon battlefield:\t\t\t\t", /A, Hex, "\t= busy [ ", /D, $-Hex, " byte(s)  ]"
                 endif ; ~ _DRAW_HEXAGON_BATTLEFIELD_

@@ -3,6 +3,9 @@
                 define _CONST_COMBAT_BATTLEFIELD_
 MAX_COMBAT_HEX_X            EQU 10                                              ; максимальное количество гексагонов в ряду "сражения"
 MAX_COMBAT_HEX_Y            EQU  9                                              ; количество рядов "сражения"
+
+COMBAT_HEX_START_X          EQU 16                                              ; координата X первого занятого байта верхнего левого гексагона в пикселях
+COMBAT_HEX_START_Y          EQU 35                                              ; координата Y верхнего левого гексагона в пикселях
                 
 COMBAT_HEX_NUM              EQU MAX_COMBAT_HEX_X * MAX_COMBAT_HEX_Y \
                                 - (MAX_COMBAT_HEX_Y / 2)                        ; общего количества гексагонов, каждый нечётный ряд короче на одну клетку

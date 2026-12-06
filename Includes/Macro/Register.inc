@@ -8,4 +8,10 @@ SET_REGISTER    macro DstRegPair?, SrcRegPair?
                 LD HIGH DstRegPair?, A
                 endm
 
+SWAP_IX_IY      macro
+                PUSH IX
+                EX (SP), IY
+                POP IX
+                endm
+
                 endif ; ~_MACRO_REGISTER_
