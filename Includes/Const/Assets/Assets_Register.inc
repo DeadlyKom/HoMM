@@ -44,11 +44,13 @@ REG_ASSETS_ID_DEBUG macro Label?
                     REG_ASSETS_ID       ASSETS_ID_UI_ITEMS_PACK                 ; графика: предметов
                     REG_ASSETS_ID       ASSETS_ID_HEX_FOG                       ; графика: гексагонная, туман
                     REG_ASSETS_ID       ASSETS_ID_HEX_GRASSLANDS                ; графика: гексагонная, природные ландшафты - луга
+                    REG_ASSETS_ID       ASSETS_ID_HEX_BATTLEFIELD_GRASSLANDS    ; графика: гексагоны "поля боя" - луга (SURFACE_TYPE_GRASSLANDS)
                     REG_ASSETS_ID       ASSETS_ID_MAP_DEBUG                     ; карта "отладочная"
                     REG_ASSETS_ID       ASSETS_ID_MUSIC_01                      ; музыка "главного меню"
                     REG_ASSETS_ID       ASSETS_ID_MUSIC_02                      ; музыка "игрового процесса"
                     REG_ASSETS_ID       ASSETS_ID_MUSIC_03                      ; музыка "игрового процесса"
                     REG_ASSETS_ID       ASSETS_ID_ITEMS_METADATA_PACK           ; метаданные: предметов
                     REG_ASSETS_ID       ASSETS_ID_ITEMS_TEXT_PACK               ; текст: предметов
+
 
                 endif ; ~_CONST_ASSETS_REGISTER_

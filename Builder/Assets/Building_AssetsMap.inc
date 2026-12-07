@@ -224,6 +224,11 @@ REG_BUILD_ASSETS_ID_DEBUG macro Label?, Size?, SizeSec?, FlagAr?, Message?
                                     Graphics.Hexagon.World.NaturalLandscapes.Grasslands.Size.Sec.ar, \
                                     ASSETS_ARCHIVE, \
                                     "  - Hexagon NaturalLandscapes: 'Grasslands'\t\t"
+                REG_BUILD_ASSETS_ID ASSETS_ID_HEX_BATTLEFIELD_GRASSLANDS, \
+                                    Graphics.Hexagon.Battlefield.Grasslands.Size, \
+                                    Graphics.Hexagon.Battlefield.Grasslands.Size.Sector.ar, \
+                                    ASSETS_ARCHIVE, \
+                                    "  - Hexagon Battlefield: 'Grasslands'\t\t"
                 REG_BUILD_ASSETS_ID ASSETS_ID_MAP_DEBUG, \
                                     Metadata.Map.Debug.Size, \
                                     Metadata.Map.Debug.Size.Sector.ar, \

@@ -64,6 +64,8 @@
                 ADD_ASSETS 3, PAGE_N, 0x0000, "Builder/Assets/Graphics/Compressed/Hex/World.Fog.pack.ar", Graphics.Hexagon.World.Fog.Size.Sector.ar
                 ; ASSETS_ID_HEX_GRASSLANDS
                 ADD_ASSETS 3, PAGE_N, 0x0000, "Builder/Assets/Graphics/Compressed/Hex/World.Grasslands.pack.ar", Graphics.Hexagon.World.NaturalLandscapes.Grasslands.Size.Sec.ar
+                ; ASSETS_ID_HEX_BATTLEFIELD_GRASSLANDS
+                ADD_ASSETS 3, PAGE_N, 0x0000, "Builder/Assets/Graphics/Compressed/Hex/Battlefield.Grasslands.pack.ar", Graphics.Hexagon.Battlefield.Grasslands.Size.Sector.ar
                 ; ASSETS_ID_MAP_DEBUG
                 ADD_ASSETS 3, PAGE_N, 0x0000, "Builder/Assets/Metadata/Compressed/Map/Debug.map.ar", Metadata.Map.Debug.Size.Sector.ar
                 ; ASSETS_ID_MUSIC_01

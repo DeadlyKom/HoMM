@@ -117,7 +117,7 @@ TG_Contour:     ; формирование всех частей общей та
 
                 RET
 
-                display " - Contour table generator:\t\t\t\t", /A, TG_Contour, "\t= busy [ ", /D, $-TG_Contour, " byte(s) ]"
+                display " - Contour table generator:\t\t\t\t\t\t= busy [ ", /D, $-TG_Contour, " byte(s) ]"
                 endmodule
 
                 endif                                                           ; ~ _TABLE_GENERATION_CONTOUR_TABLE_

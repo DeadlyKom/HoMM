@@ -8,6 +8,7 @@
                 include "ClearState.asm"
                 include "LoadPreset.asm"
                 include "Submodules.asm"
+                include "BuildBackground.asm"
                 include "CombatInitialize.asm"
                 endmodule
 

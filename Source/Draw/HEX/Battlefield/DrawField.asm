@@ -1,7 +1,7 @@
                 ifndef _DRAW_HEX_BATTLEFIELD_FIELD_
                 define _DRAW_HEX_BATTLEFIELD_FIELD_
 ; -----------------------------------------
-; отображение поля боя из тайлового буфера
+; отображение "поля боя" из тайлового буфера
 ; In:
 ; Out:
 ; Corrupt:

@@ -26,6 +26,7 @@
                 include "SpriteBound.inc"
                 include "SpriteClipping.inc"
                 include "SpriteNotClipping.inc"
+                include "BattlefieldPreset.inc"
 
                 include "Font/Include.inc"
                 include "Item/Include.inc"

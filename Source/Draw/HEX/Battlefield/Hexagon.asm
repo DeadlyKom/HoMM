@@ -1,7 +1,7 @@
                 ifndef _DRAW_HEXAGON_BATTLEFIELD_
                 define _DRAW_HEXAGON_BATTLEFIELD_
 ; -----------------------------------------
-; вывод гексагона поля боя
+; вывод гексагона "поля боя"
 ; In:
 ;   HL - адрес спрайта
 ;   DE - экранный адрес

@@ -14,6 +14,7 @@ ASSETS_NOT_SWITCH_BIT   EQU 0x05                                                
 ASSETS_ARCHIVE          EQU 1 << ASSETS_ARCHIVE_BIT
 ASSETS_ORIGINAL         EQU 0 << ASSETS_ARCHIVE_BIT
 ASSETS_NOT_SWITCH       EQU 1 << ASSETS_NOT_SWITCH_BIT
+ASSETS_NONE             EQU 0xFF                                                ; идентификатор отсутствующего ресурса
 ASSETS_EMPTY_ELEMENT    EQU 0xFF
 ASSETS_MAX              EQU 128                                                 ; максимальное количество ресурсов
 
