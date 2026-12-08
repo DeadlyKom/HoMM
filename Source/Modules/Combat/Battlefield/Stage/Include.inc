@@ -8,7 +8,7 @@
                 display "Shared code 'Battlefield':\t\t\t\t-------------------- [ ", /D, Size, "/", /D, Size.SharedPoint, " byte(s) / free ", /D, Size.SharedPoint - Size, "]\t[", /D, Page.Battlefield, "]\t ------------------------"
 
                 module Stage
-                include "DrawContour.asm"
+                include "DrawTrim.asm"
                 include "BuildTilemap.asm"
                 include "DrawHexagons.asm"
                 include "PrepareScreen.asm"

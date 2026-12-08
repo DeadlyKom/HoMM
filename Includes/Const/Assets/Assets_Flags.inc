@@ -13,6 +13,7 @@ ASSETS_ALLOCATION_BIT   EQU 0x06                                                
 ASSETS_NOT_SWITCH_BIT   EQU 0x05                                                ; флаг, не требуется переключать страницу (она лежит в адресном пространстве)
 ASSETS_ARCHIVE          EQU 1 << ASSETS_ARCHIVE_BIT
 ASSETS_ORIGINAL         EQU 0 << ASSETS_ARCHIVE_BIT
+ASSETS_ARCHIVE_MANUAL   EQU ASSETS_ORIGINAL                                     ; сжатый ресурс, распаковка вызывающим кодом
 ASSETS_NOT_SWITCH       EQU 1 << ASSETS_NOT_SWITCH_BIT
 ASSETS_NONE             EQU 0xFF                                                ; идентификатор отсутствующего ресурса
 ASSETS_EMPTY_ELEMENT    EQU 0xFF

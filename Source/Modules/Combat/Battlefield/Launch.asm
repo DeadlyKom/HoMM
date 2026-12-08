@@ -21,7 +21,7 @@ Launch:         RES_USER_HANDLER                                                
                 PUSH_FUNC_HL SharedCode.Stage.SaveBackground                    ; (4) сохранение статического фона "поля боя"
                 PUSH_FUNC_HL SharedCode.Stage.DrawHexagons                      ; (3) вывод гексагонов "поля боя"
                 PUSH_FUNC_HL SharedCode.Stage.BuildTilemap                      ; (2) формирование тайлового буфера
-                PUSH_FUNC_HL SharedCode.Stage.DrawContour                       ; (1) вывод контура "поля боя"
+                PUSH_FUNC_HL SharedCode.Stage.DrawTrim                          ; (1) вывод обрамления "поля боя"
                 JP SharedCode.Stage.PrepareScreen                               ; (0) подготовка основного экрана
 
                 endif ; ~_MODULE_COMBAT_BATTLEFIELD_PASS_

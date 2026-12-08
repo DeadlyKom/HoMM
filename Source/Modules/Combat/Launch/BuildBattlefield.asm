@@ -85,16 +85,18 @@ BuildBattlefield; -----------------------------------------
                 ; запуск построения карты "поля боя"
                 JP Combat.Battlefield.Launch
 
-MAKE_BATTLEFIELD_PRESET macro TilesID?, BackgroundID?, Flags?
-                FBattlefieldPreset {TilesID?, BackgroundID?, Flags?, 0x00}
+MAKE_BATTLEFIELD_PRESET macro TilesID?, TrimID?, Flags?
+                FBattlefieldPreset {TilesID?, TrimID?, Flags?, 0x00}
                 endm
 
 .Presets        ; пресеты в порядке SURFACE_TYPE_*
                 MAKE_BATTLEFIELD_PRESET \
-                    ASSETS_ID_HEX_BATTLEFIELD_GRASSLANDS, ASSETS_NONE, \
+                    ASSETS_ID_HEX_BATTLEFIELD_GRASSLANDS, \
+                    ASSETS_ID_TRIM_BATTLEFIELD_FORESTS, \
                     BATTLEFIELD_PRESET_FLAG_NONE                                ; SURFACE_TYPE_GRASSLANDS
                 MAKE_BATTLEFIELD_PRESET \
-                    ASSETS_NONE, ASSETS_NONE, BATTLEFIELD_PRESET_FLAG_NONE      ; SURFACE_TYPE_FORESTS
+                    ASSETS_NONE, ASSETS_ID_TRIM_BATTLEFIELD_FORESTS, \
+                    BATTLEFIELD_PRESET_FLAG_NONE                                ; SURFACE_TYPE_FORESTS
                 MAKE_BATTLEFIELD_PRESET \
                     ASSETS_NONE, ASSETS_NONE, BATTLEFIELD_PRESET_FLAG_NONE      ; SURFACE_TYPE_MOUNTAINS
                 MAKE_BATTLEFIELD_PRESET \
