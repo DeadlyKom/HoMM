@@ -11,6 +11,7 @@ Characteristics EQU PAGE_5
 Inventory       EQU PAGE_5
 Options         EQU PAGE_5
 Combat          EQU PAGE_5
+Battlefield     EQU PAGE_5
                 endmodule
 
                 module Adr
@@ -22,6 +23,7 @@ Characteristics EQU Adr.SharedPoint                                             
 Inventory       EQU Adr.SharedPoint                                             ; адрес расположения кода "инвентаря"
 Options         EQU Adr.SharedPoint                                             ; адрес расположения кода "опций"
 Combat          EQU Adr.SharedPoint                                             ; адрес расположения кода "сражения"
+Battlefield     EQU Adr.SharedPoint                                             ; адрес расположения кода построения "поля боя"
                 endmodule
 
                 endif ; ~_CONST_MEMORY_MAP_MODULES_

@@ -1,6 +1,6 @@
 
-                ifndef _MODULE_COMBAT_LAUNCH_BUILD_BACKGROUND_
-                define _MODULE_COMBAT_LAUNCH_BUILD_BACKGROUND_
+                ifndef _MODULE_COMBAT_LAUNCH_BUILD_BATTLEFIELD_
+                define _MODULE_COMBAT_LAUNCH_BUILD_BATTLEFIELD_
 ; -----------------------------------------
 ; формирование карты "поля боя"
 ; In:
@@ -10,7 +10,7 @@
 ; Note:
 ;   ℹ️ адрес исполнения неизвестен
 ; -----------------------------------------
-BuildBackground:; -----------------------------------------
+BuildBattlefield; -----------------------------------------
                 ; чтение свойств поверхности гексагонального тайла под выбранным героем
                 ; In:
                 ; Out:
@@ -21,6 +21,7 @@ BuildBackground:; -----------------------------------------
                 ;   HL, DE, BC, AF, AF', IX, IY
                 ; -----------------------------------------
                 CALL Combat.Utilities.HextileProperty
+                DEBUG_BREAK_POINT_NC                                            ; ошибка, выбранный герой отсутствует
 
                 ; -----------------------------------------
                 ;   регистр E (FMapSurface.Passability)
@@ -58,12 +59,37 @@ BuildBackground:; -----------------------------------------
                 ;   T4-T0   [4..0]  - тип поверхности
                 ; -----------------------------------------
 
-                RET
+                ; расчёт адреса структуры FBattlefieldPreset из таблицы
+                LD A, D
+                AND SURFACE_TYPE_MASK
+
+                ifdef _DEBUG
+                CP .Presets.Num                                                 ; проверка наличия пресета для типа поверхности
+                DEBUG_BREAK_POINT_NC                                            ; ошибка, тип поверхности выходит за пределы таблицы пресетов
+                endif
+
+                if FBattlefieldPreset != 4
+                error "address calculation error"
+                endif
+
+                ADD A, A    ; x2
+                ADD A, A    ; x4
+
+                LD IY, .Presets
+                ADD A, IYL
+                LD IYL, A
+                ADC A, IYH
+                SUB IYL
+                LD IYH, A
+
+                ; запуск построения карты "поля боя"
+                JP Combat.Battlefield.Launch
+
 MAKE_BATTLEFIELD_PRESET macro TilesID?, BackgroundID?, Flags?
                 FBattlefieldPreset {TilesID?, BackgroundID?, Flags?, 0x00}
                 endm
 
-.Assets         ; пресеты в порядке SURFACE_TYPE_*
+.Presets        ; пресеты в порядке SURFACE_TYPE_*
                 MAKE_BATTLEFIELD_PRESET \
                     ASSETS_ID_HEX_BATTLEFIELD_GRASSLANDS, ASSETS_NONE, \
                     BATTLEFIELD_PRESET_FLAG_NONE                                ; SURFACE_TYPE_GRASSLANDS
@@ -101,5 +127,6 @@ MAKE_BATTLEFIELD_PRESET macro TilesID?, BackgroundID?, Flags?
                     ASSETS_NONE, ASSETS_NONE, BATTLEFIELD_PRESET_FLAG_NONE      ; SURFACE_TYPE_ISLANDS
                 MAKE_BATTLEFIELD_PRESET \
                     ASSETS_NONE, ASSETS_NONE, BATTLEFIELD_PRESET_FLAG_NONE      ; SURFACE_TYPE_LAKES_RIVERS
+.Presets.Num    EQU ($-.Presets) / FBattlefieldPreset                           ; количество пресетов
 
-                endif ; ~_MODULE_COMBAT_LAUNCH_BUILD_BACKGROUND_
+                endif ; ~_MODULE_COMBAT_LAUNCH_BUILD_BATTLEFIELD_

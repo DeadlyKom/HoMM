@@ -34,6 +34,10 @@ CALL_IX         macro
 CALL_IY         macro
                 CALL Func.JP_IY
                 endm
+PUSH_FUNC_HL    macro FuncAdr?
+                LD HL, FuncAdr?
+                PUSH HL
+                endm
 ; -----------------------------------------
 ; преобразование дробного значения в fixed point и сохранение через DB
 ;   Value?        - дробное значение

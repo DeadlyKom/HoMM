@@ -10,6 +10,7 @@
                 include "Launch/Include.inc"
                 include "Graphics/Include.inc"
                 include "Utilities/Include.inc"
+                include "Battlefield/Include.inc"
 
                 ; блок кода, копируемый при развёртывании модуля
 Adr.Deploy      include "Source/Combat/Include.inc"
