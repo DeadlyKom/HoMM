@@ -234,6 +234,16 @@ REG_BUILD_ASSETS_ID_DEBUG macro Label?, Size?, SizeSec?, FlagAr?, Message?
                                     Graphics.Screen.Battlefield.Forests.Size.Sector.ar, \
                                     ASSETS_ARCHIVE_MANUAL, \
                                     "  - Battlefield Trim: 'Forests'\t\t\t"
+                REG_BUILD_ASSETS_ID ASSETS_ID_TRIM_BATTLEFIELD_GRASSLANDS, \
+                                    Graphics.Screen.Battlefield.Grasslands.Size.ar, \
+                                    Graphics.Screen.Battlefield.Grasslands.Size.Sector.ar, \
+                                    ASSETS_ARCHIVE_MANUAL, \
+                                    "  - Battlefield Trim: 'Grasslands'\t\t\t"
+                REG_BUILD_ASSETS_ID ASSETS_ID_TRIM_BATTLEFIELD_MOUNTAINS, \
+                                    Graphics.Screen.Battlefield.Mountains.Size.ar, \
+                                    Graphics.Screen.Battlefield.Mountains.Size.Sector.ar, \
+                                    ASSETS_ARCHIVE_MANUAL, \
+                                    "  - Battlefield Trim: 'Mountains'\t\t\t"
                 REG_BUILD_ASSETS_ID ASSETS_ID_MAP_DEBUG, \
                                     Metadata.Map.Debug.Size, \
                                     Metadata.Map.Debug.Size.Sector.ar, \

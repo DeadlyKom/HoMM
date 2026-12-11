@@ -5,7 +5,7 @@
                 module Music_02
                 ORG #0000
 Begin:          EQU $
-                incbin "30__.pt3"
+                incbin "Tools/Original/31___.pt3"
 Size            EQU $-Begin
                 assert Size <= Size.Music.Slots, "music exceeds slot capacity"
                 COMPRESSED_ASSET \
