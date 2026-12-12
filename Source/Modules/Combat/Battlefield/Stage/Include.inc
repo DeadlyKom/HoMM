@@ -13,6 +13,7 @@
                 include "DrawHexagons.asm"
                 include "PrepareScreen.asm"
                 include "SaveBackground.asm"
+                include "Source/Draw/HEX/Battlefield/Include.inc"
                 endmodule
 
 Size            EQU $-Adr.Battlefield
