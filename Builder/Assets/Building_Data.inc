@@ -66,6 +66,10 @@
                 ADD_ASSETS 3, PAGE_N, 0x0000, "Builder/Assets/Graphics/Compressed/Hex/World.Grasslands.pack.ar", Graphics.Hexagon.World.NaturalLandscapes.Grasslands.Size.Sec.ar
                 ; ASSETS_ID_HEX_BATTLEFIELD_GRASSLANDS
                 ADD_ASSETS 3, PAGE_N, 0x0000, "Builder/Assets/Graphics/Compressed/Hex/Battlefield.Grasslands.pack.ar", Graphics.Hexagon.Battlefield.Grasslands.Size.Sector.ar
+                ; ASSETS_ID_HEX_BATTLEFIELD_FORESTS
+                ADD_ASSETS 3, PAGE_N, 0x0000, "Builder/Assets/Graphics/Compressed/Hex/Battlefield.Forests.pack.ar", Graphics.Hexagon.Battlefield.Forests.Size.Sector.ar
+                ; ASSETS_ID_HEX_BATTLEFIELD_MOUNTAINS
+                ADD_ASSETS 3, PAGE_N, 0x0000, "Builder/Assets/Graphics/Compressed/Hex/Battlefield.Mountains.pack.ar", Graphics.Hexagon.Battlefield.Mountains.Size.Sector.ar
                 ; ASSETS_ID_TRIM_BATTLEFIELD_FORESTS
                 ADD_ASSETS 3, PAGE_N, 0x0000, "Builder/Assets/Graphics/Compressed/Battlefield/Trim.Forests.pack.ar", Graphics.Screen.Battlefield.Forests.Size.Sector.ar
                 ; ASSETS_ID_TRIM_BATTLEFIELD_GRASSLANDS

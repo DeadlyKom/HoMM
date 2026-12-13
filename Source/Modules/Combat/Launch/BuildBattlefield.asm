@@ -95,11 +95,11 @@ MAKE_BATTLEFIELD_PRESET macro TilesID?, TrimID?, Flags?
                     ASSETS_ID_TRIM_BATTLEFIELD_GRASSLANDS, \
                     BATTLEFIELD_PRESET_FLAG_NONE                                ; SURFACE_TYPE_GRASSLANDS
                 MAKE_BATTLEFIELD_PRESET \
-                    ASSETS_NONE, \
+                    ASSETS_ID_HEX_BATTLEFIELD_FORESTS, \
                     ASSETS_ID_TRIM_BATTLEFIELD_FORESTS, \
                     BATTLEFIELD_PRESET_FLAG_NONE                                ; SURFACE_TYPE_FORESTS
                 MAKE_BATTLEFIELD_PRESET \
-                    ASSETS_NONE, \
+                    ASSETS_ID_HEX_BATTLEFIELD_MOUNTAINS, \
                     ASSETS_ID_TRIM_BATTLEFIELD_MOUNTAINS, \
                     BATTLEFIELD_PRESET_FLAG_NONE                                ; SURFACE_TYPE_MOUNTAINS
                 MAKE_BATTLEFIELD_PRESET \

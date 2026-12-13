@@ -229,6 +229,16 @@ REG_BUILD_ASSETS_ID_DEBUG macro Label?, Size?, SizeSec?, FlagAr?, Message?
                                     Graphics.Hexagon.Battlefield.Grasslands.Size.Sector.ar, \
                                     ASSETS_ARCHIVE, \
                                     "  - Hexagon Battlefield: 'Grasslands'\t\t"
+                REG_BUILD_ASSETS_ID ASSETS_ID_HEX_BATTLEFIELD_FORESTS, \
+                                    Graphics.Hexagon.Battlefield.Forests.Size, \
+                                    Graphics.Hexagon.Battlefield.Forests.Size.Sector.ar, \
+                                    ASSETS_ARCHIVE, \
+                                    "  - Hexagon Battlefield: 'Forests'\t\t\t"
+                REG_BUILD_ASSETS_ID ASSETS_ID_HEX_BATTLEFIELD_MOUNTAINS, \
+                                    Graphics.Hexagon.Battlefield.Mountains.Size, \
+                                    Graphics.Hexagon.Battlefield.Mountains.Size.Sector.ar, \
+                                    ASSETS_ARCHIVE, \
+                                    "  - Hexagon Battlefield: 'Mountains'\t\t"
                 REG_BUILD_ASSETS_ID ASSETS_ID_TRIM_BATTLEFIELD_FORESTS, \
                                     Graphics.Screen.Battlefield.Forests.Size.ar, \
                                     Graphics.Screen.Battlefield.Forests.Size.Sector.ar, \

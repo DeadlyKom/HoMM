@@ -45,6 +45,8 @@ REG_ASSETS_ID_DEBUG macro Label?
                     REG_ASSETS_ID       ASSETS_ID_HEX_FOG                       ; графика: гексагонная, туман
                     REG_ASSETS_ID       ASSETS_ID_HEX_GRASSLANDS                ; графика: гексагонная, природные ландшафты - луга
                     REG_ASSETS_ID       ASSETS_ID_HEX_BATTLEFIELD_GRASSLANDS    ; графика: гексагоны "поля боя" - луга (SURFACE_TYPE_GRASSLANDS)
+                    REG_ASSETS_ID       ASSETS_ID_HEX_BATTLEFIELD_FORESTS       ; графика: гексагоны "поля боя" - леса (SURFACE_TYPE_FORESTS)
+                    REG_ASSETS_ID       ASSETS_ID_HEX_BATTLEFIELD_MOUNTAINS     ; графика: гексагоны "поля боя" - горы (SURFACE_TYPE_MOUNTAINS)
                     REG_ASSETS_ID       ASSETS_ID_TRIM_BATTLEFIELD_FORESTS      ; графика, обрамление "поля боя" для леса
                     REG_ASSETS_ID       ASSETS_ID_TRIM_BATTLEFIELD_GRASSLANDS   ; графика, обрамление "поля боя" для луга
                     REG_ASSETS_ID       ASSETS_ID_TRIM_BATTLEFIELD_MOUNTAINS    ; графика, обрамление "поля боя" для гор

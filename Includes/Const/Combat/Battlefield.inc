@@ -12,6 +12,7 @@ COMBAT_HEX_NUM              EQU MAX_COMBAT_HEX_X * MAX_COMBAT_HEX_Y \
 COMBAT_HEXTILE_SIZE_X       EQU 24                                              ; ширина гексагона по горизонтали (в пикселях)
 COMBAT_HEXTILE_BASE_SIZE_Y  EQU 22                                              ; высота основания гексагона по вертикали (в пикселях)
 COMBAT_HEXTILE_ALL_Y        EQU 24                                              ; максимальная высота гексагона по вертикали (в пикселях)
+COMBAT_HEXTILE_PAIR_SIZE    EQU 136                                             ; размер пары спрайтов тайла
 
 COMBAT_HEXTILE_STEP_X       EQU 12                                              ; шаг соседних рядов по горизонтали (в пикселях)
 COMBAT_HEXTILE_STEP_Y       EQU 16                                              ; шаг соседних рядов по вертикали (в пикселях)
