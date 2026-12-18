@@ -278,7 +278,6 @@ def OR_XOR(sprite: Dict[str, Any],
             sprite_data.append(byte_xor)
     return True
 
-
 def export_sprite(filename: str,
                   width: int, height: int,
                   sox: int, soy: int,

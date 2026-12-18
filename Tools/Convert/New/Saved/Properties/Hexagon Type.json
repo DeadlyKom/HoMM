@@ -1,0 +1,6 @@
+{
+    "Name": "Hexagon Type",
+    "Properties": [
+        { "Name": "HexagonType", "Type": "int", "Value": 0 }
+    ]
+}

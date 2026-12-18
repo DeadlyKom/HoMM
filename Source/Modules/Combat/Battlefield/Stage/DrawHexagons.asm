@@ -28,10 +28,10 @@ DrawHexagons:   ; проверка наличия пака тайлов
                 ; подготовка старшего адреса массива спрайтов для расчёта адреса тайла
                 LD A, H
                 ADD A, A    ; x2
-                LD (Hex.DrawField.HextileSprAdrH), A
+                LD (Hex.Trim.DrawField.HextileSprAdrH), A
 
                 ; вывод гексагонов из тайлового буфера
-                CALL Hex.DrawField
+                CALL Hex.Trim.DrawField
 
 .Release        ; освобождение пака тайлов
                 SET_PAGE_ASSETS                                                 ; включение страницы менеджера ресурсов

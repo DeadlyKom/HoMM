@@ -1,15 +1,12 @@
 import json
 from pathlib import Path
 
-
 BASE_DIR = Path(__file__).resolve().parent
 EXPORT_PATH = BASE_DIR / "Export.json"
-
 
 def filename_from_sprite(name: str) -> str:
     """Добавляет расширение к исходному имени спрайта."""
     return name + ".bin"
-
 
 def get_metadata(sprite: dict, metadata_type: str) -> int:
     """Читает метаданные глифа из всех Regions записи Export.json."""
@@ -36,11 +33,9 @@ def get_metadata(sprite: dict, metadata_type: str) -> int:
         raise ValueError(f'Значение "{metadata_type}" должно быть байтом: {value!r}')
     return value
 
-
 def resolve_data_path(path: str) -> Path:
     data_path = Path(path)
     return data_path if data_path.is_absolute() else BASE_DIR / data_path
-
 
 def collect_points(ink_data: bytes, width: int, height: int) -> bytearray:
     """Преобразует нулевые биты InkData в координаты: YYYYXXXX."""
@@ -69,7 +64,6 @@ def collect_points(ink_data: bytes, width: int, height: int) -> bytearray:
         raise ValueError(f"Количество точек не помещается в FGlyphHeader.Count: {len(points)}")
     return points
 
-
 def build_glyph(sprite: dict) -> bytearray:
     sprite_name = sprite["SprName"]
     width = sprite["SprWidth"]
@@ -88,7 +82,6 @@ def build_glyph(sprite: dict) -> bytearray:
     # FGlyphHeader: Count, Advance, Baseline, затем массив Points.
     return bytearray((len(points), advance, baseline)) + points
 
-
 def main() -> None:
     with EXPORT_PATH.open("r", encoding="utf-8-sig") as file:
         export = json.load(file)
@@ -101,7 +94,6 @@ def main() -> None:
         output_path = BASE_DIR / filename_from_sprite(sprite["SprName"])
         output_path.write_bytes(glyph_data)
         print(f'{sprite["SprName"]}: {glyph_data[0]} точек -> "{output_path.name}"')
-
 
 if __name__ == "__main__":
     main()

@@ -1,10 +1,11 @@
-                ifndef _DRAW_HEX_BATTLEFIELD_FIELD_
-                define _DRAW_HEX_BATTLEFIELD_FIELD_
+                ifndef _DRAW_HEX_BATTLEFIELD_FIELD_TRIM_
+                define _DRAW_HEX_BATTLEFIELD_FIELD_TRIM_
 ; -----------------------------------------
 ; отображение "поля боя" из тайлового буфера
 ; In:
 ; Out:
 ; Corrupt:
+;   HL, DE, BC, AF, HL', DE', BC', IX, IY
 ; Note:
 ; -----------------------------------------
 DrawField:      ; инициализация
@@ -25,7 +26,7 @@ DrawField:      ; инициализация
                 PUSH DE
                 EXX
 
-                ; формирование смещения адреса, в зависимости от чётности строки 
+                ; выбор смещения до спрайта по чётности ряда
                 LD A, C
                 RRCA
                 AND #80
@@ -49,7 +50,7 @@ DrawField:      ; инициализация
                 LD H, #00
                 LD L, A
 
-.HextileSprAdrH EQU $+1                                                         ; старший адрес массива спрайтов со сдвигом вправо на 1
+.HextileSprAdrH EQU $+1                                                         ; старший байт адреса массива спрайтов со сдвигом влево на 1
                 ADD A, #00
 
                 ; расчёт адрес массива + ID × 128
@@ -107,5 +108,5 @@ DrawField:      ; инициализация
 
                 RET
 
-                display " - Draw hexagon battlefield:\t\t\t\t", /A, DrawField, "\t= busy [ ", /D, $-DrawField, " byte(s)  ]"
-                endif       ; ~ _DRAW_HEX_BATTLEFIELD_FIELD_
+                display " - Draw hexagon battlefield 'trim':\t\t\t", /A, DrawField, "\t= busy [ ", /D, $-DrawField, " byte(s)  ]"
+                endif       ; ~ _DRAW_HEX_BATTLEFIELD_FIELD_TRIM_

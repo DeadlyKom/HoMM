@@ -108,7 +108,6 @@ SPRITE_BOUNDARY_NEXT_VERTICAL = 1 << 0
 SPRITE_BOUNDARY_LAST = 1 << 1
 SPRITE_BOUNDARY_SKIP_ATTR = 1 << 2
 
-
 def reverse_byte(b: int) -> int:
     b = ((b & 0xF0) >> 4) | ((b & 0x0F) << 4)
     b = ((b & 0xCC) >> 2) | ((b & 0x33) << 2)
@@ -151,7 +150,6 @@ def get_metadata(sprite: Dict[str, Any], x: int, y: int,
 
     return result
 
-
 def get_cell_flags(sprite: Dict[str, Any], bx: int, by: int,
                    boundary_width: int, boundary_height: int) -> int:
     """
@@ -171,7 +169,6 @@ def get_cell_flags(sprite: Dict[str, Any], bx: int, by: int,
         flags |= SPRITE_BOUNDARY_SKIP_ATTR
 
     return flags
-
 
 def sprite_type_from_metadata(sprite: dict) -> Optional[ESpriteType]:
     """

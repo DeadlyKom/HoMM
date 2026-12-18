@@ -1,5 +1,5 @@
-                ifndef _DRAW_HEXAGON_BATTLEFIELD_
-                define _DRAW_HEXAGON_BATTLEFIELD_
+                ifndef _DRAW_HEXAGON_BATTLEFIELD_TRIM_
+                define _DRAW_HEXAGON_BATTLEFIELD_TRIM_
 ; -----------------------------------------
 ; вывод гексагона "поля боя"
 ; In:
@@ -7,6 +7,7 @@
 ;   DE - экранный адрес
 ; Out:
 ; Corrupt:
+;   HL, DE, BC, AF
 ; Note:
 ; -----------------------------------------
 Hex:            ; защита от порчи данных с разрешённым прерыванием
@@ -381,5 +382,5 @@ Hex:            ; защита от порчи данных с разрешён�
                 LD SP, #0000
                 RET
 
-                display " - Hexagon battlefield:\t\t\t\t", /A, Hex, "\t= busy [ ", /D, $-Hex, " byte(s)  ]"
-                endif ; ~ _DRAW_HEXAGON_BATTLEFIELD_
+                display " - Hexagon battlefield 'trim':\t\t\t", /A, Hex, "\t= busy [ ", /D, $-Hex, " byte(s)  ]"
+                endif ; ~ _DRAW_HEXAGON_BATTLEFIELD_TRIM_

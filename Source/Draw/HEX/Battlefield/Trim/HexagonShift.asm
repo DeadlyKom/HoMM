@@ -1,5 +1,5 @@
-                ifndef _DRAW_HEXAGON_BATTLEFIELD_SHIFT_
-                define _DRAW_HEXAGON_BATTLEFIELD_SHIFT_
+                ifndef _DRAW_HEXAGON_BATTLEFIELD_SHIFT_TRIM_
+                define _DRAW_HEXAGON_BATTLEFIELD_SHIFT_TRIM_
 ; -----------------------------------------
 ; вывод гексагона "поля боя" со сдвигом на 4 пикселя вправо
 ; In:
@@ -7,6 +7,7 @@
 ;   DE - экранный адрес
 ; Out:
 ; Corrupt:
+;   HL, DE, BC, AF
 ; Note:
 ; -----------------------------------------
 HexShift:       ; защита от порчи данных с разрешённым прерыванием
@@ -447,5 +448,5 @@ HexShift:       ; защита от порчи данных с разрешён�
                 LD SP, #0000
                 RET
 
-                display " - Hexagon battlefield shift:\t\t\t\t", /A, HexShift, "\t= busy [ ", /D, $-HexShift, " byte(s)  ]"
-                endif ; ~ _DRAW_HEXAGON_BATTLEFIELD_SHIFT_
+                display " - Hexagon battlefield shift 'trim':\t\t\t", /A, HexShift, "\t= busy [ ", /D, $-HexShift, " byte(s)  ]"
+                endif ; ~ _DRAW_HEXAGON_BATTLEFIELD_SHIFT_TRIM_
