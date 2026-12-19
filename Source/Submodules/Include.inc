@@ -6,6 +6,7 @@
                 module Submodules
 Begin           EQU $
                 include "Contour/Execute.asm"
+                include "HexOverlay/Execute.asm"
 Size            EQU $-Begin
                 display " - Submodules:\t\t\t\t\t", /A, Begin, "\t= busy [ ", /D, Size, " byte(s)  ]"
                 endmodule

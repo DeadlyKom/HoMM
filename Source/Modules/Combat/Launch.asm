@@ -11,10 +11,10 @@
 ; -----------------------------------------
 Launch:         SAVE_ASSETS_PAGE Kernel.Modules.Combat.Page                     ; сохранение страницы загруженного ресурса
 
-                CALL Launch.BuildBattlefield                                    ; формирование карты "поля боя"
-                CALL Launch.LoadPreset                                          ; загрузка пресета поля "сражения"
-                CALL Launch.Deploy                                              ; развёртывание общего кода "сражения"
                 CALL Launch.Submodules                                          ; загрузка сабмодулей "сражения"
+                CALL Launch.LoadPreset                                          ; загрузка пресета поля "сражения"
+                CALL Launch.BuildBattlefield                                    ; формирование карты "поля боя"
+                CALL Launch.Deploy                                              ; развёртывание общего кода "сражения"
                 CALL Launch.ClearState                                          ; очистка временных состояний "сражения"
                 CALL Launch.Window                                              ; отображение окна "сражения"
                 CALL Launch.Initialize                                          ; инициализация "сражения"

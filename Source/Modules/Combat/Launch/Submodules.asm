@@ -10,8 +10,9 @@
 ; Note:
 ;   ℹ️ адрес исполнения неизвестен
 ; -----------------------------------------
-Submodules:     ; загрузка и инициализация сабмодуля "обводки"
-                JP_IN_PAGE Page.AssetManager, Kernel.Submodules.Contour
+Submodules:     ; загрузка и инициализация
+                CALL_IN_PAGE Page.AssetManager, Kernel.Submodules.Contour       ; сабмодуля "обводки"
+                JP_IN_PAGE Page.AssetManager, Kernel.Submodules.HexOverlay      ; сабмодуля подсветки гексагонов "поля боя"
 ; -----------------------------------------
 ; освобождение сабмодулей "сражения"
 ; In:
@@ -21,7 +22,8 @@ Submodules:     ; загрузка и инициализация сабмоду�
 ; Note:
 ;   ℹ️ адрес исполнения неизвестен
 ; -----------------------------------------
-.Release        ; освобождение сабмодуля "обводки"
-                JP_EXE_ASSETS_NOT_PARAM ASSETS_ID_SUBMODULE_CONTOUR, Contour.Release
+.Release        ; освобождение ресурсов
+                EXE_ASSETS_NOT_PARAM ASSETS_ID_SUBMODULE_CONTOUR, Contour.Release           ; освобождение сабмодуля "обводки"
+                JP_EXE_ASSETS_NOT_PARAM ASSETS_ID_SUBMODULE_HEX_OVERLAY, HexOverlay.Release ; освобождение сабмодуля подсветки гексагонов "поля боя"
 
                 endif ; ~_MODULE_COMBAT_LAUNCH_SUBMODULES_

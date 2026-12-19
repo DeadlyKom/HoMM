@@ -179,6 +179,11 @@ REG_BUILD_ASSETS_ID_DEBUG macro Label?, Size?, SizeSec?, FlagAr?, Message?
                                     Submodules.Contour.Size.Sector.ar, \
                                     ASSETS_ARCHIVE, \
                                     "  - Submodules Contour\t\t\t\t"
+                REG_BUILD_ASSETS_ID ASSETS_ID_SUBMODULE_HEX_OVERLAY, \
+                                    Submodules.HexOverlay.Size, \
+                                    Submodules.HexOverlay.Size.Sector.ar, \
+                                    ASSETS_ARCHIVE, \
+                                    "  - Submodules HexOverlay\t\t\t\t"
                 REG_BUILD_ASSETS_ID ASSETS_ID_DEFAULT_SETTINGS, \
                                     Metadata.Default.Size, \
                                     Metadata.Default.Size.Sector.ar, \
@@ -254,11 +259,6 @@ REG_BUILD_ASSETS_ID_DEBUG macro Label?, Size?, SizeSec?, FlagAr?, Message?
                                     Graphics.Screen.Battlefield.Mountains.Size.Sector.ar, \
                                     ASSETS_ARCHIVE_MANUAL, \
                                     "  - Battlefield Trim: 'Mountains'\t\t\t"
-                REG_BUILD_ASSETS_ID ASSETS_ID_HEX_BATTLEFIELD_HIGHLIGHT, \
-                                    Graphics.Hexagon.Battlefield.Highlight.Size, \
-                                    Graphics.Hexagon.Battlefield.Highlight.Size.Sector.ar, \
-                                    ASSETS_ARCHIVE, \
-                                    "  - Hexagon Battlefield: 'Highlight'\t\t"
                 REG_BUILD_ASSETS_ID ASSETS_ID_MAP_DEBUG, \
                                     Metadata.Map.Debug.Size, \
                                     Metadata.Map.Debug.Size.Sector.ar, \

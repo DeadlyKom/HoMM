@@ -17,6 +17,6 @@ Release:        ; освобождение сабмодулей перед ос�
                 CALL_IN_PAGE_A Combat.Launch.Submodules.Release
 
                 ; освобождение ресурса модуля "сражения"
-                JP_RELEASE_ASSETS_IN_PAGE ASSETS_ID_COMBAT                      ; освобождение ресурса с восстановлением страницы
+                JP_RELEASE_ASSETS_IN_PAGE ASSETS_ID_COMBAT                      ; освобождение ресурса модуля "сражения"
 
                 endif ; ~_COMBAT_RELEASE_

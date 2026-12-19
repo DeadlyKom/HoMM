@@ -35,6 +35,7 @@ REG_ASSETS_ID_DEBUG macro Label?
                     REG_ASSETS_ID       ASSETS_ID_OPTIONS                       ; модуль - "опции"
                     REG_ASSETS_ID       ASSETS_ID_COMBAT                        ; модуль - "сражение"
                     REG_ASSETS_ID       ASSETS_ID_SUBMODULE_CONTOUR             ; сабмодуль - "обводка"
+                    REG_ASSETS_ID       ASSETS_ID_SUBMODULE_HEX_OVERLAY         ; сабмодуль - подсветка гексагонов "поля боя"
                     REG_ASSETS_ID       ASSETS_ID_DEFAULT_SETTINGS              ; дефолтные настройки объектов
                     REG_ASSETS_ID       ASSETS_ID_CURSOR_PACK                   ; графика: курсора
                     REG_ASSETS_ID       ASSETS_ID_HERO_PACK                     ; графика: героев
@@ -50,7 +51,6 @@ REG_ASSETS_ID_DEBUG macro Label?
                     REG_ASSETS_ID       ASSETS_ID_TRIM_BATTLEFIELD_FORESTS      ; графика, обрамление "поля боя" для леса
                     REG_ASSETS_ID       ASSETS_ID_TRIM_BATTLEFIELD_GRASSLANDS   ; графика, обрамление "поля боя" для луга
                     REG_ASSETS_ID       ASSETS_ID_TRIM_BATTLEFIELD_MOUNTAINS    ; графика, обрамление "поля боя" для гор
-                    REG_ASSETS_ID       ASSETS_ID_HEX_BATTLEFIELD_HIGHLIGHT     ; графика, подсветка гексагонов "поля боя"
                     REG_ASSETS_ID       ASSETS_ID_MAP_DEBUG                     ; карта "отладочная"
                     REG_ASSETS_ID       ASSETS_ID_MUSIC_01                      ; музыка "главного меню"
                     REG_ASSETS_ID       ASSETS_ID_MUSIC_02                      ; музыка "игрового процесса"

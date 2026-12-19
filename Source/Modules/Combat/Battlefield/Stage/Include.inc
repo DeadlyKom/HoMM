@@ -9,13 +9,13 @@
 
                 module Stage
                 include "DrawTrim.asm"
+                include "DrawHexGrid.asm"
                 include "BuildTilemap.asm"
                 include "DrawHexagons.asm"
                 include "PrepareScreen.asm"
                 include "SaveBackground.asm"
                 include "Source/Draw/HEX/Battlefield/Trim/Include.inc"
                 endmodule
-
 Size            EQU $-Adr.Battlefield
 
                 ; проверка размещения общего кода

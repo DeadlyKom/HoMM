@@ -5,7 +5,6 @@
                 module Battlefield
                 include "Forests/Include.inc"
                 include "Mountains/Include.inc"
-                include "Highlight/Include.inc"
                 include "Grasslands/Include.inc"
                 endmodule
 

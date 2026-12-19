@@ -18,7 +18,8 @@ Launch:         RES_USER_HANDLER                                                
                         Adr.Battlefield, \
                         Combat.Battlefield.Size.Deploy
 
-                PUSH_FUNC_HL SharedCode.Stage.SaveBackground                    ; (4) сохранение статического фона "поля боя"
+                PUSH_FUNC_HL SharedCode.Stage.SaveBackground                    ; (5) сохранение статического фона "поля боя"
+                PUSH_FUNC_HL SharedCode.Stage.DrawHexGrid                       ; (4) вывод сетки "поля боя"
                 PUSH_FUNC_HL SharedCode.Stage.DrawHexagons                      ; (3) вывод гексагонов "поля боя"
                 PUSH_FUNC_HL SharedCode.Stage.BuildTilemap                      ; (2) формирование тайлового буфера
                 PUSH_FUNC_HL SharedCode.Stage.DrawTrim                          ; (1) вывод обрамления "поля боя"
