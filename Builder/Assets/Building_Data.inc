@@ -76,6 +76,8 @@
                 ADD_ASSETS 3, PAGE_N, 0x0000, "Builder/Assets/Graphics/Compressed/Battlefield/Trim.Grasslands.pack.ar", Graphics.Screen.Battlefield.Grasslands.Size.Sector.ar
                 ; ASSETS_ID_TRIM_BATTLEFIELD_MOUNTAINS
                 ADD_ASSETS 3, PAGE_N, 0x0000, "Builder/Assets/Graphics/Compressed/Battlefield/Trim.Mountains.pack.ar", Graphics.Screen.Battlefield.Mountains.Size.Sector.ar
+                ; ASSETS_ID_HEX_BATTLEFIELD_HIGHLIGHT
+                ADD_ASSETS 3, PAGE_N, 0x0000, "Builder/Assets/Graphics/Compressed/Hex/Battlefield.Highlight.pack.ar", Graphics.Hexagon.Battlefield.Highlight.Size.Sector.ar
                 ; ASSETS_ID_MAP_DEBUG
                 ADD_ASSETS 3, PAGE_N, 0x0000, "Builder/Assets/Metadata/Compressed/Map/Debug.map.ar", Metadata.Map.Debug.Size.Sector.ar
                 ; ASSETS_ID_MUSIC_01
