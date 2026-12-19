@@ -6,6 +6,7 @@
                 include "Launch.asm"
                 include "Release.asm"
                 include "Launch/Include.inc"
+                include "Display/Include.inc"
                 include "Source/TableGeneration/TG_HexOverlayTable.asm"
                 include "Source/Draw/HEX/Battlefield/Overlay/Include.inc"
                 include "Builder/Assets/Graphics/Original/Hex/Battlefield/Highlight/Include.inc"

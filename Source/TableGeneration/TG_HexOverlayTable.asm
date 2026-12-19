@@ -59,7 +59,7 @@ TG_HexOverlay:  ; вычисление экранного адреса верх�
 
                 JR .Row
 
-                display " - HexOverlay address table generator:\t\t\t", /A, TG_HexOverlay, "\t= busy [ ", /D, $-TG_HexOverlay, " byte(s)  ]"
+                display " - HexOverlay address table generator:\t\t\t\t= busy [ ", /D, $-TG_HexOverlay, " byte(s) ]"
                 endmodule
 
                 endif ; ~_TABLE_GENERATION_HEX_OVERLAY_TABLE_

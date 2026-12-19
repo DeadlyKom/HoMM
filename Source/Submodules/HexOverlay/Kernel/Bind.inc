@@ -7,5 +7,6 @@ KERNEL_ID_COUNTER defl 0                                                        
                 ; ⚠️ ВАЖНО ⚠️ функция с идентификатором 0 автоматически вызывается после релокации ресурса
                 BIND_ID_KERNEL HexOverlay.Initialize, Launch                    ; функция запуска (0)
                 BIND_ID_KERNEL HexOverlay.Release, Release                      ; освобождение памяти и ресурса сабмодуля
+                BIND_ID_KERNEL HexOverlay.DrawHexGrid, Display.HexGrid          ; вывод сетки гексагонов "поля боя"
 
                 endif ; ~_SUBMODULES_HEX_OVERLAY_KERNEL_BIND_

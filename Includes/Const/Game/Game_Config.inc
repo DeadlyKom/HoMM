@@ -17,7 +17,7 @@ O_AUTOSAVE_BIT          EQU 0x03                                                
 O_DESC_UNDERLAY_BIT     EQU 0x04                                                ; флаг, типа подложки описания предмета
                                                                                 ; 0 - прозрачная подложка
                                                                                 ; 1 - непрозрачная подложка
-O_HEX_GRID              EQU 0x05                                                ; флаг, постоянное отображение сетки "поля боя"
+O_HEX_GRID_BIT          EQU 0x05                                                ; флаг, постоянное отображение сетки "поля боя"
                                                                                 ; 0 - сетка выключена
                                                                                 ; 1 - сетка включена
 O_CENTER_INSTANT_BIT    EQU 0x07                                                ; флаг, мгновенное центрирование камеры
@@ -26,6 +26,8 @@ O_CENTER_INSTANT_BIT    EQU 0x07                                                
 O_AUTOSAVE              EQU 1 << O_AUTOSAVE_BIT
 O_DESC_TRANSPARENT      EQU 0 << O_DESC_UNDERLAY_BIT
 O_DESC_OPAQUE           EQU 1 << O_DESC_UNDERLAY_BIT
+O_HIDE_HEX_GRID         EQU 0 << O_HEX_GRID_BIT
+O_SHOW_HEX_GRID         EQU 1 << O_HEX_GRID_BIT
 O_CENTER_SMOOTH         EQU 0 << O_CENTER_INSTANT_BIT
 O_CENTER_INSTANT        EQU 1 << O_CENTER_INSTANT_BIT
 

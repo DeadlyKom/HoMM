@@ -452,5 +452,5 @@ Hex:            ; защита от порчи данных с разрешён�
                 LD SP, #0000
                 RET
 
-                display " - Hexagon battlefield 'overlay':\t\t\t", /A, Hex, "\t= busy [ ", /D, $-Hex, " byte(s)  ]"
+                display " - Hexagon battlefield 'overlay':\t\t\t\t\t= busy [ ", /D, $-Hex, " byte(s) ]"
                 endif ; ~ _DRAW_HEXAGON_BATTLEFIELD_OVERLAY_

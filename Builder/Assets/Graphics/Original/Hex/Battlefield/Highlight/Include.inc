@@ -15,6 +15,7 @@ HIGHLIGHT_ID_COUNTER = HIGHLIGHT_ID_COUNTER + 1
 HIGHLIGHT_ID_COUNTER defl 0
 Sprites         EQU $                                                           ; адрес массива спрайтов подсветки
                 REG_HIGHLIGHT_ID HIGHLIGHT_ID_GRID,             "grid.bin"
+                REG_HIGHLIGHT_ID HIGHLIGHT_ID_GRID_LAST,        "grid_.bin"
                 REG_HIGHLIGHT_ID HIGHLIGHT_ID_CORNER_NW,        "highlight_corner_nw.bin"
                 REG_HIGHLIGHT_ID HIGHLIGHT_ID_EDGE_NW_NE,       "highlight_edge_nw_ne.bin"
                 REG_HIGHLIGHT_ID HIGHLIGHT_ID_CORNER_NE,        "highlight_corner_ne.bin"

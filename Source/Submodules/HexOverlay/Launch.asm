@@ -18,6 +18,6 @@ Launch:         ; сохранение страницы сабмодуля по�
                 CALL Submodules.HexOverlay.Tables.TG_HexOverlay                 ; формирование таблицы экранных адресов
 
                 RET
-                display " - Launch submodule 'HexOverlay':\t\t\t\t= busy [ ", /D, $-Launch, " byte(s) ]"
+                display " - Launch submodule 'HexOverlay':\t\t\t\t\t= busy [ ", /D, $-Launch, " byte(s) ]"
 
                 endif ; ~_SUBMODULES_HEX_OVERLAY_LAUNCH_

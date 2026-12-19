@@ -110,7 +110,10 @@ Core:           EI
                     VK_Q,                                                       ; клавиша перехода к предыдущему
                     VK_E,                                                       ; клавиша перехода к следующему
                     ;
-                    O_CENTER_SMOOTH | INPUT_KEYBOARD | O_DESC_TRANSPARENT,      ; флаги игровых настроек
+                    O_CENTER_SMOOTH | \
+                    INPUT_KEYBOARD | \
+                    O_DESC_TRANSPARENT | \
+                    O_SHOW_HEX_GRID,                                            ; флаги игровых настроек
                     CURSOR_MIN_SPEED,                                           ; минимальная скорость курсора
                     CURSOR_MAX_SPEED,                                           ; максимальная скорость курсора
                     2,                                                          ; скорость скролла тайловой карты
