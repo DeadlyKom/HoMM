@@ -14,6 +14,8 @@ Window:         SHOW_SHADOW_SCREEN                                              
                 CALL Combat.Display.Window                                      ; отображение содержимого окна
                 HALT                                                            ; синхронизация
                 SHOW_BASE_SCREEN                                                ; отображение базового экрана
+
+                CALL Console.SetDrawToTwo                                       ; отображение консоли в 2х экранах
                 JP Func.ShadowScrcpyInPage                                      ; копирование в теневой экран (находясь в странице)
 
                 display " - Display window:\t\t\t\t\t\t\t= busy [ ", /D, $-Window, " byte(s) ]"

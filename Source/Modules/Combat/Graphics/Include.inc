@@ -4,6 +4,7 @@
 
                 module Display
                 include "Display_Window.asm"
+                include "Display_Cursor.asm"
                 endmodule
 
                 endif ; ~_MODULE_COMBAT_GRAPHICS_INCLUDE_

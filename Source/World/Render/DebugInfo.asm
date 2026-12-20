@@ -11,7 +11,10 @@
 ;   вызывается после настройки Console для отображения на двух экранах
 ;   дополнительные блоки включаются соответствующими define в начале файла
 ; ----------------------------------------
-DebugInfo:      ifdef DEBUG_INFO_COORDINATES
+DebugInfo:      ifdef DEBUG_INFO_WORLD_TIME
+                CALL WorldTime.DebugRender                                      ; отображение игрового календаря
+                endif
+                ifdef DEBUG_INFO_COORDINATES
                 CALL .Coordinates
                 endif
                 ifdef DEBUG_INFO_SCREEN_BLOCKS

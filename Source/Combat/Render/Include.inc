@@ -5,6 +5,11 @@
                 module Render
                 include "Draw.asm"
                 include "Swap.asm"
+
+                ifdef _DEBUG
+                include "DebugInfo.asm"
+                endif
+
                 endmodule
 
                 endif ; ~_COMBAT_RENDER_INCLUDE_

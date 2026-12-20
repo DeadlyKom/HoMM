@@ -50,6 +50,7 @@
                 define DEBUG_INFO_INVENTORY_ITEM                                ; идентификатор предмета под курсором в "инвентаре"
                 ; define DEBUG_INFO_WORLD_TIME                                    ; игровой календарь
                 ; define DEBUG_INFO_COORDINATES                                   ; позиция карты и гексагона под курсором
+                define DEBUG_INFO_COMBAT_COORDINATES                            ; позиция гексагона под курсором в "сражении"
                 ; define DEBUG_INFO_SCREEN_BLOCKS                                 ; содержимое ScreenBlock
                 ; define DEBUG_INFO_MOUSE_POSITION                                ; позиция мыши
                 ; define DEBUG_INFO_VISIBLE_AREA                                  ; размер видимой области

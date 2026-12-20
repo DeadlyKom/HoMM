@@ -2,6 +2,7 @@
                 define _MODULE_COMBAT_UTILITIES_INCLUDE_
 
                 module Utilities
+                include "GetPosByMouse.asm"
                 include "HextileProperty.asm"
                 endmodule
 
