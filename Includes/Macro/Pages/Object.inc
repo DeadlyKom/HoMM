@@ -10,5 +10,8 @@
 SET_PAGE_OBJECT macro
                 SET_PAGE_0
                 endm
+JP_SET_PAGE_OBJECT macro
+                JP_PAGE_0
+                endm
 
                 endif ; ~_MACRO_PAGE_OBJECT_
