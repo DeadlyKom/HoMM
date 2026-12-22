@@ -146,6 +146,6 @@ CursorMemcpyGate; проверка блокировки буфера курсо�
                 NOP                                                             ; OR A/SCF #B7/#37
                 RET
 
-                display " - Swap screens:\t\t\t\t\t\t", /A, MemcpyScreen, "\t= busy [ ", /D, $-MemcpyScreen, " byte(s)  ]"
+                display " - Swap screens:\t\t\t\t\t", /A, MemcpyScreen, "\t= busy [ ", /D, $-MemcpyScreen, " byte(s)  ]"
 
                 endif ; ~_WORLD_RENDER_SWAP_

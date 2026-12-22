@@ -82,6 +82,6 @@ Draw.Glyph:     PUSH HL                                                         
 
                 JP Kernel.Sprite.DrawOR_XOR.ToCopy
 
-                display " - Draw font not clipping:\t\t\t\t", /A, Draw, "\t= busy [ ", /D, $-Draw, " byte(s)  ]"
+                display " - Draw font not clipping:\t\t\t\t", /A, Draw.Glyph, "\t= busy [ ", /D, $-Draw.Glyph, " byte(s)  ]"
 
                 endif ; ~ _DRAW_FONT_SPRITE_NOT_CLIPPING_

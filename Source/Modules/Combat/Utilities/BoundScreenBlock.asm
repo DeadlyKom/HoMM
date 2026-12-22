@@ -145,6 +145,7 @@ Intersects:     ; расчёт маски столбцов и диапазона
 ;   IY - адрес FObject, доступного при включённой странице модуля "сражения"
 ; Out:
 ;   в Combat.Adr.ScreenBlock отмечены все блоки под объектом
+;   при отметке блоков устанавливается флаг обновления "поля боя" (ML_UPDATE)
 ; Corrupt:
 ;   HL, DE, BC, AF
 ; Note:
@@ -167,9 +168,12 @@ Mark:           ; расчёт маски столбцов и диапазона
                 LD (HL), A
                 INC HL
                 DJNZ .RowLoop
+
+                ; запрос перерисовки отмеченных блоков "поля боя"
+                SET_MAIN_FLAG ML_UPDATE_BIT
                 RET
 
-                display " - Object bound screen block:\t\t\t\t", /A, Calculate, "\t= busy [ ", /D, $-Calculate, " byte(s)  ]"
+                display " - Object bound screen block:\t\t\t\t\t\t= busy [ ", /D, $-Calculate, " byte(s) ]"
                 endmodule
 
                 endif ; ~_MODULE_COMBAT_UTILITIES_BOUND_SCREEN_BLOCK_

@@ -67,6 +67,6 @@ MemcpyBlocks:   ; сохранение режима очистки карты п
                 JR NZ, .ByteLoop                                                ; переход, если остались непроверенные группы блоков
                 RET
 
-                display " - Copy screen blocks:\t\t\t\t\t", /A, MemcpyBlocks, "\t= busy [ ", /D, $ - MemcpyBlocks, " byte(s)  ]"
+                display " - Copy screen blocks:\t\t\t\t", /A, MemcpyBlocks, "\t= busy [ ", /D, $ - MemcpyBlocks, " byte(s)  ]"
 
                 endif ; ~_COMBAT_RENDER_MEMCPY_SCREEN_BLOCKS_

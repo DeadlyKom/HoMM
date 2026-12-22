@@ -117,9 +117,47 @@ PipelineHexagons:
                 CALL NZ, World.Display.DiamondChrono.Display                    ; вызов, если запрошено обновление фазы суток
                 SET_PAGE_SCREEN_SHADOW                                          ; включение страницы теневого экрана
                  
-                ; установка флагов готовности кадра и отложенного переключения экранов
+                ; при принудительном обновлении кадра перенос в теневой экран обязателен
+                CHECK_VIEW_FLAG FORCED_FRAME_UPDATE_BIT
+                CALL Z, .CheckRedraw                                            ; вызов, если принудительное обновление кадра не запрошено
+                JR Z, .NoRedraw                                                 ; переход, если перенос кадра в теневой экран не требуется
+
+.CopyFrame      ; установка флагов готовности кадра и отложенного переключения экранов
                 SET_RENDER_FLAGS FRAME_READY | SWAP_PENDING
                 RES_VIEW_FLAG FORCED_FRAME_UPDATE_BIT                           ; сброс флага принудительного обновления кадра
+                RET
+
+.NoRedraw       ; содержимое экрана не изменилось, завершаем кадр в ближайшем прерывании
+                ; без показа основного экрана и копирования блоков в теневой экран
+                SET_RENDER_FLAG FRAME_READY_BIT
+                RET
+
+                ; -----------------------------------------
+                ; проверка необходимости переноса кадра в теневой экран
+                ; -----------------------------------------
+.CheckRedraw    ; проверка запроса первичной отрисовки или обновления "мира"
+                CHECK_MAIN_FLAGS ML_ENTER | ML_UPDATE
+                RET NZ                                                          ; выход, если запрошена первичная отрисовка или обновление
+
+                ; проверка запроса смены UI режима, обрабатываемого после переноса кадра
+                CHECK_UI_FLAG UI_REQUEST_PENDING_BIT
+                RET NZ                                                          ; выход, если запрошена смена UI режима
+
+                ; проверка запроса переноса ромба времени суток
+                CHECK_FLAG_MODIFY MemcpyScreen.DiamondFlag
+                RET NZ                                                          ; выход, если ромб обновлён на основном экране
+
+                ; проверка запроса переноса индикатора паузы или восстановленной рамки
+                CHECK_FLAG_MODIFY MemcpyScreen.SuspendFlag
+                RET NZ                                                          ; выход, если область индикатора обновлена на основном экране
+
+                ; проверка наличия отметок в карте обновления экранных блоков
+                LD HL, Adr.ScreenBlock
+                LD B, Size.ScreenBlock
+                XOR A
+.CheckBlocks    OR (HL)
+                INC HL
+                DJNZ .CheckBlocks
                 RET
 
                 display " - Pipeline hexagons:\t\t\t\t\t", /A, PipelineHexagons, "\t= busy [ ", /D, $-PipelineHexagons, " byte(s)  ]"
