@@ -54,7 +54,7 @@ Loop:
 .NoMode         RET                                                             ; выход без запуска другого модуля
 
 .MemcpyScreen   ; завершение обработки уже показанного кадра и подготовка экранов к следующей отрисовке
-                CALL World.SharedCode.Render.PipelineHexagons.MemcpyScreen
+                CALL World.SharedCode.Render.MemcpyScreen
 
 .TickScheduler  ; проверка флага паузы игры
                 CHECK_TICK_CONTROL_FLAG GAME_PAUSE_BIT

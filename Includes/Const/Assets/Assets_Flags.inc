@@ -11,6 +11,9 @@ ASSETS_ALLOCATION_BIT   EQU 0x06                                                
                                                                                 ;   0 - не требуется автоматическая аллокация
                                                                                 ;   1 - требуется автоматическая аллокация
 ASSETS_NOT_SWITCH_BIT   EQU 0x05                                                ; флаг, не требуется переключать страницу (она лежит в адресном пространстве)
+ASSETS_MEMORY_RESERVE_BIT EQU 0x07                                              ; флаг, загрузка ресурса с резервированием дополнительной памяти в странице кода
+ASSETS_SECTORS_MASK     EQU %01111111                                           ; маска количества секторов
+ASSETS_MEMORY_RESERVE   EQU 1 << ASSETS_MEMORY_RESERVE_BIT
 ASSETS_ARCHIVE          EQU 1 << ASSETS_ARCHIVE_BIT
 ASSETS_ORIGINAL         EQU 0 << ASSETS_ARCHIVE_BIT
 ASSETS_ARCHIVE_MANUAL   EQU ASSETS_ORIGINAL                                     ; сжатый ресурс, распаковка вызывающим кодом

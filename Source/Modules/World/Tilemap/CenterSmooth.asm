@@ -328,7 +328,7 @@ Smooth:         ; проверка наличия персонажей
                 JR .WaitFrame
 
 .CopyFrame      ; копирование показанного кадра в теневой экран
-                CALL_IN_PAGE Page.SharedScreen, World.SharedCode.Render.PipelineHexagons.MemcpyScreen
+                CALL_IN_PAGE Page.SharedScreen, World.SharedCode.Render.MemcpyScreen
                 JR .WaitFrame
 
                 endmodule

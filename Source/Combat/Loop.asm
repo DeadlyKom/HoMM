@@ -6,29 +6,27 @@
 ; In:
 ; Out:
 ; Corrupt:
-;   HL, DE, BC, AF, AF', IX
 ; Note:
+;   ℹ️ код расположен в "общей памяти"
 ; -----------------------------------------
 Loop:           ; главный цикл "сражения"
 .Render         ; ************ RENDER ************
-                ; проверка готовности кадра к показу
+                ; после успешного показа готового кадра завершить обработку экранов
+                CHECK_RENDER_FLAG SWAPPED_PENDING_BIT
+                JP NZ, .MemcpyScreen                                            ; переход, если смена экранов уже произведена
+
+                ; готовый кадр ещё ожидает показа в прерывании
+                ; до смены экранов не начинать новую отрисовку и не запускать планировщик
                 CHECK_RENDER_FLAG FRAME_READY_BIT
-                RET NZ                                                          ; выход, если готовый кадр ещё ожидает показа
-
-                ; проверка запроса смены UI режима
-                CALL UI.Runtime.Process
-                JR NC, .CheckExit                                               ; переход, если переход UI режима не начат
-
-                ; завершение перехода UI перед выходом из "сражения"
-                SET_MAIN_FLAG ML_EXIT_BIT                                       ; запрос завершения главного цикла "сражения"
-                CALL UI.Runtime.Complete                                        ; завершение смены UI режима
-
-.CheckExit      ; проверка запроса завершения текущего цикла
+                RET NZ                                                          ; выход, если кадр готов, но смена экранов ещё не произведена
+                                                                                ; не передавать управление планировщику до показа готового кадра,
+                                                                                ; чтобы обновление объектов начиналось только после завершения смены экранов
+                ; проверка завершения работы текущего цикла
                 CHECK_MAIN_FLAG ML_EXIT_BIT
 .FuncDraw       EQU $+1
-                JP Z, Render.Draw                                               ; переход, если завершение цикла не запрошено
+                JP Z, $                                                         ; переход, если завершение цикла не запрошено
 
-.Exit           ; завершение текущего цикла
+.Exit           ; завершение работы текущего цикла
                 RES_MAIN_FLAG ML_EXIT_BIT                                       ; завершение работы текущего цикла
 
                 ; подготовка флагов для перехода между циклами
@@ -38,15 +36,6 @@ Loop:           ; главный цикл "сражения"
                 LD A, (GameState.UIRuntime + FUIRuntime.RequestedMode)
                 LD HL, .JumpTable
                 JP Func.JumpTable
-
-.Restore        ; завершение работы модуля "сражения"
-                RES_USER_HANDLER                                                ; отключение обработчика прерывания перед выгрузкой модуля
-                CALL Release                                                    ; освобождение ресурсов и модуля "сражения"
-
-                ; восстановление состояния "мира"
-                SET_PAGE_ASSETS                                                 ; включение страницы менеджера ресурсов
-                PRE_LAUNCH_CHECK ASSETS_ID_WORLD                                ; проверка перед запуском ресурса
-                JP_EXE_ASSETS_NOT_PARAM ASSETS_ID_WORLD, World.Restore
 
 .JumpTable      DW .NoMode                                                      ; UI_MODE_NONE
                 DW .NoMode                                                      ; UI_MODE_CHARACTERISTICS
@@ -60,6 +49,20 @@ Loop:           ; главный цикл "сражения"
                 DW .Restore                                                     ; UI_MODE_WORLD
                 DW .NoMode                                                      ; UI_MODE_COMBAT
 .NoMode         RET                                                             ; выход без запуска другого модуля
+
+                ; завершение обработки уже показанного кадра и подготовка экранов к следующей отрисовке
+.MemcpyScreen   EQU Combat.SharedCode.Render.MemcpyScreen
+
+.Restore        ; возврат в "мир" после завершения "сражения"
+                ; сюда же переходим из Launch.Common, если не удалось выделить буфер статического фона
+                RES_USER_HANDLER                                                ; отключение обработчика прерывания перед выгрузкой модуля
+                CALL Release                                                    ; освобождение ресурсов и модуля "сражения"
+
+                ; восстановление кода "мира" в общей памяти и на странице теневого экрана
+                SET_PAGE_ASSETS                                                 ; включение страницы менеджера ресурсов
+                PRE_LAUNCH_CHECK ASSETS_ID_WORLD                                ; проверка перед запуском ресурса
+                JP_EXE_ASSETS_NOT_PARAM ASSETS_ID_WORLD, World.Restore
+
                 display " - Main loop:\t\t\t\t\t\t", /A, Loop, "\t= busy [ ", /D, $-Loop, " byte(s)  ]"
 
                 endif ; ~_COMBAT_MAIN_LOOP_

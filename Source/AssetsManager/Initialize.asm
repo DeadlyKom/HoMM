@@ -53,21 +53,23 @@ Initialize:     ; загрузка данных с диска о ресурса�
                 LD (IX + FAssets.Address.Adr.Low), A
                 LD (IX + FAssets.Address.Adr.High), A
 
-                ; чтение размера блока (в секторах) и флаг
-                LD A, (HL)
+                ; чтение количества секторов и флага архивности (ASSETS_ARCHIVE)
+                LD C, (HL)  ; %sssssssa                                         ; s - количество секторов
                 INC HL
 
-                ; сохранение размер ресурса на диске (в секторах)
-                SRL A
-                LD (IX + FAssets.Location.Size), A
+                ; чтение младшей части размера ресурса и флага резервирования памяти (ASSETS_MEMORY_RESERVE)
+                LD A, (HL)  ; %bbbbbb0m                                         ; b - младшие биты размера ресурса в байтах
+                INC HL
 
-                ; сохранение флага ресурса и реального размера блока (в байтах)
-                SBC A, A
-                XOR (HL)
-                AND %00000001
-                XOR (HL)
+                ; перенос флага резервирования памяти в старший бит количества секторов
+                ; перенос флага архивности в младший бит флагов ресурса
+                RRCA        ; %mbbbbbb0 : m                                     ; m - флаг, резервирование памяти (ASSETS_MEMORY_RESERVE)
+                RR C        ; %msssssss : a                                     ; a - флаг, архивность ресурса (ASSETS_ARCHIVE)
+                RLA         ; %bbbbbb0a : m
+
+                ; сохранение размера ресурса и флагов
+                LD (IX + FAssets.Location.Size), C
                 LD (IX + FAssets.Flags), A
-                INC HL
                 LD A, (HL)
                 INC HL
                 LD (IX + FAssets.Size), A
@@ -76,9 +78,10 @@ Initialize:     ; загрузка данных с диска о ресурса�
                 EX (SP), HL
                 LD (IX + FAssets.Location.Sector), HL
 
-                ; расчёт положения следующего ресурса
-                LD A, L
-                ADD A, (IX + FAssets.Location.Size)
+                ; расчёт положения следующего ресурса без учёта флага резервирования памяти
+                LD A, C
+                AND ASSETS_SECTORS_MASK
+                ADD A, L
                 LD L, A
                 ADC A, H
                 SUB L

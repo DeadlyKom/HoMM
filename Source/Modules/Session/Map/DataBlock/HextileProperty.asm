@@ -36,7 +36,7 @@ HextileProperty:; ToDo: тестовые свойства типов повер�
                 LD BC, .SurfacePropertyTable.Size
                 LDIR
 
-                JP Session.SharedCode.SetPageLoadedMap                          ; установка страницы загруженной карты
+                JP_SET_PAGE_LOADED_MAP                                          ; установка страницы загруженной карты
 
 .SurfaceCostTable
                 SURFACE_PASSABILITY SURFACE_DIST_TYPE_NORMAL,       1           ; HextileID 0: трава

@@ -12,11 +12,17 @@
 ; -----------------------------------------
 BaseGraphics:   PUSH HL
                 PUSH BC
-                ; загрузка обязательных - системныз графических пакетов
+
+                ; загрузка базовых графических пакетов с сохранением их адресов в резерве модуля "сессии"
+                SET_MODULE_PAGE_Session                                         ; включить страницу модуля "сессии"
                 LD HL, List.BaseGraphicsPackageIDs
-                LD D, HIGH Session.SharedCode.BaseGraphicsBuffer
+.Buffer         EQU $+1
+                LD D, #00                                                       ; старший байт адреса буфера базовых графических пакетов
                 LD BC, List.BaseGraphicsPackageIDs.Size
                 CALL Session.SharedCode.Load.GraphicsPackages
+
+                ; восстановление страницы загруженной карты и параметров списка графических пакетов карты
+                SET_PAGE_LOADED_MAP                                             ; включить страницу загруженной карты
                 POP BC
                 POP HL
                 LD A, #08                                                       ; всегда резервируем 8 спрайтов

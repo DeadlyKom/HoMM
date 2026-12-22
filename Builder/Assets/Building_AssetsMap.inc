@@ -7,31 +7,37 @@
 ;   Label?   - идентификатор ресурса
 ;   Size?    - размер для регистрации ресурса в байтах
 ;   SizeSec? - размер файла на диске в секторах
-;   FlagAr?  - флаг архивности ресурса
+;   Flags?   - флаги
 ;   Message? - название ресурса для вывода
 ; -----------------------------------------
-REG_BUILD_ASSETS_ID macro Label?, Size?, SizeSec?, FlagAr?, Message?
+REG_BUILD_ASSETS_ID macro Label?, Size?, SizeSec?, Flags?, Message?
                 ; -----------------------------------------
                 ;      7    6    5    4    3    2    1    0
                 ;   +----+----+----+----+----+----+----+----+
                 ;   | S6 | S5 | S4 | S3 | S2 | S1 | S0 | AR |
                 ;   +----+----+----+----+----+----+----+----+
                 ;
-                ;   S6-S0   [7..1]      - размер блока          (в секторах)
-                ;   AR      [0]         - флаг, архивности ресурса на диске
+                ;   S6-S0   [7..1]      - количество секторов
+                ;   AR      [0]         - флаг, архивность ресурса на диске (ASSETS_ARCHIVE)
                 ; -----------------------------------------
-                DB (SizeSec? << 1) | (FlagAr? & 0x01)
+                ; проверка максимального количества секторов ресурса
+                assert (SizeSec?) <= 127, Resource size exceeds 127 sectors
+
+                ; запись количества секторов и флага архивности (ASSETS_ARCHIVE)
+                DB ((SizeSec?) << 1) | ((Flags?) & ASSETS_ARCHIVE)
 
                 ; -----------------------------------------
                 ;   +----+----+----+----+----+----+----+----+   +----+----+----+----+----+----+----+----+
                 ;   | 15 | 14 | 13 | 12 | 11 | 10 |  9 |  8 |   |  7 |  6 |  5 |  4 |  3 |  2 |  1 |  0 |
                 ;   +----+----+----+----+----+----+----+----+   +----+----+----+----+----+----+----+----+
-                ;   | S13| S12| S11| S10| S9 | S8 | S7 | S6 |   | S5 | S4 | S3 | S2 | S1 | S0 |  0 |  0 |
+                ;   | S13| S12| S11| S10| S9 | S8 | S7 | S6 |   | S5 | S4 | S3 | S2 | S1 | S0 |  0 | MR |
                 ;   +----+----+----+----+----+----+----+----+   +----+----+----+----+----+----+----+----+
                 ;
-                ;   S13-S0  [15..2] - реальный размер блока (в байтах)
+                ;   S13-S0  [15..2] - размер ресурса в байтах
+                ;   MR      [0]     - флаг, резервирование дополнительной памяти в странице кода (ASSETS_MEMORY_RESERVE)
                 ; -----------------------------------------
-                DW (Size? & 0x3FFF) << 2
+                ; запись размера ресурса и флага резервирования памяти (ASSETS_MEMORY_RESERVE)
+                DW (((Size?) & 0x3FFF) << 2) | (((Flags?) & ASSETS_MEMORY_RESERVE) >> ASSETS_MEMORY_RESERVE_BIT)
                 display /D, Label?, Message?, "[ original size: ", /D, Size?, " byte(s),\tdisk space: ", /D, SizeSec?, " sector(s) ]"
                 endm
 ; -----------------------------------------
@@ -42,15 +48,38 @@ REG_BUILD_ASSETS_ID macro Label?, Size?, SizeSec?, FlagAr?, Message?
 ;   Size?         - размер для регистрации ресурса в байтах
 ;   OriginalSize? - размер пакета в байтах
 ;   SizeSec?      - размер файла на диске в секторах
-;   FlagAr?       - флаг архивности ресурса
+;   Flags?        - флаги
 ;   Message?      - название ресурса для вывода
+; Note:
+;   при загрузке архива (ASSETS_ARCHIVE) без резервирования памяти (ASSETS_MEMORY_RESERVE)
+;   в объём дополнительной памяти входят временные 256 байт для распаковки
+;   временные 256 байт архивного ресурса не помечаются занятыми и после загрузки доступны следующей аллокации
 ; -----------------------------------------
-REG_BUILD_ASSETS_ID_MEMORY macro ExtraSize?, Label?, Size?, OriginalSize?, SizeSec?, FlagAr?, Message?
-                ; запись размера файла и флага архивности
-                DB (SizeSec? << 1) | (FlagAr? & 0x01)
+REG_BUILD_ASSETS_ID_MEMORY macro ExtraSize?, Label?, Size?, OriginalSize?, SizeSec?, Flags?, Message?
+                ; проверка максимального количества секторов ресурса
+                assert (SizeSec?) <= 127, Resource size exceeds 127 sectors
 
-                ; запись размера для выделения памяти ресурсу
-                DW (Size? & 0x3FFF) << 2
+                ; -----------------------------------------
+                ; расчёт размера ресурса для записи в карту ресурсов
+
+                ; проверка наличия дополнительной памяти у архивного ресурса без резервирования памяти
+                if ((ExtraSize?) > 0) && ((Flags?) & ASSETS_ARCHIVE) && !((Flags?) & ASSETS_MEMORY_RESERVE)
+
+                ; исключение из размера ресурса временных 256 байт, учитываемых при поиске свободной области
+.SizeAsset      EQU (Size?) - #0100
+                else
+.SizeAsset      EQU Size?
+                endif
+                ; -----------------------------------------
+
+                ; проверка размещения размера ресурса в 14 битах
+                assert .SizeAsset < BankSize, Resource size must fit in 14 bits
+
+                ; запись количества секторов и флага архивности (ASSETS_ARCHIVE)
+                DB ((SizeSec?) << 1) | ((Flags?) & ASSETS_ARCHIVE)
+
+                ; запись размера ресурса и флага резервирования памяти (ASSETS_MEMORY_RESERVE)
+                DW ((.SizeAsset & 0x3FFF) << 2) | (((Flags?) & ASSETS_MEMORY_RESERVE) >> ASSETS_MEMORY_RESERVE_BIT)
                 display /D, Label?, Message?, "[ original size: ", /D, OriginalSize?, " byte(s),\tdisk space: ", /D, SizeSec?, " sector(s) ] + ", /D, ExtraSize?, " byte(s)"
                 endm
 ; -----------------------------------------
@@ -59,14 +88,14 @@ REG_BUILD_ASSETS_ID_MEMORY macro ExtraSize?, Label?, Size?, OriginalSize?, SizeS
 ;   Label?   - идентификатор ресурса
 ;   Size?    - размер для регистрации ресурса в байтах
 ;   SizeSec? - размер файла на диске в секторах
-;   FlagAr?  - флаг архивности ресурса
+;   Flags?   - флаги
 ;   Message? - название ресурса для вывода
 ; Note:
 ;   ресурс регистрируется при определённом _DEBUG
 ; -----------------------------------------
-REG_BUILD_ASSETS_ID_DEBUG macro Label?, Size?, SizeSec?, FlagAr?, Message?
+REG_BUILD_ASSETS_ID_DEBUG macro Label?, Size?, SizeSec?, Flags?, Message?
                 ifdef _DEBUG
-                REG_BUILD_ASSETS_ID Label?, Size?, SizeSec?, FlagAr?, Message?
+                REG_BUILD_ASSETS_ID Label?, Size?, SizeSec?, Flags?, Message?
                 endif
                 endm
 
@@ -142,10 +171,12 @@ REG_BUILD_ASSETS_ID_DEBUG macro Label?, Size?, SizeSec?, FlagAr?, Message?
                                     Metadata.Font.Pack.Size.Sector.ar, \
                                     ASSETS_ARCHIVE, \
                                     "  - Russian font 8 (for particle)\t\t\t"
-                REG_BUILD_ASSETS_ID ASSETS_ID_SESSION, \
+                REG_BUILD_ASSETS_ID_MEMORY Session.Size.Work, \
+                                    ASSETS_ID_SESSION, \
+                                    Session.Size.Asset, \
                                     Session.Size, \
                                     Session.Size.Sector.ar, \
-                                    ASSETS_ARCHIVE, \
+                                    ASSETS_ARCHIVE | ASSETS_MEMORY_RESERVE, \
                                     "  - Session\t\t\t\t\t\t"
                 REG_BUILD_ASSETS_ID ASSETS_ID_WORLD, \
                                     World.Size, \

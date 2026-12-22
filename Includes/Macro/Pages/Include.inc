@@ -8,5 +8,6 @@
                 include "Combat.inc"
                 include "Module.inc"
                 include "Object.inc"
+                include "Session.inc"
 
                 endif ; ~_MACRO_PAGE_INCLUDE_

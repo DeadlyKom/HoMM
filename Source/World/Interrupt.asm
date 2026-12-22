@@ -10,7 +10,7 @@
 ; -----------------------------------------
 Interrupt:      SET_PAGE_SCREEN_SHADOW                                          ; включение страницы теневого экрана
                 CALL Render.CursorMemcpyGate                                    ; проверка разрешения работы с буфером курсора
-                CALL NC, Draw.Restore                                           ; восстановление фона под курсором (только для OR_XOR_SAVE)
+                CALL NC, Draw.Restore                                           ; вызов, если разрешено восстановление фона под курсором (только для OR_XOR_SAVE)
 
                 ; проверка готовности кадра
                 CHECK_RENDER_FLAG FRAME_READY_BIT
@@ -19,10 +19,11 @@ Interrupt:      SET_PAGE_SCREEN_SHADOW                                          
 .SwapScreens    ; ************ Swap Screens ************
                 CALL Render.Swap
 
-                ; проверка флага ожидания переключения экрана, но он не выполнен
+                ; проверка завершения переключения экранов
+                ; перенос в теневой экран может занять несколько кадров
                 CHECK_RENDER_FLAG SWAP_PENDING_BIT
-                JR NZ, .RenderProcess                                           ; переход, если в ожидании переключения экрана
-                                                                                ; используется, если спереключение экрана мб дольше фрейма
+                JR NZ, .RenderProcess                                           ; переход, если переключение экранов ещё не завершено
+
                 ; --------------------------------------------------------------
                 ; инициализация счётчиков, и смена кадров, 
                 ; если счётчикни обнулены
@@ -48,17 +49,17 @@ Interrupt:      SET_PAGE_SCREEN_SHADOW                                          
                 INC (HL)
                 ; --------------------------------------------------------------
 
-.RenderProcess  ; процесс отрисовки не завершён
+.RenderProcess  ; обработка курсора мыши
                 SET_PAGE_SCREEN_SHADOW                                          ; включение страницы теневого экрана
                 CALL Render.CursorMemcpyGate                                    ; проверка разрешения работы с буфером курсора
-                JR C, .Input
-                CALL UI_Cursor.Update                                           ; обновление курсора
-                CALL NC, UI_Cursor.Draw                                         ; вызов, если отображение курсора разрешено
-                
+                JR C, .Input                                                    ; переход, если буфер курсора занят переносом кадра
+                CALL Cursor.Update                                              ; обновление курсора
+                CALL NC, Cursor.Draw                                            ; вызов, если отображение курсора разрешено
+
 .Input          ; ************ Scan Input ************
                 SET_MODULE_PAGE_World                                           ; включить страницу модуля "мира"
                 CHECK_INPUT_FLAG INPUT_SCAN_DISABLE_BIT                         ; проверка разрешения сканирования ввода
-                CALL Z, World.Input.Scan
+                CALL Z, World.Input.Scan                                        ; вызов, если сканирование ввода разрешено
 
 .Tick           ; *************** Tick ***************
 

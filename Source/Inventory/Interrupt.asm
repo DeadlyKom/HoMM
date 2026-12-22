@@ -22,8 +22,8 @@ Interrupt:      SET_PAGE_SCREEN_SHADOW                                          
                 ; проверка разрешения обновления курсора
                 CALL Render.CursorCopyGate
                 JR C, .Input                                                    ; переход, если выполняется перенос кадра
-                CALL UI_Cursor.Update                                           ; обновление курсора
-                CALL NC, UI_Cursor.Draw                                         ; вызов, если отображение курсора разрешено
+                CALL Cursor.Update                                              ; обновление курсора
+                CALL NC, Cursor.Draw                                            ; вызов, если отображение курсора разрешено
 
 .Input          ; ************ Scan Input ************
                 SET_MODULE_PAGE_Inventory                                       ; включить страницу модуля "инвентаря"

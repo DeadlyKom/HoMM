@@ -17,8 +17,9 @@ Restore:        ; настройка обхода экранных блоков 
 .Copy           EQU $+2
                 LD IX, #0000                                                    ; адрес копировщика блока в выделенном буфере
                 LD HL, Combat.Adr.ScreenBlock
-                OR A                                                            ; сброс переноса для сохранения отметок
-                include "Source/Modules/Combat/SharedScreen/Screen/MemcpyScreenBlocks.asm"
+                OR A                                                            ; сброс флага переполнения для сохранения отметок
+                JP Combat.SharedCode.Render.MemcpyBlocks
+
                 include "Source/Modules/Combat/SharedScreen/Screen/RestoreScreenBlock.asm"
 
                 endmodule

@@ -153,7 +153,7 @@ Render pipeline мира начинается не в `Draw`, а раньше �
 
 Ключевые строки назначения обработчиков находятся в [Launch/WorldInitialize.asm](../../Source/Modules/World/Launch/WorldInitialize.asm):
 - `SET_MAIN_LOOP World.SharedCode.Loop`
-- `SET_MAIN_SWAP World.SharedCode.Render.PipelineHexagons.Swap`
+- `SET_MAIN_SWAP World.SharedCode.Render.MemcpyScreen.Swap`
 - `SET_WORLD_RENDER World.SharedCode.Render.Draw`
 - `SET_USER_HANDLER World.SharedCode.Interrupt`
 - `SET_RENDER_SHADOW`
@@ -170,7 +170,7 @@ Render pipeline мира начинается не в `Draw`, а раньше �
 ### Шаг 1. Проверить, завершён ли длинный swap
 
 Сначала цикл смотрит `SWAPPED_PENDING_BIT`.
-Если этот бит установлен, управление немедленно уходит в `World.SharedCode.Render.PipelineHexagons.MemcpyScreen`.
+Если этот бит установлен, управление немедленно уходит в `World.SharedCode.Render.MemcpyScreen`.
 
 Это значит:
 - новый draw запускать ещё нельзя;
@@ -384,11 +384,11 @@ Render pipeline мира начинается не в `Draw`, а раньше �
 ### Фаза 2. Прерывание инициирует swap
 
 В `Source/World/Interrupt.asm`, если `FRAME_READY_BIT` установлен, вызывается `Render.Swap`.
-Через `SET_MAIN_SWAP` этот путь направлен не в обычный `Bootloader.EntryPoint.Swap.RET`, а в `World.SharedCode.Render.PipelineHexagons.Swap`.
+Через `SET_MAIN_SWAP` этот путь направлен не в обычный `Bootloader.EntryPoint.Swap.RET`, а в `World.SharedCode.Render.MemcpyScreen.Swap`.
 
 ### Фаза 3. Мир показывает базовый экран
 
-`PipelineHexagons.Swap` делает две вещи:
+`MemcpyScreen.Swap` делает две вещи:
 - ставит `SWAPPED_PENDING_BIT`;
 - показывает базовый экран.
 
@@ -396,7 +396,7 @@ Render pipeline мира начинается не в `Draw`, а раньше �
 
 ### Фаза 4. Следующий оборот loop завершает перенос
 
-На следующем заходе `World.SharedCode.Loop` видит `SWAPPED_PENDING_BIT` и вместо нового draw прыгает в `PipelineHexagons.MemcpyScreen`.
+На следующем заходе `World.SharedCode.Loop` видит `SWAPPED_PENDING_BIT` и вместо нового draw прыгает в `Render.MemcpyScreen`.
 
 Там выполняется:
 - блокировка курсорного memcpy-gate;
@@ -428,8 +428,8 @@ Render pipeline мира начинается не в `Draw`, а раньше �
 ### Во второй части interrupt-фазы
 
 Если gate не запрещает работу с курсором, вызываются:
-- `UI_Cursor.Update`
-- `UI_Cursor.Draw`
+- `Cursor.Update`
+- `Cursor.Draw`
 
 То есть курсор живёт именно в прерывании, а не в основной draw-фазе.
 
@@ -473,7 +473,7 @@ flowchart TD
     D --> E[PipelineHexagons]
     E --> F[FRAME_READY + SWAP_PENDING]
     F --> G[World Interrupt]
-    G --> H[PipelineHexagons.Swap]
+    G --> H[MemcpyScreen.Swap]
     H --> I[SWAPPED_PENDING]
     I --> C
     C -->|SWAPPED_PENDING| J[MemcpyScreen]
@@ -536,6 +536,7 @@ Rendering pipeline зависит не от одного файла, а от с�
 - `World/Interrupt.asm`
 - `World/Render/Draw.asm`
 - `World/Render/PipelineHexagons.asm`
+- `World/Render/Swap.asm`
 - `SharedScreen/*`
 - `Game_Render.inc`
 - `Game_MainSwap.inc`

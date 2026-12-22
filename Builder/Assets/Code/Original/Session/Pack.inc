@@ -22,8 +22,9 @@ Begin:          EQU $
 Size:           EQU $-Begin                                                     ; размер кода
                 endif
 
-                ; формирование и сжатие перемещаемого пакета
-                COMPRESS_ASSET_CODE \
+                ; упаковка перемещаемого кода с дополнительной памятью
+                COMPRESS_ASSET_CODE_MEMORY \
+                Size.Work, \
                 "Builder/Assets/Code/Original/Session/Session.pack", \
                 "Builder/Assets/Code/Compressed/Session.pack.ar"
                 endmodule

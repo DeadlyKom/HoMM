@@ -1,11 +1,11 @@
 
-                ifndef _MODULE_COMBAT_SCREEN_REFRESH_MEMORY_COPY_SCREEN_BLOCKS_
-                define _MODULE_COMBAT_SCREEN_REFRESH_MEMORY_COPY_SCREEN_BLOCKS_
+                ifndef _COMBAT_RENDER_MEMCPY_SCREEN_BLOCKS_
+                define _COMBAT_RENDER_MEMCPY_SCREEN_BLOCKS_
 ; -----------------------------------------
 ; обход отмеченных экранных блоков "сражения"
 ; In:
 ;   HL - адрес карты обновления экранных блоков (Combat.Adr.ScreenBlock)
-;   флаг, перенос сброшен при восстановлении фона, установлен при переносе в теневой экран
+;   флаг переполнения сброшен при восстановлении фона, установлен при переносе в теневой экран
 ;   IX - адрес процедуры копирования одного экранного блока 16x16 пикселей
 ; Out:
 ;   при восстановлении фона отметки сохранены
@@ -13,12 +13,13 @@
 ; Corrupt:
 ;   HL, DE, BC, AF, HL', DE', BC', AF', IY
 ; Note:
-;   ℹ️ адрес исполнения неизвестен
+;   ℹ️ код расположен в "общей памяти"
+;   перед вызовом необходимо включить страницу копировщика блока
 ;   процедура копирования получает в A номер блока от 0 до COMBAT_SCR_BLOCK_NUM - 1:
 ;       index = row * COMBAT_MAX_SCR_BLOCK_X + column
 ;   процедура копирования сохраняет HL', DE', BC', IX и доступ к карте
 ; -----------------------------------------
-Memcpy:         ; сохранение режима очистки карты после копирования
+MemcpyBlocks:   ; сохранение режима очистки карты после копирования
                 SBC A, A
                 LD B, A                                                         ; #00 - сохранить отметки, #FF - сбросить отметки
                 LD C, #00                                                       ; номер первого блока текущего байта
@@ -66,6 +67,6 @@ Memcpy:         ; сохранение режима очистки карты п
                 JR NZ, .ByteLoop                                                ; переход, если остались непроверенные группы блоков
                 RET
 
-                display " - Copy screen blocks:\t\t\t\t\t", /A, Memcpy, "\t= busy [ ", /D, $ - Memcpy, " byte(s)  ]"
+                display " - Copy screen blocks:\t\t\t\t\t", /A, MemcpyBlocks, "\t= busy [ ", /D, $ - MemcpyBlocks, " byte(s)  ]"
 
-                endif ; ~_MODULE_COMBAT_SCREEN_REFRESH_MEMORY_COPY_SCREEN_BLOCKS_
+                endif ; ~_COMBAT_RENDER_MEMCPY_SCREEN_BLOCKS_

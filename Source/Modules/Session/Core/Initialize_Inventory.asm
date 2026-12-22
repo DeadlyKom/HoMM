@@ -40,9 +40,7 @@ Init_Inventory: ; проверка наличия выделенной обла�
                 LD (GameState.ItemsNum), A
 
                 ; восстановление страницы модуля "сессии"
-                SET_MODULE_PAGE_Session
-                OR A
-                RET
+                JP_SET_MODULE_PAGE_Session                                      ; включить страницу модуля "сессии"
 
 .Size           EQU ITEM_MAX * (ITEM_SIZE + ITEM_LOCATION_SIZE)                 ; размер массивов предметов и их размещения
                 DIV_ROUND_UP .Size, #0100, @.Blocks

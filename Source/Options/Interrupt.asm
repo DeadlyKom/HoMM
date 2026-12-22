@@ -18,8 +18,8 @@ Interrupt:      SET_PAGE_SCREEN_SHADOW                                          
 .RenderProcess  ; процесс отрисовки не завершён
                 SET_PAGE_SCREEN_SHADOW                                          ; включение страницы теневого экрана
                 ; обновление курсора
-                CALL UI_Cursor.Update                                           ; обновление курсора
-                CALL NC, UI_Cursor.Draw                                         ; вызов, если отображение курсора разрешено
+                CALL Cursor.Update                                              ; обновление курсора
+                CALL NC, Cursor.Draw                                            ; вызов, если отображение курсора разрешено
 
 .Input          ; ************ Scan Input ************
                 SET_MODULE_PAGE_Options                                         ; включить страницу модуля "опций"

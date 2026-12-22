@@ -4,6 +4,7 @@
 
                 module Render
                 include "Draw.asm"
+                include "Swap.asm"
                 include "Object/Include.inc"
                 include "UpdateMinimap.asm"
                 include "PipelineHexagons.asm"

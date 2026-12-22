@@ -22,9 +22,7 @@ RestoreState:   RES_USER_HANDLER                                                
                 MEMCPY_PAGE World.Adr.Deploy.SharedScreen, Adr.SharedScreen, \
                             Page.SharedScreen, World.Size.Deploy.SharedScreen
 
-                ; инициализация состояния курсора с сохранёнными идентификаторами спрайтов
-                CALL_IN_PAGE Page.SharedScreen, UI_Cursor.Initialize
-
+                CALL Cursor.Initialize                                          ; инициализация состояния курсора
                 CALL Launch.GameplayWindow                                      ; отображение игрового окна
                 CALL Launch.Initialize.Hot                                      ; горячая инициализация "мира"
 

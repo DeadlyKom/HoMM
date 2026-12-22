@@ -24,7 +24,7 @@ Initialize:     ; инициализация "мира"
                 
                 SET_MAIN_LOOP World.SharedCode.Loop                             ; установка главного цикла
                 SET_MAIN_FLAGS ML_TRANSITION | ML_ENTER | ML_UPDATE             ; установка флагов
-                SET_MAIN_SWAP World.SharedCode.Render.PipelineHexagons.Swap     ; установить функцию долгого переключения экранов
+                SET_MAIN_SWAP World.SharedCode.Render.MemcpyScreen.Swap         ; установить функцию долгого переключения экранов
                 
                 SET_WORLD_RENDER World.SharedCode.Render.Draw                   ; инициализаци главного рендера "мира"
                 SET_USER_HANDLER World.SharedCode.Interrupt                     ; установка обработчика прерываний

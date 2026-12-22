@@ -34,7 +34,7 @@ Initial:        PUSH HL
                 LD A, Page.Hextile
                 LD DE, Adr.HexShadingTable
                 EX AF, AF'
-                LD A, (Session.SharedCode.SetPageLoadedMap.LoadedMapPage)
+                GET_PAGE_LOADED_MAP                                             ; получить номер страницы загруженной карты
                 LD HL, Session.HexShadingTable
                 LD BC, Session.HexShadingTable.Size
                 CALL Memcpy.BetweenPages
@@ -49,13 +49,13 @@ Initial:        PUSH HL
                 LD A, Page.Hextile
                 LD DE, Adr.HexShading
                 EX AF, AF'
-                LD A, (Session.SharedCode.SetPageLoadedMap.LoadedMapPage)
+                GET_PAGE_LOADED_MAP                                             ; получить номер страницы загруженной карты
                 LD HL, Session.HexShading
                 LD BC, Session.HexShading.Size
                 CALL Memcpy.BetweenPages
 
                 POP HL
-                JP Session.SharedCode.SetPageLoadedMap                          ; установка страницы загруженной карты
+                JP_SET_PAGE_LOADED_MAP                                          ; установка страницы загруженной карты
 
                 display " - Initial initialization of the map after loading:\t", /A, Initial, "\t= busy [ ", /D, $-Initial, " byte(s)  ]"
 

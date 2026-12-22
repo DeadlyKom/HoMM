@@ -19,10 +19,10 @@ Objects:        EX DE, HL                                                       
                 SET_PAGE_ASSETS                                                 ; включить страницу расположения менеджера ресурсов
                 SET_LOAD_ASSETS_REG E, Page.ObjectDefaultSettings, Adr.ObjectDefaultSettings ; принудительная установка места загрузки ресурса
                 LOAD_ASSETS_REG E                                               ; загрузка ресурса
-                CALL Session.SharedCode.SetPageLoadedMap                        ; установка страницы загруженной карты
+                SET_PAGE_LOADED_MAP                                             ; включить страницу загруженной карты
                 POP HL
                 CALL Session.SharedCode.Initialize.Objects                      ; инициализация объектов карты после загрузки
-                JP Session.SharedCode.SetPageLoadedMap                          ; установка страницы загруженной карты
+                JP_SET_PAGE_LOADED_MAP                                          ; включить страницу загруженной карты
 
                 display " - Parsing FMapDataBlockInfo for 'objects':\t\t", /A, Objects, "\t= busy [ ", /D, $-Objects, " byte(s)  ]"
 

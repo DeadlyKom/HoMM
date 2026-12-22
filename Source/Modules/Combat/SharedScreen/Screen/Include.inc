@@ -4,7 +4,7 @@
 
                 module ScreenRefresh
                 include "ClearScreenBlocks.asm"
-                include "MemcpyScreenBlocks.asm"
+                include "Source/Memory/MemcpyScreenBlock_16x16.asm"
                 endmodule
 
                 endif ; ~_MODULE_COMBAT_SCREEN_REFRESH_INCLUDE_

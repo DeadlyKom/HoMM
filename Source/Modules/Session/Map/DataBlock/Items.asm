@@ -49,8 +49,7 @@ Items:          ; проверка наличия предметов в блок
                 CALL Item.Add
                 DEBUG_BREAK_POINT_C                                             ; ошибка, нет места для добавления предмета
 
-                ; включение страницы карты для чтения следующей записи
-                CALL Session.SharedCode.SetPageLoadedMap
+                SET_PAGE_LOADED_MAP                                             ; включить страницу загруженной карты
 
                 ; расчёт адреса следующей исходной записи
                 LD DE, ITEM_SIZE + ITEM_LOCATION_SIZE

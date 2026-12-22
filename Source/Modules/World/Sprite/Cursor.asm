@@ -16,17 +16,13 @@ Load:           LD A, ASSETS_ID_CURSOR_PACK
                 LD DE, .HashSequence
                 CALL World.Sprite.Load
 
-                ; частная инициализация курсора после загрузки пакета спрайтов
-                SET_PAGE_SCREEN_SHADOW                                          ; включение страницы теневого экрана
+                ; сохранение идентификаторов спрайтов в таблице состояний курсора
+                LD A, (Cursor.Indexes.Idle)
+                LD (Cursor.Idle.SpriteID), A
 
-                LD A, (Cursor.Indexes + 0)                                      ; "Idle"
-                LD (UI_Cursor.Idle.SpriteID), A
-
-                LD A, (Cursor.Indexes + 1)                                      ; "Click"
-                LD (UI_Cursor.Click.SpriteID), A
-                CALL UI_Cursor.Initialize                                       ; инициализация состояния курсора
-
-                JP_SET_MODULE_PAGE_World                                        ; восстановить страницу модуля "мира"
+                LD A, (Cursor.Indexes.Click)
+                LD (Cursor.Click.SpriteID), A
+                JP Cursor.Initialize                                            ; инициализация состояния курсора
 
 ; ⚠️ ВАЖНО ⚠️
 ;   количество хешей и размер массива Cursor.Indexes должны точно
@@ -38,8 +34,8 @@ Load:           LD A, ASSETS_ID_CURSOR_PACK
                 endlua
 
 Cursor.Indexes  ; индексы спрайтов в буфере спрайтов (Adr.SpriteInfoBuffer)
-                DB #00                                                          ; "Idle"
-                DB #00                                                          ; "Click"
+.Idle           DB #00                                                          ; "Idle"
+.Click          DB #00                                                          ; "Click"
 
                 display " - Sprite initialize cursor:\t\t\t\t", /A, Load, "\t= busy [ ", /D, $-Load, " byte(s)  ]"
                 endmodule

@@ -24,12 +24,12 @@ Hextile:        EX DE, HL                                                       
                 LD A, Page.Hextile
                 LD DE, Adr.Hextile
                 EX AF, AF'
-                LD A, (Session.SharedCode.SetPageLoadedMap.LoadedMapPage)
+                GET_PAGE_LOADED_MAP                                             ; получить номер страницы загруженной карты
                 CALL Memcpy.BetweenPages
                 MEMSET_BYTE Adr.HextileBorder, 0, Size.HextileBorder            ; обнуление бордюрного буфера индексов гексагонов
                 CALL Minimap.GenMap                                             ; генерация карты для миникарты
 
-                JP Session.SharedCode.SetPageLoadedMap                          ; установка страницы загруженной карты
+                JP_SET_PAGE_LOADED_MAP                                          ; установка страницы загруженной карты
 
                 display " - Parsing FMapDataBlockInfo for 'hextile':\t\t", /A, Hextile, "\t= busy [ ", /D, $-Hextile, " byte(s)  ]"
 

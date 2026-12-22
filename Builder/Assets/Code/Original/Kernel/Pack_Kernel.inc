@@ -61,6 +61,7 @@ Begin:          EQU $
 
                 ; курсор
                 include "Source/Cursor/Draw.asm"
+                include "Source/Cursor/Include.inc"
 
                 ; работа с информацией о спрайтов в буфере Adr.SpriteInfoBuffer
                 include "Source/Sprite/Include.inc"

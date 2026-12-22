@@ -222,7 +222,7 @@ Size.Sector.ar  EQU 0
 ;   Size.Asset     - размер для регистрации ресурса в байтах
 ; Note:
 ;   пакет и дополнительная память округляются отдельно до 256 байт
-;   служебные 256 байт загрузчика входят в дополнительную память
+;   при отсутствии дополнительной памяти в Size.Asset сохраняется размер пакета без округления
 ; -----------------------------------------
 COMPRESS_ASSET_CODE_MEMORY macro ExtraSize?, RawFile?, PackedFile?
                 COMPRESS_ASSET_CODE RawFile?, PackedFile?
@@ -232,11 +232,14 @@ COMPRESS_ASSET_CODE_MEMORY macro ExtraSize?, RawFile?, PackedFile?
                 DIV_ROUND_UP ExtraSize?, #0100, Size.Extra.Blocks
 Size.Memory     EQU (Size.Blocks + Size.Extra.Blocks) * #0100
 
+                ; -----------------------------------------
+                ;   ⚠️ ВАЖНО ⚠️
+                ; при регистрации размер ресурса будет скорректирован в зависимости от установленных флагов
+                ; -----------------------------------------
+                
                 ; проверка наличия дополнительной памяти
                 if (ExtraSize?) > 0
-
-                ; учёт служебных 256 байт, добавляемых загрузчиком
-Size.Asset      EQU Size.Memory - #0100
+Size.Asset      EQU Size.Memory
                 else
 Size.Asset      EQU Size
                 endif

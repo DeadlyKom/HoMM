@@ -31,7 +31,7 @@ Draw:           ; -----------------------------------------
                 INC H
                 LD (HL), #00                                                    ; 0 байт хранит данные о размере заполнения
                 RES_FLAG_MODIFY CursorMemcpyGate.Flag                           ; разрешение работы с буфером курсора
-                CALL ScreenBlock.Clear                                          ; очистка screen block'ов
+                CALL World.ScreenBlock.Clear                                    ; очистка screen block'ов
                 CALL Event.Initialize                                           ; инициализация работы с событиями
 
                 ; обновление миникарты с учётом разведки и положения камеры

@@ -20,7 +20,7 @@ Metadata:       SET_PAGE_MAP                                                    
                 CALL Memcpy.FastLDIR
                 CALL Minimap.GenFog                                             ; генерация тумана для миникарты
 
-                JP Session.SharedCode.SetPageLoadedMap                          ; установка страницы загруженной карты
+                JP_SET_PAGE_LOADED_MAP                                          ; установка страницы загруженной карты
 
                 display " - Parsing FMapDataBlockInfo for 'metadata':\t\t", /A, Metadata, "\t= busy [ ", /D, $-Metadata, " byte(s)  ]"
 

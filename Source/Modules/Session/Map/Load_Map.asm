@@ -66,11 +66,6 @@ Load.Map:       ; сохранение идентификатора загруж
                 RELEASE_ASSET_A
                 JP_SET_MODULE_PAGE_Session                                      ; включить страницу модуля "сессии"
 
-.SetPageLoadedMap ; установка страницы загруженной карты
-.LoadedMapPage  EQU $+1                                                         ; номер страницы загруженной карты
-                LD A, #00
-                JP_SET_PAGE_A
-
 .ProcessedBlocks; последовательность обрабатываемых блоков (FMapDataBlockInfo) в FMapHeader
                 DW DataBlock.SpawnPoint
                 DW DataBlock.Hextile

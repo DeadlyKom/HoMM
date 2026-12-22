@@ -4,9 +4,13 @@
 HEX_CURSOR_VER  defl 1
 Hexagon.Cursor: ; описатель спрайта курсора
                 if HEX_CURSOR_VER = 0
-                SPRITE 24, 22,  0,  0, OR_XOR, 0, Sprite.Cursor
+.Width          EQU 24                                                          ; ширина спрайта курсора в пикселях
+.SOx            EQU 0                                                           ; смещение спрайта курсора по горизонтали
+                SPRITE Hexagon.Cursor.Width, 22, Hexagon.Cursor.SOx,  0, OR_XOR, 0, Sprite.Cursor
                 elseif HEX_CURSOR_VER = 1
-                SPRITE 26, 24, -1, -1, OR_XOR, 0, Sprite.Cursor_
+.Width          EQU 26                                                          ; ширина спрайта курсора в пикселях
+.SOx            EQU -1                                                          ; смещение спрайта курсора по горизонтали
+                SPRITE Hexagon.Cursor.Width, 24, Hexagon.Cursor.SOx, -1, OR_XOR, 0, Sprite.Cursor_
                 endif
 
 Sprite:         ; данные спрайта курсора

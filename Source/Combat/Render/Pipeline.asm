@@ -25,6 +25,9 @@ Pipeline:       ; основной проход отображения "поля
                 CALL C, Combat.Display.Cursor.DrawHex                           ; вызов, если требуется отображение курсора гексагона
 
                 ; CALL Object.Draw
+
+                ; установка флагов готовности кадра и отложенного переключения экранов
+                SET_RENDER_FLAGS FRAME_READY | SWAP_PENDING
                 RET
 
                 endif ; ~_COMBAT_RENDER_PIPELINE_

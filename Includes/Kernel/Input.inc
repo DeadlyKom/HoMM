@@ -44,4 +44,10 @@ Cursor
 .AccelerateCursor EQU Kernel.Input.Cursor.AccelerateCursor                      ; увеличить скорости курсора
 .DecelerateCursor EQU Kernel.Input.Cursor.DecelerateCursor                      ; уменьшить скорости курсора
 
+.Initialize     EQU Kernel.Cursor.Initialize                                    ; инициализация состояния курсора
+.Update         EQU Kernel.Cursor.Update                                        ; обновление состояния курсора
+.Draw           EQU Kernel.Cursor.Draw                                          ; отображение курсора
+.Idle.SpriteID  EQU Kernel.Cursor.StateTable.Idle.SpriteID                      ; идентификатор спрайта курсора в состоянии покоя
+.Click.SpriteID EQU Kernel.Cursor.StateTable.Click.SpriteID                     ; идентификатор спрайта курсора при нажатии
+
                 endif ; ~_KERNEL_INPUT_

@@ -23,6 +23,10 @@ Adr.Background  include "Battlefield/Stage/Background.inc"
 Size.Background EQU $-Adr.Background
 
                 ; расчёт количества блоков по 256 байт для снимка экрана и кода восстановления
-                DIV_ROUND_UP ScreenSize + Size.Background, #0100, Size.Blocks
+                DIV_ROUND_UP ScreenSize + Size.Background, #0100, Size.Background.Blocks
+
+                ; блок кода, копируемый в страницу теневого экрана
+Adr.ScreenCode  include "SharedScreen/Include.inc"
+Size.ScreenCode EQU $-Adr.ScreenCode
 
                 endif ; ~_MODULE_COMBAT_INCLUDE_

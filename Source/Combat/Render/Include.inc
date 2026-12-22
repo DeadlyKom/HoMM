@@ -6,6 +6,7 @@
                 include "Draw.asm"
                 include "Swap.asm"
                 include "Pipeline.asm"
+                include "MemcpyScreenBlocks.asm"
 
                 ifdef _DEBUG
                 include "DebugInfo.asm"

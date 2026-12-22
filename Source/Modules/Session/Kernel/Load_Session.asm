@@ -12,6 +12,21 @@
 Load_Session:   ; копирование блока
                 MEMCPY Adr.Deploy, Adr.Session, Size.Deploy
 
+                ; -----------------------------------------
+                ; настройка буфера базовых графических пакетов
+
+                ; расчёт адреса последнего блока ресурса, зарезервированного в странице модуля "сессии"
+                LD IX, GameState.Assets
+                CALL_IN_PAGE Page.AssetManager, AssetsManager.CalcNextBlock
+                DEC H
+
+                ; подстановка старшего байта адреса буфера при загрузке 
+                ; и инициализации базовых графических пакетов
+                LD A, H
+                LD (SharedCode.Load.BaseGraphics.Buffer), A
+                LD (SharedCode.Initialize.BaseGraphics.Buffer), A
+                ; -----------------------------------------
+
                 CALL SharedCode.Core.Init_TR_DOS                                ; инициализация TR-DOS
                 CALL SharedCode.SaveSlot.Load_Info                              ; загрузка информации о слоте сохранения
                 ; ToDo: в будущем предоставить пользователю сообщение об ошибке

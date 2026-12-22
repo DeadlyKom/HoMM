@@ -14,17 +14,21 @@ BaseGraphics:   EXX
                 PUSH HL                                                         ; HL' - адрес блока данных таблицы сопоставления гексагонального тайла и графического пакета
                 PUSH BC                                                         ; BC' - размер блока данных таблицы сопоставления гексагонального тайла и графического пакета
 
-                ; загрузка обязательных - системныз графических пакетов
+                ; подготовка таблицы сопоставления и буфера базовых графических пакетов
+                SET_MODULE_PAGE_Session                                         ; включить страницу модуля "сессии"
                 LD HL, Block.HextileTable
                 LD BC, Block.HextileTable.Size
                 EXX
-                LD D, HIGH Session.SharedCode.BaseGraphicsBuffer
+.Buffer         EQU $+1
+                LD D, #00                                                       ; старший байт адреса буфера базовых графических пакетов
 
                 ; переход к базовым спрайтам гексагонов
                 LD A, (HEX.StartRenderIdx)
                 SUB 2 << 1
                 CALL Session.SharedCode.Initialize.GraphicsPackages
 
+                ; восстановление страницы загруженной карты и параметров таблицы сопоставления гексагонов
+                SET_PAGE_LOADED_MAP                                             ; включить страницу загруженной карты
                 POP BC
                 POP HL
                 EXX
