@@ -4,6 +4,7 @@
                 module Utilities
                 include "GetPosByMouse.asm"
                 include "HextileProperty.asm"
+                include "BoundScreenBlock.asm"
                 endmodule
 
                 endif ; ~_MODULE_COMBAT_UTILITIES_INCLUDE_

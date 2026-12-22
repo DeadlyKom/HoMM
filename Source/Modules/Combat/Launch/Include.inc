@@ -5,6 +5,8 @@
                 module Launch
                 include "Deploy.asm"
                 include "Window.asm"
+                include "Allocate.asm"
+                include "Generate.asm"
                 include "ClearState.asm"
                 include "LoadPreset.asm"
                 include "Submodules.asm"

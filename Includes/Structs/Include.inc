@@ -26,7 +26,6 @@
                 include "SpriteBound.inc"
                 include "SpriteClipping.inc"
                 include "SpriteNotClipping.inc"
-                include "BattlefieldPreset.inc"
 
                 include "Font/Include.inc"
                 include "Item/Include.inc"
@@ -36,6 +35,7 @@
                 include "UI/Include.inc"
                 include "Character/Include.inc"
                 include "Inventory/Include.inc"
+                include "Battlefield/Include.inc"
                 include "VFX/Include.inc"
                 include "Event/Include.inc"
                 include "Player/Include.inc"

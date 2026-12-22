@@ -167,7 +167,9 @@ REG_BUILD_ASSETS_ID_DEBUG macro Label?, Size?, SizeSec?, FlagAr?, Message?
                                     Options.Size.Sector.ar, \
                                     ASSETS_ARCHIVE, \
                                     "  - Options\t\t\t\t\t\t"
-                REG_BUILD_ASSETS_ID ASSETS_ID_COMBAT, \
+                REG_BUILD_ASSETS_ID_MEMORY Combat.Size.Work, \
+                                    ASSETS_ID_COMBAT, \
+                                    Combat.Size.Asset, \
                                     Combat.Size, \
                                     Combat.Size.Sector.ar, \
                                     ASSETS_ARCHIVE, \

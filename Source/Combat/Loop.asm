@@ -39,7 +39,11 @@ Loop:           ; главный цикл "сражения"
                 LD HL, .JumpTable
                 JP Func.JumpTable
 
-.Restore        ; восстановление состояния "мира"
+.Restore        ; завершение работы модуля "сражения"
+                RES_USER_HANDLER                                                ; отключение обработчика прерывания перед выгрузкой модуля
+                CALL Release                                                    ; освобождение ресурсов и модуля "сражения"
+
+                ; восстановление состояния "мира"
                 SET_PAGE_ASSETS                                                 ; включение страницы менеджера ресурсов
                 PRE_LAUNCH_CHECK ASSETS_ID_WORLD                                ; проверка перед запуском ресурса
                 JP_EXE_ASSETS_NOT_PARAM ASSETS_ID_WORLD, World.Restore

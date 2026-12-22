@@ -5,6 +5,7 @@
                 include "UI.inc"
                 include "Music.inc"
                 include "World.inc"
+                include "Combat.inc"
                 include "Module.inc"
                 include "Object.inc"
 

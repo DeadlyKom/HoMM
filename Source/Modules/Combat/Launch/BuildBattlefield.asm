@@ -84,7 +84,6 @@ BuildBattlefield; -----------------------------------------
 
                 ; запуск построения карты "поля боя"
                 JP Combat.Battlefield.Launch
-
 MAKE_BATTLEFIELD_PRESET macro TilesID?, TrimID?, Flags?
                 FBattlefieldPreset {TilesID?, TrimID?, Flags?, 0x00}
                 endm

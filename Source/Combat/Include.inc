@@ -12,6 +12,7 @@
                 include "Interrupt.asm"
                 include "UI/Include.inc"
                 include "Render/Include.inc"
+                include "Utilities/Include.inc"
 Size            EQU $-Adr.Combat
 
                 ; проверка размещения общего кода

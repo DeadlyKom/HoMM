@@ -13,11 +13,6 @@
 RestoreState:   ; восстановление рабочего окружения "сражения"
                 CALL Launch.BuildBattlefield                                    ; формирование карты "поля боя"
                 CALL Launch.LoadPreset                                          ; загрузка пресета поля "сражения"
-                CALL Launch.Deploy                                              ; восстановление общих блоков кода "сражения"
-                CALL Launch.ClearState                                          ; очистка временных состояний "сражения"
-                CALL Launch.Window                                              ; отображение окна "сражения"
-                CALL Launch.Initialize                                          ; восстановление UI, главного цикла и обработчиков
-
-                RET
+                JP Launch.Common                                                ; переход к общей части запуска "сражения"
 
                 endif ; ~_MODULE_COMBAT_RESTORE_STATE_

@@ -73,7 +73,6 @@ Draw:           ; -----------------------------------------
                 CALL Buffer.Fog.Make
                 CALL Buffer.Fog.Tick
                 ; -----------------------------------------
-
                 CALL PipelineHexagons
                 ; -----------------------------------------
                 CALL Event.Handler.After                                        ; обработчик событий (AFTER_RENDER)

@@ -22,8 +22,9 @@ Begin:          EQU $
 Size:           EQU $-Begin                                                     ; размер кода
                 endif
 
-                ; упаковка перемещаемого кода
-                COMPRESS_ASSET_CODE \
+                ; упаковка перемещаемого кода с дополнительной памятью
+                COMPRESS_ASSET_CODE_MEMORY \
+                Size.Work, \
                 "Builder/Assets/Code/Original/Combat/Combat.pack", \
                 "Builder/Assets/Code/Compressed/Combat.pack.ar"
                 endmodule

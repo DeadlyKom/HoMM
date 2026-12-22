@@ -4,7 +4,7 @@
 
 HEX_CURSOR_VER  defl 0
 
-Cursor:         ; описатель спрайта курсора
+Hexagon.Cursor: ; описатель спрайта курсора
                 if HEX_CURSOR_VER = 0
                 SPRITE 24, 22,  0,  0, OR_XOR, 0, Sprite.Cursor
                 elseif HEX_CURSOR_VER = 1

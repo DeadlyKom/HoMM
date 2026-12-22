@@ -18,4 +18,9 @@ COMBAT_HEX_OVERLAY_SIZE     EQU 58                                              
 COMBAT_HEXTILE_STEP_X       EQU 12                                              ; шаг соседних рядов по горизонтали (в пикселях)
 COMBAT_HEXTILE_STEP_Y       EQU 16                                              ; шаг соседних рядов по вертикали (в пикселях)
 
+COMBAT_MAX_SCR_BLOCK_X      EQU 16                                              ; количество экранных блоков в ряду "сражения"
+COMBAT_MAX_SCR_BLOCK_Y      EQU 12                                              ; количество рядов экранных блоков "сражения"
+COMBAT_SCR_BLOCK_NUM        EQU COMBAT_MAX_SCR_BLOCK_X * COMBAT_MAX_SCR_BLOCK_Y ; общее количество экранных блоков
+COMBAT_SCR_BLOCK_MAP_SIZE   EQU COMBAT_SCR_BLOCK_NUM >> 3                       ; размер карты обновления экранных блоков в байтах
+
                 endif ; ~_CONST_COMBAT_BATTLEFIELD_

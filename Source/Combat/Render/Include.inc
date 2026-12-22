@@ -5,6 +5,7 @@
                 module Render
                 include "Draw.asm"
                 include "Swap.asm"
+                include "Pipeline.asm"
 
                 ifdef _DEBUG
                 include "DebugInfo.asm"
