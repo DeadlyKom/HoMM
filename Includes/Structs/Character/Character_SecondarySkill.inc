@@ -2,31 +2,34 @@
                 ifndef _STRUCTS_CHARACTER_SECONDARY_SKILL_
                 define _STRUCTS_CHARACTER_SECONDARY_SKILL_
 
-                struct FSecondarySkill                                          ; вторичные навыки героя                                    [байт]
+                ; [навыки героя и содержание войск](05_Hero_Skills.md)
+                struct FSecondarySkill                                          ; вторичные навыки героя                                    [8 байт]
 ; -----------------------------------------
-;   Общий навык передвижения по сложным участкам маршрута.
-;   Навык не хранит стоимость поверхности, а задаёт множитель,
-;   участвующий в расчёте "эффективной стоимости шага"
+;   каждый навык хранит мастерство от 0 до 100
+;   стоимость повышения на единицу определяется текущей ступенью (SKILL_COST_*)
+;   для развития одного навыка от 0 до 100 требуется 250 очков развития
 ;
+;   мастерство проходимости определяет множитель стоимости шага
 ;   StepCost = ceil(SurfaceStepCost * PathfindingScale / 16)
 ;
-;   Уровни навыка задаются константами SKILL_LEVEL_*:
-;     SKILL_LEVEL_NONE     - нет навыка
-;     SKILL_LEVEL_BASIC    - базовый
-;     SKILL_LEVEL_ADVANCED - продвинутый
-;     SKILL_LEVEL_EXPERT   - эксперт
-;
-;   Предварительная таблица множителей стоимости:
-;     SKILL_LEVEL_NONE     -> 16    x1.00
-;     SKILL_LEVEL_BASIC    -> 14    x0.875
-;     SKILL_LEVEL_ADVANCED -> 12    x0.75
-;     SKILL_LEVEL_EXPERT   -> 8     x0.50
+;   мастерство     ступень                 множитель стоимости шага
+;     0..24        SKILL_LEVEL_NONE        16    x1.00
+;    25..49        SKILL_LEVEL_BASIC       14    x0.875
+;    50..74        SKILL_LEVEL_ADVANCED    12    x0.75
+;    75..100       SKILL_LEVEL_EXPERT       8    x0.50
 ;
 ;   В дальнейшем к формуле могут последовательно добавляться
 ;   UnitTerrainScale, BuffScale и DebuffScale как отдельные
 ;   4.4-множители с делением на 16
 ; -----------------------------------------
 Pathfinding     DB #00                                                          ; общий навык проходимости                                  [1 байт]
+Leadership      DB #00                                                          ; лидерство                                                 [1 байт]
+Logistics       DB #00                                                          ; логистика                                                 [1 байт]
+Supply          DB #00                                                          ; снабжение                                                 [1 байт]
+Economy         DB #00                                                          ; экономика                                                 [1 байт]
+Medicine        DB #00                                                          ; медицина                                                  [1 байт]
+Mentoring       DB #00                                                          ; наставничество                                            [1 байт]
+Scouting        DB #00                                                          ; разведка                                                  [1 байт]
 
                 ends
 

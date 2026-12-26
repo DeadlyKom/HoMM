@@ -279,13 +279,13 @@ TransferBudget: LD B, A                                                         
 ; Note:
 ;   HextileID получается временно по координатам и не хранится в объекте
 ;   базовая стоимость поверхности получается со страницы карты
-;   Pathfinding берётся из FCharacter владельца объекта
+;   ступень проходимости определяется по мастерству героя (FCharacter.Skills.SecondarySkill.Pathfinding)
 ;
 ;   StepCost = ceil(SurfaceStepCost * PathfindingScale / 16)
 ;
 ;   ToDo:
 ;     расширить формулу:
-;       PathfindingScale = .ScaleTable[FCharacter.Skills.SecondarySkill.Pathfinding]
+;       PathfindingScale = .ScaleTable[ступень проходимости]
 ;
 ;       StepCost =
 ;           SurfaceStepCost
@@ -316,25 +316,38 @@ UpdateEffectiveStepCost:
                 LD D, #00
                 PUSH DE                                                         ; сохранить SurfaceStepCost
 
-                ; получить уровень Pathfinding персонажа-владельца
+                ; получение мастерства проходимости персонажа-владельца
                 LD A, (IX + FObjectCharacter.CharacterID)
                 CALL Character.Utilities.GetAdr.IX
                 LD A, (IX + FCharacter.Skills.SecondarySkill.Pathfinding)
 
                 ifdef _DEBUG
-                ; проверка диапазона Pathfinding
-                CP SKILL_LEVEL_MAX
-                DEBUG_BREAK_POINT_NC                                            ; произошла ошибка!
+                ; проверка диапазона мастерства проходимости
+                CP SKILL_MASTERY_MAX + 1
+                DEBUG_BREAK_POINT_NC                                            ; переход, если мастерство превышает допустимое значение
                 endif
 
-                ; расчёт адреса таблице множителей
+                ; -----------------------------------------
+                ; выбор множителя стоимости шага по ступени мастерства
                 LD HL, .ScaleTable
-                ADD A, L
-                LD L, A
-                ADC A, H
-                SUB L
-                LD H, A
-                LD A, (HL)                                                      ; A - множитель PathfindingScale
+
+                ; проверка достижения базовой ступени
+                CP SKILL_MASTERY_BASIC
+                JR C, .ReadScale                                                ; переход, если герой без подготовки
+
+                INC HL
+                ; проверка достижения продвинутой ступени
+                CP SKILL_MASTERY_ADVANCED
+                JR C, .ReadScale                                                ; переход, если у героя базовая ступень
+
+                INC HL
+                ; проверка достижения экспертной ступени
+                CP SKILL_MASTERY_EXPERT
+                JR C, .ReadScale                                                ; переход, если у героя продвинутая ступень
+
+                INC HL                                                          ; экспертная ступень
+.ReadScale      LD A, (HL)                                                      ; множитель стоимости шага (PathfindingScale)
+                ; -----------------------------------------
 
                 ; расчёт StepCost = ceil(SurfaceStepCost * PathfindingScale / 16)
                 POP DE                                                          ; DE - SurfaceStepCost

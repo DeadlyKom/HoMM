@@ -139,7 +139,14 @@ Characters:     ; создание тестовых участников и пе
                             ; вторичные навыки
                             ; FSecondarySkill
                             {
-                                SKILL_LEVEL_NONE                                ; Pathfinding, эксперт
+                                SKILL_MASTERY_NONE,                             ; общий навык проходимости
+                                SKILL_MASTERY_NONE,                             ; лидерство
+                                SKILL_MASTERY_NONE,                             ; логистика
+                                SKILL_MASTERY_NONE,                             ; снабжение
+                                SKILL_MASTERY_NONE,                             ; экономика
+                                SKILL_MASTERY_NONE,                             ; медицина
+                                SKILL_MASTERY_NONE,                             ; наставничество
+                                SKILL_MASTERY_NONE                              ; разведка
                             }
                         }
                     }
@@ -194,7 +201,14 @@ SpawnUnits:     LD IX, .AIAgent
                                 2
                             },
                             {
-                                SKILL_LEVEL_NONE                                ; Pathfinding отсутствует
+                                SKILL_MASTERY_NONE,                             ; общий навык проходимости
+                                SKILL_MASTERY_NONE,                             ; лидерство
+                                SKILL_MASTERY_NONE,                             ; логистика
+                                SKILL_MASTERY_NONE,                             ; снабжение
+                                SKILL_MASTERY_NONE,                             ; экономика
+                                SKILL_MASTERY_NONE,                             ; медицина
+                                SKILL_MASTERY_NONE,                             ; наставничество
+                                SKILL_MASTERY_NONE                              ; разведка
                             }
                         }
                     }

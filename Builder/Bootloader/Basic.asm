@@ -109,7 +109,7 @@ StartBoot:      DI
                 MARK_RAM PAGE_3, MemBank_03, BankSize                           ; отметить страницу памяти 3 занятой
                 MARK_RAM PAGE_4, MemBank_03, BankSize                           ; отметить страницу памяти 4 занятой
                 MARK_RAM PAGE_5, MemBank_01, BankSize                           ; отметить страницу памяти 5 занятой
-                ; MARK_RAM PAGE_6, MemBank_03, BankSize                           ; отметить страницу памяти 6 занятой
+                MARK_RAM PAGE_6, MemBank_03, BankSize                           ; отметить страницу памяти 6 занятой
                 MARK_RAM PAGE_7, MemBank_03, BankSize                           ; отметить страницу памяти 7 занятой
 
                 ; подготовка и загрузка кернеля
