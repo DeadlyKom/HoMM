@@ -3,6 +3,7 @@
                 define _CONST_COMBAT_INCLUDE_
 
                 include "Flags.inc"
+                include "Troop.inc"
                 include "Object.inc"
                 include "Battlefield.inc"
                 include "RenderBuffer.inc"

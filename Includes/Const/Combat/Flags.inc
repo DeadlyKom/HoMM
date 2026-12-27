@@ -62,15 +62,11 @@ CREATURE_DOUBLE_WIDE                EQU 1 << CREATURE_DOUBLE_WIDE_BIT
 ; -----------------------------------------
 TROOP_RANK_BIT                      EQU 0x06                                    ; младший бит ранга отряда
 TROOP_RANK_MASK                     EQU %11000000                               ; маска ранга отряда
-TROOP_SIDE_BIT                      EQU 0x05                                    ; флаг, сторона сражения
 
 TROOP_RANK_NORMAL                   EQU 0 << TROOP_RANK_BIT                     ; обычный
 TROOP_RANK_ELITE                    EQU 1 << TROOP_RANK_BIT                     ; элитный
 TROOP_RANK_BOSS                     EQU 2 << TROOP_RANK_BIT                     ; босс
 TROOP_RANK_HERO                     EQU 3 << TROOP_RANK_BIT                     ; герой
-
-TROOP_SIDE_PLAYER                   EQU 0 << TROOP_SIDE_BIT                     ; игрок
-TROOP_SIDE_ENEMY                    EQU 1 << TROOP_SIDE_BIT                     ; противник
 
 ; -----------------------------------------
 ;   значения для поля FCombatTroop.Flags
@@ -82,6 +78,7 @@ COMBAT_TROOP_MORALE_BIT             EQU 0x04                                    
 COMBAT_TROOP_DEFENDING_BIT          EQU 0x03                                    ; флаг, отряд находится в режиме защиты
 COMBAT_TROOP_WAITING_BIT            EQU 0x02                                    ; флаг, отряд отложил ход
 COMBAT_TROOP_DONE_BIT               EQU 0x01                                    ; флаг, отряд завершил ход
+COMBAT_TROOP_SIDE_BIT               EQU 0x00                                    ; флаг, сторона сражения
 
 COMBAT_TROOP_CANNOT_MOVE            EQU 1 << COMBAT_TROOP_CANNOT_MOVE_BIT
 COMBAT_TROOP_SUMMON                 EQU 1 << COMBAT_TROOP_SUMMON_BIT
@@ -90,5 +87,8 @@ COMBAT_TROOP_MORALE                 EQU 1 << COMBAT_TROOP_MORALE_BIT
 COMBAT_TROOP_DEFENDING              EQU 1 << COMBAT_TROOP_DEFENDING_BIT
 COMBAT_TROOP_WAITING                EQU 1 << COMBAT_TROOP_WAITING_BIT
 COMBAT_TROOP_DONE                   EQU 1 << COMBAT_TROOP_DONE_BIT
+
+COMBAT_TROOP_SIDE_PLAYER            EQU 0 << COMBAT_TROOP_SIDE_BIT              ; игрок
+COMBAT_TROOP_SIDE_ENEMY             EQU 1 << COMBAT_TROOP_SIDE_BIT              ; противник
 
                 endif ; ~_CONST_COMBAT_FLAGS_

@@ -120,6 +120,8 @@ Add_Character:  ; проверка достижения максимальног
                 LD (IY + FObjectCharacter.CharacterID), B                       ; установка идентификатора владельца
                 EX AF, AF'
                 LD (HL), A                                                      ; FCharacter.ObjectID
+                INC HL
+                LD (HL), TROOP_ID_NONE                                          ; FCharacter.FirstTroopID, у персонажа нет отрядов
                 EX AF, AF'
 
 .Exit           CCF                                                             ; инверсия флага, после спавна персонажа
