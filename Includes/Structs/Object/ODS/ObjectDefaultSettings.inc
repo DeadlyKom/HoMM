@@ -2,7 +2,7 @@
                 ifndef _STRUCT_OBJECT_DEFAULT_SETTINGS_
                 define _STRUCT_OBJECT_DEFAULT_SETTINGS_
 
-                struct FObjectDefaultSettings                                   ; настройки объекта по умолчанию                            [8 байт]
+                struct FObjectDefaultSettings                                   ; настройки объекта по умолчанию                            [4 байта] / 8
 ; -----------------------------------------
 ;      7    6    5    4    3    2    1    0
 ;   +----+----+----+----+----+----+----+----+

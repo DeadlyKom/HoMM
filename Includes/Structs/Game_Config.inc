@@ -2,7 +2,7 @@
                 ifndef _STRUCTS_GAME_CONFIG_
                 define _STRUCTS_GAME_CONFIG_
 
-                struct FGameConfig                                              ; переменные конфигурации игры                                  [17 байт]
+                struct FGameConfig                                              ; переменные конфигурации игры                                  [17 байт] / 32
 Keys            FKeys                                                           ; основные клавиши                                              [8 байт]
 HotKeys         FHotKeys                                                        ; горячие клавиши                                               [4 байта]
 ; -----------------------------------------

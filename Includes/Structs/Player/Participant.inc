@@ -27,7 +27,7 @@ HeroLocation    FVector8                                                        
 Character       FCharacterSettings                                              ; настройки стартового персонажа участника                      [байт]
                 ends
 ;-------------------------------------------------------------------------------
-                struct FParticipant                                             ; участник игры человек или ИИ                                  [32 байта]
+                struct FParticipant                                             ; участник игры человек или ИИ                                  [11 байт] / 32
 Faction         FParticipantFaction                                             ; флаги принадлежности участника                                [байт]
 CastleID        DB #00                                                          ; идентификатор стартового замка
 CharactersNum   DB #00                                                          ; количество персонажей                                         [1 байт]

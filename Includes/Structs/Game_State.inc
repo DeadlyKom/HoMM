@@ -133,7 +133,7 @@ Input.Timer     DB #00                                                          
 ;                       10 - радиус 3 пикселя
 ; -----------------------------------------
 View            DB #00                                                          ; флаги вида                                                    [1 байт]
-PlayerActions   FPlayerActions                                                  ; действия игрока                                               [? байт]
+PlayerActions   FPlayerActions                                                  ; действия игрока                                               [2 байта]
 Inventory       FShortLinearAddress                                             ; расположение блока предметов и их размещения                  [2 байта]
 ItemsNum        DB #00                                                          ; количество предметов в массиве                                [1 байт]
 AssetID         DB #00                                                          ; идентификатор последнего загруженного ресурса                 [1 байт]
@@ -145,7 +145,7 @@ LeftEdge        DB #00                                                          
 VisibleWidth    DB #00                                                          ; ширина видимой части          (в знакоместах)                 [1 байт]
 TopEdge         DB #00                                                          ; верхняя грань видимой части   (в пикселах)                    [1 байт]
 VisibleHeight   DB #00                                                          ; высота видимой части          (в пикселах)                    [1 байт]
-TickCounter     FTick                                                           ; счётчик тиков                                                 [4 байта]
+TickCounter     FTick                                                           ; счётчик тиков                                                 [3 байта]
 Cursor          FCursorState                                                    ; состояние курсора                                             [6 байт]
                 ends
 

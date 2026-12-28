@@ -2,7 +2,7 @@
                 ifndef _STRUCT_TARGET_PARTICLE_
                 define _STRUCT_TARGET_PARTICLE_
 
-                struct FTargetParticle                                          ; ччастица со смешанной фиксированной точкой (9.7)  [11 байтов]
+                struct FTargetParticle                                          ; частица со смешанной фиксированной точкой (9.7)   [11 байт] / 16
 Super           FFixedParticle                                                  ; базовый класс частицы                             [8 байтов]
 Target          FVector8                                                        ; точка назначения                                  [2 байта]
 ; -----------------------------------------

@@ -2,7 +2,7 @@
                 ifndef _STRUCT_OBJECT_DEFAULT_SETTINGS_CHARACTER_
                 define _STRUCT_OBJECT_DEFAULT_SETTINGS_CHARACTER_
 
-                struct FODS_Character                                           ; настройки объекта по умолчанию - персонаж                 [8 байт]
+                struct FODS_Character                                           ; настройки объекта по умолчанию - персонаж (без резерва)   [5 байт] / 8
 Super           FObjectDefaultSettings                                          ; базовые настройки                                         [4 байта]
 ; -----------------------------------------
 ;      7    6    5    4    3    2    1    0

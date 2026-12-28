@@ -2,7 +2,7 @@
                 ifndef _STRUCTS_HARD_CONFIG_
                 define _STRUCTS_HARD_CONFIG_
 
-                struct FHardConfig                                              ; переменные конфигурации железа                                [1 байт]
+                struct FHardConfig                                              ; переменные конфигурации железа                                [2 байта] / 32
 AvailablePages  DB #00                                                          ; доступные страницы 16кб
 ; -----------------------------------------
 ;      7    6    5    4    3    2    1    0

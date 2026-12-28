@@ -2,7 +2,7 @@
                 ifndef _STRUCT_OBJECT_CHARACTER_
                 define _STRUCT_OBJECT_CHARACTER_
 
-                struct FObjectCharacter                                         ; базовый объект персонажа на карте                         [30 байт]
+                struct FObjectCharacter                                         ; базовый объект персонажа на карте                         [30 байт] / 32
 ; -----------------------------------------
 ;   FObjectCharacter.Super.Sprite
 ;      7    6    5    4    3    2    1    0

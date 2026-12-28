@@ -46,7 +46,7 @@ SOy             DB #00                                                          
 
                 ends
 
-                struct FSprite
+                struct FSprite                                                  ; описание спрайта                                      [8 байт] / 8
 Info            FSpriteInfo                                                     ; информация о спрайте
 ; -----------------------------------------
 ;      7    6    5    4    3    2    1    0

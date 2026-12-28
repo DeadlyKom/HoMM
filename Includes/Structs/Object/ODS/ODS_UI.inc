@@ -2,7 +2,7 @@
                 ifndef _STRUCT_OBJECT_DEFAULT_SETTINGS_UI_
                 define _STRUCT_OBJECT_DEFAULT_SETTINGS_UI_
 
-                struct FODS_UI                                                  ; настройки объекта по умолчанию - UI                       [8 байт]
+                struct FODS_UI                                                  ; настройки объекта по умолчанию - UI                       [8 байт] / 8
 Super           FObjectDefaultSettings                                          ; базовые настройки                                         [4 байта]
 ; -----------------------------------------
 ;      7    6    5    4    3    2    1    0
