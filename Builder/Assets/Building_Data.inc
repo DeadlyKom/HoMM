@@ -62,8 +62,10 @@
                 ADD_ASSETS 3, PAGE_N, 0x0000, "Builder/Assets/Graphics/Compressed/UI/PaperDoll_Female.pack.ar", Graphics.UI.PaperDoll.Female.Size.Sector.ar
                 ; ASSETS_ID_UI_ITEMS_PACK
                 ADD_ASSETS 3, PAGE_N, 0x0000, "Builder/Assets/Graphics/Compressed/UI/Items.pack.ar", Graphics.UI.Items.Size.Sector.ar
-                ; ASSETS_ID_HEX_FOG
-                ADD_ASSETS 3, PAGE_N, 0x0000, "Builder/Assets/Graphics/Compressed/Hex/World.Fog.pack.ar", Graphics.Hexagon.World.Fog.Size.Sector.ar
+                ; ASSETS_ID_HEX_FOG_EXPLORED
+                ADD_ASSETS 3, PAGE_N, 0x0000, "Builder/Assets/Graphics/Compressed/Hex/World.Fog.Explored.pack.ar", Graphics.Hexagon.World.Fog.Explored.Size.Sector.ar
+                ; ASSETS_ID_HEX_FOG_UNEXPLORED
+                ADD_ASSETS 3, PAGE_N, 0x0000, "Builder/Assets/Graphics/Compressed/Hex/World.Fog.Unexplored.pack.ar", Graphics.Hexagon.World.Fog.Unexplored.Size.Sector.ar
                 ; ASSETS_ID_HEX_GRASSLANDS
                 ADD_ASSETS 3, PAGE_N, 0x0000, "Builder/Assets/Graphics/Compressed/Hex/World.Grasslands.pack.ar", Graphics.Hexagon.World.NaturalLandscapes.Grasslands.Size.Sec.ar
                 ; ASSETS_ID_HEX_BATTLEFIELD_GRASSLANDS

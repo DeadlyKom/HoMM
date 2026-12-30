@@ -252,11 +252,16 @@ REG_BUILD_ASSETS_ID_DEBUG macro Label?, Size?, SizeSec?, Flags?, Message?
                                     Graphics.UI.Items.Size.Sector.ar, \
                                     ASSETS_ARCHIVE, \
                                     "  - Graphics: Items\t\t\t\t\t"
-                REG_BUILD_ASSETS_ID ASSETS_ID_HEX_FOG, \
-                                    Graphics.Hexagon.World.Fog.Size, \
-                                    Graphics.Hexagon.World.Fog.Size.Sector.ar, \
+                REG_BUILD_ASSETS_ID ASSETS_ID_HEX_FOG_EXPLORED, \
+                                    Graphics.Hexagon.World.Fog.Explored.Size, \
+                                    Graphics.Hexagon.World.Fog.Explored.Size.Sector.ar, \
                                     ASSETS_ARCHIVE, \
-                                    "  - Hexagon Fog: 'base'\t\t\t\t"
+                                    "  - Hexagon Fog: 'Explored'\t\t\t\t"
+                REG_BUILD_ASSETS_ID ASSETS_ID_HEX_FOG_UNEXPLORED, \
+                                    Graphics.Hexagon.World.Fog.Unexplored.Size, \
+                                    Graphics.Hexagon.World.Fog.Unexplored.Size.Sector.ar, \
+                                    ASSETS_ARCHIVE, \
+                                    "  - Hexagon Fog: 'Unexplored'\t\t\t"
                 REG_BUILD_ASSETS_ID ASSETS_ID_HEX_GRASSLANDS, \
                                     Graphics.Hexagon.World.NaturalLandscapes.Grasslands.Size, \
                                     Graphics.Hexagon.World.NaturalLandscapes.Grasslands.Size.Sec.ar, \
