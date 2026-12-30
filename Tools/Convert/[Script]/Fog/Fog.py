@@ -12,12 +12,17 @@ import argparse
 import struct
 import sys
 import zlib
+from functools import lru_cache
 from pathlib import Path
 
 PAGE = 16384
 PHASES = 8
 WIDTH, HEIGHT = 48, 42
 COLUMNS = WIDTH // 8
+# Точки входа FogColumn уже учитывают скос первого знакоместа.
+FIRST_ROWS = (2, 6, 8, 8, 6, 2)
+ENTRY_POINTS = {2: "x2_", 6: "x6_", 8: "x8"}
+HEADER_SIZE = 2 * 2  # две копии адреса функции, обе DW формирует ассемблер
 SIDES = 6
 RECON = 7
 CELLS = SIDES + RECON
@@ -139,47 +144,90 @@ def extract(cel, cell_height, depth, opacity):
     return cells
 
 
-def encode(column):
-    """После INC A код FF завершает поток. Старший бит выбирает пропуск."""
+def encode(column, first_rows):
+    """Подбираем кратчайший поток, затем наименьшее число команд и байтов OR."""
     data = column.to_bytes(HEIGHT, "little")
-    out = bytearray()
-    i = 0
-    while i < HEIGHT:
-        start = i
-        while i < HEIGHT and not data[i]:
-            i += 1
-        if i == HEIGHT:
-            break
-        if i > start:
-            out.append(0x80 + i - start - 1)
-        start = i
-        while i < HEIGHT and data[i]:
-            i += 1
-        out.append(i - start - 1)
-        out.extend(data[start:i])
-    out.append(0xFF)
-    return out
+    first = 8 - first_rows
+    require(not any(data[:first]), "Пиксели попали в скос первого знакоместа")
+
+    @lru_cache(None)
+    def pack(row):
+        # Прозрачный остаток столбца не требует команд пропуска.
+        if not any(data[row:]):
+            return 1, 0, 0, b"\xff"
+
+        # Граница знакоместа отсчитывается от низа гекса, включая скос.
+        end = min(HEIGHT, (row // 8 + 1) * 8)
+        best = None
+
+        def offer(next_row, command, pixels=b""):
+            nonlocal best
+            size, commands, raw, tail = pack(next_row)
+            candidate = (size + 1 + len(pixels), commands + 1, raw + len(pixels),
+                         bytes([command]) + pixels + tail)
+            if best is None or candidate < best:
+                best = candidate
+
+        # Старшие единицы до первого нуля пропускают от 1 до 5 знакомест.
+        # В первом знакоместе начальная позиция уже задана точкой входа.
+        if row == first or row % 8 == 0:
+            for count in range(1, 6):
+                stop = (row // 8 + count) * 8
+                if stop > HEIGHT or any(data[row:stop]):
+                    break
+                offer(stop, (0xFF << (8 - count)) & 0xFF)
+
+        # Любая серия ограничена текущим знакоместом, включая предварительный пропуск.
+        for begin in range(row, end):
+            skip = begin - row
+            for stop in range(begin + 1, end + 1):
+                pixels = data[begin:stop]
+                length = len(pixels) - 1
+                # %00SSSLLL, за командой следуют байты для OR.
+                offer(stop, (skip << 3) | length, pixels)
+                # %01VSSLLL, перед повторением разрешён только чётный пропуск.
+                if skip % 2 == 0 and pixels[0] in (0, 0xFF) and pixels == pixels[:1] * len(pixels):
+                    value = 0x60 if pixels[0] else 0x40
+                    offer(stop, value | ((skip // 2) << 3) | length)
+            if data[begin]:
+                break
+        return best
+
+    return pack(first)[3]
 
 
-def decode(data, pointer, start):
-    """Восстанавливаем столбец непосредственно по ссылке из готовой таблицы."""
-    if pointer == 0:
-        return bytes(HEIGHT)
-    require(start <= pointer < len(data), "Ссылка за пределами графики")
+def decode(stream, first_rows):
+    """Проверяем поток одного .bin с учётом выбранной точки входа FogColumn."""
     result = bytearray(HEIGHT)
-    row = 0
-    while pointer < len(data):
-        command = data[pointer] + 1
-        pointer += 1
-        if command == 256:
+    row, pos = 8 - first_rows, 0
+    while pos < len(stream):
+        cmd = stream[pos]
+        pos += 1
+        if cmd == 0xFF:
+            require(pos == len(stream), "Лишние байты после конца столбца")
             return bytes(result)
-        length = command & 127
-        require(length and row + length <= HEIGHT, "Некорректная длина серии")
-        if command < 128:
-            require(pointer + length <= len(data), "Оборванная серия пикселей")
-            result[row:row + length] = data[pointer:pointer + length]
-            pointer += length
-        row += length
+        if cmd & 0x80:
+            require(cmd < 0xFC, "Зарезервированный код пропуска знакомест")
+            require(row == 8 - first_rows or row % 8 == 0, "Пропуск внутри знакоместа")
+            while cmd & 0x80:
+                row = (row // 8 + 1) * 8
+                cmd = (cmd << 1) & 0xFF
+            require(row <= HEIGHT, "Пропуск за границу столбца")
+            continue
+
+        length = (cmd & 7) + 1
+        skip = ((cmd >> 3) & 3) * 2 if cmd & 0x40 else (cmd >> 3) & 7
+        stop = row + skip + length
+        require(stop <= HEIGHT and (stop - 1) // 8 == row // 8,
+                "Серия пересекает границу знакоместа")
+        if cmd & 0x40:
+            pixels = bytes([0xFF if cmd & 0x20 else 0]) * length
+        else:
+            require(pos + length <= len(stream), "Оборванная серия графики")
+            pixels = stream[pos:pos + length]
+            pos += length
+        result[row + skip:stop] = pixels
+        row = stop
     raise ValueError("Не найден конец столбца")
 
 
@@ -194,32 +242,41 @@ def build(masks):
             variants = [0]
             for bit in bits:
                 variants += [value | frame[bit][x] for value in variants]
-            entries.extend(variants)
+            entries.extend((FIRST_ROWS[x], column) for column in variants)
     recon = len(entries) * 2
     # Рассеивание: сначала номер анимации, затем фаза, затем столбец.
     for side in range(SIDES, CELLS):
         for frame in masks:
-            entries.extend(frame[side])
+            entries.extend(zip(FIRST_ROWS, frame[side]))
 
     start = len(entries) * 2
-    out = bytearray(start)
-    offsets = {0: 0}
-    for i, column in enumerate(entries):
-        if column not in offsets:
-            offsets[column] = len(out)
-            out.extend(encode(column))
-        # Переполнение страницы показываем до записи файла, без усечения смещений.
-        if offsets[column] <= 0xFFFF:
-            struct.pack_into("<H", out, 2 * i, offsets[column])
-    return out, layout, recon, start, len(offsets) - 1, entries.count(0)
+    # Ссылка ведёт на первое DW, файл содержит только команды после двух DW.
+    # Одинаковые пиксели с разными точками входа требуют разных записей.
+    offsets, streams, dictionary = [], {}, {}
+    size = start
+    for first_rows, column in entries:
+        if not column:
+            offsets.append(0)
+            continue
+        key = first_rows, column
+        if key not in dictionary:
+            stream = encode(column, first_rows)
+            dictionary[key] = size
+            streams[size] = (first_rows, stream)
+            size += HEADER_SIZE + len(stream)
+        offsets.append(dictionary[key])
+    return offsets, streams, layout, recon, start, size
 
 
-def verify(data, masks, layout, recon, start):
-    """Читаем таблицы, независимо пересчитываем OR всех исходных масок."""
-    def check(offset, expected):
-        pointer, = struct.unpack_from("<H", data, offset)
-        actual = decode(data, pointer, start)
-        require(actual == expected.to_bytes(HEIGHT, "little"),
+def verify(offsets, streams, masks, layout, recon):
+    """Независимо сравниваем все ссылки с пикселями исходных кадров."""
+    decoded = {pos: (rows, decode(stream, rows)) for pos, (rows, stream) in streams.items()}
+
+    def check(offset, x, expected):
+        pointer = offsets[offset // 2]
+        require(pointer == 0 or pointer in decoded, "Ссылка за пределами графики")
+        rows, actual = decoded[pointer] if pointer else (FIRST_ROWS[x], bytes(HEIGHT))
+        require(rows == FIRST_ROWS[x] and actual == expected.to_bytes(HEIGHT, "little"),
                 f"Ошибка распаковки по смещению таблицы 0x{offset:04X}")
 
     for phase, frame in enumerate(masks):
@@ -235,10 +292,10 @@ def verify(data, masks, layout, recon, start):
                         if mask & bit:
                             index += stride
                         stride *= 2
-                check(base + 2 * (phase * stride + index), expected)
+                check(base + 2 * (phase * stride + index), x, expected)
         for animation in range(RECON):
             for x, column in enumerate(frame[SIDES + animation]):
-                check(recon + (animation * PHASES + phase) * 12 + 2 * x, column)
+                check(recon + (animation * PHASES + phase) * 12 + 2 * x, x, column)
 
 
 def seam_errors(masks):
@@ -312,6 +369,10 @@ FOG_ANIMATION   macro Type?, Side?, Column?, Frames?
                         group, variant = order[side], column
                     end
 
+                    -- выбор точки входа по числу строк первого знакоместа
+                    local entries = { @ENTRIES@ }
+                    local entry = "Kernel.Hex.FogColumn." .. entries[column + 1]
+
                     -- регистрация только первых вхождений графики
                     for frame = 1, 8 do
                         if frames % 2 == 1 then
@@ -325,7 +386,7 @@ FOG_ANIMATION   macro Type?, Side?, Column?, Frames?
                             end
                             -- сохранение порядка первого появления в таблицах
                             local key = (group * 8 + frame - 1) * 64 + variant
-                            FogColumns[key] = label .. ' incbin "Columns/' .. file .. '"'
+                            FogColumns[key] = { label = label, entry = entry, file = file }
                         end
                         -- переход к следующему биту маски кадров
                         frames = math.floor(frames / 2)
@@ -353,17 +414,19 @@ FOG_INCLUDE = """                ; подключение графики в по
                     table.sort(keys)
                     -- подключение каждого файла один раз
                     for _, key in ipairs(keys) do
-                        _pl(FogColumns[key])
+                        local col = FogColumns[key]
+                        -- первая копия для RESTORE_BC, вторая для перехода через RET Z
+                        _pl(string.format("%-16sDW %s", col.label, col.entry))
+                        _pl("                DW " .. col.entry)
+                        _pl('                incbin "Columns/' .. col.file .. '"')
                     end
                     FogColumns = nil
                 endlua"""
 
 
-def export_tables(folder, data, layout, recon, start):
+def export_tables(folder, offsets, streams, layout, recon):
     """Выводим символические ссылки и потоки, не изменяя Include.inc и Pack.inc."""
     # общий поток получает имя по первому использованию в таблицах
-    offsets = [entry[0] for entry in struct.iter_unpack("<H", data[:start])]
-    positions = sorted(set(offsets) - {0})
     directions = ("E", "SE", "SW", "W", "NW", "NE")
     labels = {0: "FOG_COLUMN_NONE"}
     filenames = {}
@@ -376,6 +439,8 @@ def export_tables(folder, data, layout, recon, start):
 
     def register(index, kind, sides, phase, x):
         pos = offsets[index]
+        if pos:
+            require(streams[pos][0] == FIRST_ROWS[x], "Несовпадение точки входа столбца")
         if pos in labels:
             return
         # кадр соответствует шкале Aseprite, столбец отсчитываем от левого края
@@ -457,43 +522,56 @@ def export_tables(folder, data, layout, recon, start):
     directory.mkdir(parents=True, exist_ok=True)
     columns = [
         "                ; -----------------------------------------",
-        "                ; формат упаковки столбца графики",
-        "                ; строки идут снизу вверх, бит 7 соответствует левому пикселю",
-        "                ; поток состоит из команд и байтов графики",
-        "                ;",
-        "                ; кодовый байт",
+        "                ; формат упаковки столбца тумана",
+        "                ; метка указывает на первую из двух копий адреса функции",
+        "                ; первая копия сохраняется в BC для защиты при прерывании, вторая используется RET Z",
+        "                ; после двух DW идут команды файла .bin, строки расположены снизу вверх",
+        "                ; столбец      C0     C1     C2     C3     C4     C5",
+        "                ; функция      x2_    x6_    x8     x8     x6_    x2_",
+        "                ; скос         6      2      0      0      2      6",
+        "                ; скос уже учтён точкой входа, в потоке он не повторяется",
+        "                ; одна серия не пересекает границу знакоместа",
+        "                ; -----------------------------------------",
+        "                ; управляющий байт столбца тумана",
         "                ;",
         "                ;          7    6    5    4    3    2    1    0",
         "                ;       +----+----+----+----+----+----+----+----+",
-        "                ;       | S  | L6 | L5 | L4 | L3 | L2 | L1 | L0 |",
+        "                ;       | SK | RP | VL | P4 | P3 | P2 | P1 | P0 |",
         "                ;       +----+----+----+----+----+----+----+----+",
         "                ;",
-        "                ;       S       [7]         - флаг, пропуск строк",
-        "                ;                               0 - вывод N байтов графики через OR",
-        "                ;                               1 - пропуск N строк без чтения графики и записи в буфер",
-        "                ;       L6-L0   [6..0]      - количество строк в серии минус единица",
-        "                ;                             N = (код AND #7F) + 1",
+        "                ;       SK      [7]         - флаг, пропуск знакомест",
+        "                ;       RP      [6]         - флаг, повторение значения",
+        "                ;       VL      [5]         - значение при повторении",
+        "                ;                               0 - #00",
+        "                ;                               1 - #FF",
+        "                ;       P4-P0   [4..0]      - параметры команды",
+        "                ; -----------------------------------------",
+        "                ;       %000SSLLL           - вывод через OR после пропуска от 0 до 3 строк",
+        "                ;       %001SSLLL           - вывод через OR после пропуска от 4 до 7 строк",
+        "                ;       %010SSLLL           - пропуск прозрачных строк без обращения к экрану",
+        "                ;       %011SSLLL           - заливка строк значением #FF без чтения экрана",
         "                ;",
-        "                ; формирование кодового байта",
-        "                ;       S = 0               - код = N - 1, следом идут N байтов графики",
-        "                ;       S = 1               - код = #80 OR (N - 1)",
-        "                ;       #FF                 - конец столбца",
+        "                ;       N = LLL + 1, количество строк от 1 до 8",
+        "                ;       %00SSSLLL           - код = (пропуск << 3) | (N - 1), далее N байтов графики",
+        "                ;       %01VSSLLL           - код = #40 | (V << 5) | (пропуск / 2 << 3) | (N - 1)",
+        "                ;                             пропуск перед повторением равен 0, 2, 4 или 6 строкам",
+        "                ;                             байты графики за командой повторения отсутствуют",
         "                ;",
-        "                ; разбор кодового байта на Z80",
-        "                ; INC A    восстановить N в младших семи битах",
-        "                ; RET Z    выход, если кодовый байт равен #FF",
-        "                ; ADD A,A  флаг переноса C = S, в аккумуляторе A = 2 * N",
+        "                ;       %100xxxxx           - пропуск одного знакоместа",
+        "                ;       %101xxxxx           - пропуск одного знакоместа",
+        "                ;       %110xxxxx           - пропуск двух знакомест",
+        "                ;       %1110xxxx           - пропуск трёх знакомест",
+        "                ;       %11110xxx           - пропуск четырёх знакомест",
+        "                ;       %111110xx           - пропуск пяти знакомест",
+        "                ;       %1111110x           - резерв",
+        "                ;       %11111110           - резерв",
+        "                ;       %11111111           - конец столбца",
         "                ;",
-        "                ; каждый байт графики задаёт одну строку из восьми пикселей",
-        "                ; внутри серии графики #FF задаёт восемь установленных битов",
-        "                ; пропуск нулевых строк в конце столбца не записывается",
+        "                ; старшие единицы до первого нуля задают количество пропускаемых знакомест",
+        "                ; в первом знакоместе пропускаются только строки после скоса",
+        "                ; внутри графики #FF задаёт восемь установленных пикселей",
+        "                ; в конце столбца пропуск прозрачных строк не записывается",
         "                ; FOG_COLUMN_NONE в таблице означает отсутствие графики столбца",
-        "                ;",
-        "                ; пример потока #83 #03 #03 #07 #0F #1F #FF",
-        "                ; #83 = %10000011 пропустить 3 + 1 строки",
-        "                ; #03 = %00000011 вывести 3 + 1 байта графики",
-        "                ; #03 #07 #0F #1F данные четырёх строк",
-        "                ; #FF             завершить вывод столбца",
         "                ; -----------------------------------------",
         "                ; имя по первому использованию, F1..F8 — номер кадра анимации",
         "                ; C0..C5 — столбцы гекса слева направо, ширина каждого столбца 8 пикселей",
@@ -544,7 +622,9 @@ def export_tables(folder, data, layout, recon, start):
         mask = (1 << end) - (1 << first)
         columns.append(annotated(f"{label:16}EQU 0x{mask:02X}", f"кадры анимации с F{first + 1} по F{end} включительно"))
     columns.append("")
-    columns.extend(FOG_MACRO.splitlines())
+    # Единственный источник порядка точек входа для упаковки и макроса ассемблера.
+    functions = ", ".join(f'"{ENTRY_POINTS[rows]}"' for rows in FIRST_ROWS)
+    columns.extend(FOG_MACRO.replace("@ENTRIES@", functions).splitlines())
     columns.append(annotated("Columns         EQU $", "общие потоки графики для таблиц Idle и Recon"))
     # Группируем кадры первого использования по анимации и номеру столбца.
     for (kind, sides, x), frames in animations.items():
@@ -556,12 +636,11 @@ def export_tables(folder, data, layout, recon, start):
         columns.append(annotated(call, description))
     columns.extend(FOG_INCLUDE.splitlines())
     # Сохраняем графику под исходными именами независимо от группировки вызовов.
-    for pos, end in zip(positions, positions[1:] + [len(data)]):
+    for pos, (_, content) in streams.items():
         target = directory / filenames[pos]
-        content = data[pos:end]
         if not target.exists() or target.read_bytes() != content:
             target.write_bytes(content)
-    print(f"{directory} ({len(positions)} .bin)")
+    print(f"{directory} ({len(streams)} .bin)")
 
     # Подключаем только столбцы, на которые ссылаются текущие таблицы.
     for name, lines in (("Idle", idle), ("Recon", movement), ("Columns", columns)):
@@ -583,10 +662,12 @@ def main():
     mode.add_argument("--verify", action="store_true", help="Проверка упаковки и стыков без записи")
     args = parser.parse_args()
     width, height, cell, masks = read_sheet(args.source, args.layer)
-    data, layout, recon, start, unique, empty = build(masks)
-    free = PAGE - len(data)
-    repeat = start // 2 - empty - unique
-    graphics = len(data) - start
+    offsets, streams, layout, recon, start, total = build(masks)
+    free = PAGE - total
+    unique, empty = len(streams), offsets.count(0)
+    repeat = len(offsets) - empty - unique
+    headers = unique * HEADER_SIZE
+    graphics = total - start - headers
     line = "-" * 38
 
     def show(name, value):
@@ -604,13 +685,14 @@ def main():
     show("Unique columns", unique)
     show("Duplicate columns", repeat)
     show("Empty columns", empty)
-    show("Graphics savings", f"{100 * (1 - graphics / (start // 2 * HEIGHT)):.1f} %")
+    show("Graphics savings", f"{100 * (1 - (graphics + headers) / (start // 2 * HEIGHT)):.1f} %")
     print(line)
     show("Idle table", f"{recon} B")
     show("Recon table", f"{start - recon} B")
+    show("Function addresses", f"{headers} B")
     show("Graphics", f"{graphics} B")
     print(line)
-    show("Total", f"{len(data)} B")
+    show("Total", f"{total} B")
     show("Available", f"{PAGE} B")
     show("Free" if free >= 0 else "Overflow", f"{abs(free)} B")
     print(line)
@@ -624,7 +706,7 @@ def main():
     if args.info:
         return 0
 
-    verify(data, masks, layout, recon, start)
+    verify(offsets, streams, masks, layout, recon)
     show("Column verification", "OK")
     errors = seam_errors(masks)
     show("Idle seam mismatches", len(errors))
@@ -641,7 +723,7 @@ def main():
                     for i, x, y, bits in pair))
         return 1 if errors else 0
 
-    export_tables(args.output, data, layout, recon, start)
+    export_tables(args.output, offsets, streams, layout, recon)
     return 0
 
 
