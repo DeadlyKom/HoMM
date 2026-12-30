@@ -52,7 +52,7 @@ Core:           EI
                 ; -----------------------------------------
                 LD HL, .DefaultConfig
                 LD DE, Adr.GameConfig
-                LD BC, Size.GameConfig
+                LD BC, FGameConfig
                 CALL Memcpy.FastLDIR
 
                 ; -----------------------------------------
@@ -109,11 +109,14 @@ Core:           EI
                     VK_SPACE,                                                   ; клавиша по умолчанию режима "остановки времени"
                     VK_Q,                                                       ; клавиша перехода к предыдущему
                     VK_E,                                                       ; клавиша перехода к следующему
-                    ;
-                    O_CENTER_SMOOTH | \
-                    INPUT_KEYBOARD | \
-                    O_DESC_TRANSPARENT | \
-                    O_SHOW_HEX_GRID,                                            ; флаги игровых настроек
+                    ; игровые настройки
+                    GAMEPLAY_AUTOSAVE_OFF,                                      ; игровой процесс
+                    GRAPHICS_FOG_ANIMATION_ON | GRAPHICS_HEX_GRID_ON,           ; графика
+                    AUDIO_MUSIC_ON,                                             ; звук
+                    INTERFACE_LANGUAGE_ENGLISH | \
+                    INTERFACE_DESC_TRANSPARENT | \
+                    INTERFACE_CAMERA_SMOOTH,                                    ; интерфейс
+                    INPUT_DEVICE_KEYBOARD,                                      ; управление
                     CURSOR_MIN_SPEED,                                           ; минимальная скорость курсора
                     CURSOR_MAX_SPEED,                                           ; максимальная скорость курсора
                     2,                                                          ; скорость скролла тайловой карты

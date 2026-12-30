@@ -12,7 +12,7 @@
 ;   ℹ️ код расположен в "общей памяти"
 ; -----------------------------------------
 DrawHexGrid:    ; проверка отображения сетки "поля боя"
-                CHECK_CONFIG_OPTIONS_FLAG_A O_HEX_GRID_BIT
+                CHECK_CONFIG_FLAG_A Graphics, GRAPHICS_HEX_GRID_BIT
                 RET Z                                                           ; выход, если сетка выключена
 
                 ; вывод сетки в странице сабмодуля подсветки

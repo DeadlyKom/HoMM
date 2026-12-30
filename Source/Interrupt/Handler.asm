@@ -51,9 +51,15 @@ Handler:        ; ********** HANDLER IM 2 *********
 .Music          ; *********** PLAY MUSIC **********
                 ; play music
                 ifdef ENABLE_MUSIC
+
+                ; проверка разрешения музыки в настройках игры
+                CHECK_CONFIG_FLAG Audio, AUDIO_MUSIC_BIT
+                JR Z, .RestoreMemPage                                           ; переход, если музыка выключена в настройках игры
+
+                ; проверка разрешения воспроизведения в текущем модуле
                 SET_PAGE_MUSIC                                                  ; включение страницы с музыкой
                 CHECK_MUSIC_FLAG MUSIC_ENABLE_BIT
-                CALL NZ, Sound.Tick
+                CALL NZ, Sound.Tick                                             ; вызов, если модуль разрешает воспроизведение музыки
                 endif
                 ; ~ PLAY MUSIC
 

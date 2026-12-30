@@ -27,9 +27,9 @@ Input.Underlay  ; проверка состояния отладочной кл�
                 SET_FLAG_MODIFY .Held                                           ; фиксация нового нажатия клавиши
 
                 ; переключение типа подложки описания
-                LD A, (GameConfig.Options)
-                XOR O_DESC_OPAQUE
-                LD (GameConfig.Options), A
+                LD A, (GameConfig.Options.Interface)
+                XOR INTERFACE_DESC_OPAQUE
+                LD (GameConfig.Options.Interface), A
 
                 ; запрос перерисовки окна с новым типом подложки
                 LD HL, Inventory.States.HoveredItem.Flags

@@ -53,7 +53,7 @@ Smooth:         ; проверка наличия персонажей
                 LD (.TargetY), DE
 
                 ; проверка режима мгновенного центрирования
-                CHECK_CONFIG_OPTIONS_FLAG O_CENTER_INSTANT_BIT
+                CHECK_CONFIG_FLAG Interface, INTERFACE_CAMERA_INSTANT_BIT
                 JP NZ, .Finish                                                  ; переход, если включено мгновенное центрирование
 
                 ; получение текущей позиции камеры в знакоместах

@@ -1,71 +1,83 @@
                 ifndef _MACRO_GAME_CONFIG_OPTIONS_
                 define _MACRO_GAME_CONFIG_OPTIONS_
 ; -----------------------------------------
-; установка HL на Config.Options флаги
+; адрес раздела игровых настроек в HL
 ; In:
+;   Section? - раздел игровых настроек
 ; Out:
 ; Corrupt:
 ; -----------------------------------------
-CONFIG_OPTIONS_FLAGS    macro
-                LD HL, GameConfig.Options
+CONFIG_FLAGS    macro Section?
+                LD HL, GameConfig.Options. _ Section?
                 endm
 ; -----------------------------------------
-; прочитать значения Config.Options флагов в аккумулятор
+; чтение раздела игровых настроек в аккумулятор
 ; In:
+;   Section? - раздел игровых настроек
 ; Out:
 ; Corrupt:
 ; -----------------------------------------
-CONFIG_OPTIONS_FLAGS_A  macro
-                LD A, (GameConfig.Options)
+CONFIG_FLAGS_A  macro Section?
+                LD A, (GameConfig.Options. _ Section?)
                 endm
 ; -----------------------------------------
-; проверка Config.Options флага
+; проверка флага раздела игровых настроек
 ; In:
+;   Section? - раздел игровых настроек
+;   FlagBit? - номер бита в разделе
 ; Out:
 ; Corrupt:
 ; -----------------------------------------
-CHECK_CONFIG_OPTIONS_FLAG macro FlagBit?
-                CONFIG_OPTIONS_FLAGS
+CHECK_CONFIG_FLAG macro Section?, FlagBit?
+                CONFIG_FLAGS Section?
                 CHECK_FLAG (FlagBit?)
                 endm
 ; -----------------------------------------
-; проверка Config.Options флага используя аккумулятор
+; проверка флага раздела игровых настроек через аккумулятор
 ; In:
+;   Section? - раздел игровых настроек
+;   FlagBit? - номер бита в разделе
 ; Out:
 ; Corrupt:
 ; -----------------------------------------
-CHECK_CONFIG_OPTIONS_FLAG_A macro FlagBit?
-                CONFIG_OPTIONS_FLAGS_A
+CHECK_CONFIG_FLAG_A macro Section?, FlagBit?
+                CONFIG_FLAGS_A Section?
                 CHECK_FLAG_A (FlagBit?)
                 endm
 ; -----------------------------------------
-; установка Config.Options флага
+; установка флага раздела игровых настроек
 ; In:
+;   Section? - раздел игровых настроек
+;   FlagBit? - номер бита в разделе
 ; Out:
 ; Corrupt:
 ; -----------------------------------------
-SET_CONFIG_OPTIONS_FLAG macro FlagBit?
-                CONFIG_OPTIONS_FLAGS
+SET_CONFIG_FLAG macro Section?, FlagBit?
+                CONFIG_FLAGS Section?
                 SET_FLAG (FlagBit?)
                 endm
 ; -----------------------------------------
-; сброс Config.Options флага
+; сброс флага раздела игровых настроек
 ; In:
+;   Section? - раздел игровых настроек
+;   FlagBit? - номер бита в разделе
 ; Out:
 ; Corrupt:
 ; -----------------------------------------
-RES_CONFIG_OPTIONS_FLAG macro FlagBit?
-                CONFIG_OPTIONS_FLAGS
+RES_CONFIG_FLAG macro Section?, FlagBit?
+                CONFIG_FLAGS Section?
                 RES_FLAG (FlagBit?)
                 endm
 ; -----------------------------------------
-; сменить на противоположный Config.Options флага
+; переключение флага раздела игровых настроек
 ; In:
+;   Section? - раздел игровых настроек
+;   FlagBit? - номер бита в разделе
 ; Out:
 ; Corrupt:
 ; -----------------------------------------
-SWAP_CONFIG_OPTIONS_FLAG macro FlagBit?
-                CONFIG_OPTIONS_FLAGS
+SWAP_CONFIG_FLAG macro Section?, FlagBit?
+                CONFIG_FLAGS Section?
                 SWAP_FLAG (FlagBit?)
                 endm
 

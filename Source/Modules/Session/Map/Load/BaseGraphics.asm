@@ -20,6 +20,10 @@ BaseGraphics:   PUSH HL
                 LD D, #00                                                       ; старший байт адреса буфера базовых графических пакетов
                 LD BC, List.BaseGraphicsPackageIDs.Size
                 CALL Session.SharedCode.Load.GraphicsPackages
+                
+                ; проверка настройки анимации тумана войны
+                CHECK_CONFIG_FLAG Graphics, GRAPHICS_FOG_ANIMATION_BIT
+                CALL NZ, .LoadFogExplored                                       ; вызов, если анимация тумана включена
 
                 ; восстановление страницы загруженной карты и параметров списка графических пакетов карты
                 SET_PAGE_LOADED_MAP                                             ; включить страницу загруженной карты
@@ -27,6 +31,12 @@ BaseGraphics:   PUSH HL
                 POP HL
                 LD A, #08                                                       ; всегда резервируем 8 спрайтов
                 RET
+
+.LoadFogExplored; загрузка границы тумана и рассеивания с сохранением относительных смещений
+                SET_PAGE_ASSETS
+                LOAD_ASSETS ASSETS_ID_HEX_FOG_EXPLORED
+                RET
+
 List.BaseGraphicsPackageIDs:
                 ; список идентификаторов ресурсов графических пакетов
                 MAKE_TO_GRAPHICS_PACKAGE BASE_HEX_GRAPHICS_PACKAGE, ASSETS_ID_HEX_FOG_UNEXPLORED

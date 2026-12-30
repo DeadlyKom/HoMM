@@ -27,11 +27,11 @@ Input:          ; инициализация кемпстон мышки
                 LD (HL), VK_NONE
 
 .Apply          ; настройка обработчика ввода
-                CONFIG_OPTIONS_FLAGS_A
-                AND INPUT_MASK
-                CP INPUT_KEYBOARD
+                CONFIG_FLAGS_A Input
+                AND INPUT_DEVICE_MASK
+                CP INPUT_DEVICE_KEYBOARD
                 JR Z, Keyboard_WASD
-                CP INPUT_REDEFINE_KEYS
+                CP INPUT_DEVICE_REDEFINE_KEYS
                 RET Z
 
                 ; проверка на установку кемстон джойстика
@@ -39,7 +39,7 @@ Input:          ; инициализация кемпстон мышки
                 JR Z, .SetKeyboard                                              ; переход, т.к. кемпстон ранее не был обнаружен
                                                                                 ; установка клавиатуры
                 ; провкра на инициализацию 5 кнопочного
-                CP INPUT_KEMPSTON_5
+                CP INPUT_DEVICE_KEMPSTON_5
                 JR Z, Kempston_5
 
                 ; провкра наличия 8 кнопочного
@@ -47,41 +47,41 @@ Input:          ; инициализация кемпстон мышки
                 JR Z, .SetKempston5                                             ; переход, т.к. кемпстон ранее был обнаружен только 5 кнопочный
                                                                                 ; установка 5 кнопочного кемпстона
                 ; провкра на инициализацию 8 кнопочного
-                CP INPUT_KEMPSTON_8
+                CP INPUT_DEVICE_KEMPSTON_8
                 JR Z, Kempston_8
 
 .SetKeyboard    ; установка клавиатуры
-                LD A, (GameConfig.Options)
-                AND INPUT_MASK_INV
-                OR INPUT_KEYBOARD
-                LD (GameConfig.Options), A
+                LD A, (GameConfig.Options.Input)
+                AND INPUT_DEVICE_MASK_INV
+                OR INPUT_DEVICE_KEYBOARD
+                LD (GameConfig.Options.Input), A
                 JR Input.Apply
 
 .SetRedefineKeys; установка клавиатуры (переназначеные клавиши)
-                LD A, (GameConfig.Options)
-                AND INPUT_MASK_INV
-                OR INPUT_REDEFINE_KEYS
-                LD (GameConfig.Options), A
+                LD A, (GameConfig.Options.Input)
+                AND INPUT_DEVICE_MASK_INV
+                OR INPUT_DEVICE_REDEFINE_KEYS
+                LD (GameConfig.Options.Input), A
                 JR Input.Apply
 
 .SetKempston5   ; установка 5 кнопочного кемстона
-                LD A, (GameConfig.Options)
-                AND INPUT_MASK_INV
-                OR INPUT_KEMPSTON_5
-                LD (GameConfig.Options), A
+                LD A, (GameConfig.Options.Input)
+                AND INPUT_DEVICE_MASK_INV
+                OR INPUT_DEVICE_KEMPSTON_5
+                LD (GameConfig.Options.Input), A
                 JR Input.Apply
 
 .SetKempston8   ; установка 8 кнопочного кемстона
-                LD A, (GameConfig.Options)
-                AND INPUT_MASK_INV
-                OR INPUT_KEMPSTON_8
-                LD (GameConfig.Options), A
+                LD A, (GameConfig.Options.Input)
+                AND INPUT_DEVICE_MASK_INV
+                OR INPUT_DEVICE_KEMPSTON_8
+                LD (GameConfig.Options.Input), A
                 JR Input.Apply
 SetKeyboard_WASD ; установка клавиатуры (WASD)
-                LD A, (GameConfig.Options)
-                AND INPUT_MASK_INV
-                OR INPUT_KEYBOARD
-                LD (GameConfig.Options), A
+                LD A, (GameConfig.Options.Input)
+                AND INPUT_DEVICE_MASK_INV
+                OR INPUT_DEVICE_KEYBOARD
+                LD (GameConfig.Options.Input), A
 ; -----------------------------------------
 ; инициализация управление клавиатурой WASD
 ; In:
@@ -100,10 +100,10 @@ Keyboard_WASD:  LD HL, .PresetKeys
                 DB VK_S                                                         ; клавиша по умолчанию "вниз"
                 DB VK_W                                                         ; клавиша по умолчанию "вверх"
 SetKeyboard_QAOP ; установка клавиатуры (QAOP)
-                LD A, (GameConfig.Options)
-                AND INPUT_MASK_INV
-                OR INPUT_KEYBOARD
-                LD (GameConfig.Options), A
+                LD A, (GameConfig.Options.Input)
+                AND INPUT_DEVICE_MASK_INV
+                OR INPUT_DEVICE_KEYBOARD
+                LD (GameConfig.Options.Input), A
 ; -----------------------------------------
 ; инициализация управление клавиатурой QAOP
 ; In:

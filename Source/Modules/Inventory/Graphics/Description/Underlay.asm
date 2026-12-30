@@ -4,7 +4,7 @@
 ; -----------------------------------------
 ; подготовка подложки по сохранённым размеру и положению
 ; In:
-;   флаг O_DESC_UNDERLAY_BIT определяет тип подложки
+;   флаг INTERFACE_DESC_OPAQUE_BIT определяет тип подложки
 ; Out:
 ; Corrupt:
 ;   HL, DE, BC, AF
@@ -18,7 +18,7 @@
                 LD BC, (Inventory.States.HoveredItem.Size)
 
                 ; выбор сетки или сплошного заполнения подложки
-                CHECK_CONFIG_OPTIONS_FLAG_A O_DESC_UNDERLAY_BIT
+                CHECK_CONFIG_FLAG_A Interface, INTERFACE_DESC_OPAQUE_BIT
                 LD A, #AA
                 JR Z, .FillArea                                                 ; переход, если выбрана прозрачная подложка
                 LD A, #FF
@@ -134,7 +134,7 @@
                 CALL .AreaAttr
 
                 ; проверка необходимости отдельной окраски периметра прозрачной подложки
-                CHECK_CONFIG_OPTIONS_FLAG_A O_DESC_UNDERLAY_BIT
+                CHECK_CONFIG_FLAG_A Interface, INTERFACE_DESC_OPAQUE_BIT
                 CALL Z, .FrameAttr                                              ; вызов, если выбрана прозрачная подложка
                 RET
 ; -----------------------------------------
@@ -290,7 +290,7 @@
 
                 ; проверка типа подложки для выбора преобразования атрибутов
                 LD DE, (~BRIGHT) & #FF                                          ; D - нулевое дополнение, E - маска сброса BRIGHT
-                CHECK_CONFIG_OPTIONS_FLAG_A O_DESC_UNDERLAY_BIT
+                CHECK_CONFIG_FLAG_A Interface, INTERFACE_DESC_OPAQUE_BIT
                 JR Z, .AttrRow                                                  ; переход, если требуется сохранить цвета прозрачной подложки
 
                 ; подготовка атрибута сплошной заливки непрозрачной подложки
