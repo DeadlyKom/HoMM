@@ -10,5 +10,15 @@
 SET_PAGE_MAP    macro
                 SET_PAGE_1
                 endm
+; -----------------------------------------
+; включить страницу графики границы тумана и рассеивания
+; In:
+; Out:
+; Corrupt:
+;   BC, AF
+; -----------------------------------------
+SET_PAGE_FOG    macro
+                CALL Kernel.Hex.FogByDL.SetPage
+                endm
 
                 endif ; ~_MACRO_PAGE_WORLD_

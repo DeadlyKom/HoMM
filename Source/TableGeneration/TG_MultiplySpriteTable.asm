@@ -48,7 +48,7 @@ TG_MulSprTable: LD HL, Adr.MultiplySprite
                 LD C, #01
 .RowLoop        ; расчёт размера одного столбца пикселей с масками
                 LD A, C
-                ADD A, A
+                ADD A, A    ; x2
                 LD E, A
                 LD B, #04
                 XOR A
@@ -72,10 +72,10 @@ TG_MulSprTable: LD HL, Adr.MultiplySprite
                 INC A
 
                 ; расчёт размера одного столбца знакомест с масками и атрибутами
-                ADD A, A
+                ADD A, A    ; x2
                 LD D, A                                                         ; два байта маски и атрибута на знакоместо
-                ADD A, A
-                ADD A, A                                                        ; восемь байт пикселей на знакоместо
+                ADD A, A    ; x4
+                ADD A, A    ; x8                                                ; восемь байт пикселей на знакоместо
 
                 ; проверка наличия масок пикселей в режиме OR & XOR ATTR
                 BIT 4, L

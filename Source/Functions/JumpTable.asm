@@ -12,7 +12,7 @@
 ; Note:
 ; -----------------------------------------
 JumpTable:      ; расчёт адреса хранения перехода
-                ADD A, A
+                ADD A, A    ; x2
 .NoShift        ADD A, L
                 LD L, A
                 ADC A, H

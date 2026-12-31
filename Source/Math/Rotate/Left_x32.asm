@@ -15,7 +15,7 @@
 ; -----------------------------------------
 Rotate.Left:    
 .Loop           LD A, D
-                ADD A, A
+                ADD A, A    ; << 1
                 RL L
                 RL H
                 RL E

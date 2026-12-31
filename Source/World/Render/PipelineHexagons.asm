@@ -90,9 +90,15 @@ PipelineHexagons:
                 CALL NZ, World.SharedCode.Render.Object.DirtyEnvir              ; анализ видимых объектов и выставление флагов гексагонов, которые требуется перерисовать
 
                 SET_PAGE_MAP                                                    ; включить страницу работы с картой
+
                 CALL BufferUtilities.AdjRenderBufCol                            ; корректировка столбцов рендер буфера
                 RESTORE_BC                                                      ; защитная от порчи данных с разрешённым прерыванием
                 CALL Draw.HexByDL
+
+                ; проверка настройки анимации тумана войны
+                CHECK_CONFIG_FLAG Graphics, GRAPHICS_FOG_ANIMATION_BIT
+                CALL NZ, Draw.FogByDL                                           ; вызов, если анимация тумана включена
+
                 SET_PAGE_SCREEN_SHADOW                                          ; включение страницы теневого экрана
                 CALL World.ScreenBlock.HexAnalysis                              ; анализ обновления гексагонов
 
@@ -131,7 +137,6 @@ PipelineHexagons:
                 ; без показа основного экрана и копирования блоков в теневой экран
                 SET_RENDER_FLAG FRAME_READY_BIT
                 RET
-
                 ; -----------------------------------------
                 ; проверка необходимости переноса кадра в теневой экран
                 ; -----------------------------------------

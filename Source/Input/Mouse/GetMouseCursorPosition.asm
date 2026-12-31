@@ -22,7 +22,6 @@ GetMouseX:      LD BC, #FBDF
 GetMouseY:      LD BC, #FFDF
                 IN A, (C)
                 RET
-
 ; -----------------------------------------
 ; In :
 ; Out :

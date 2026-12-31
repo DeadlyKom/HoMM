@@ -17,9 +17,10 @@ Begin:          EQU $
                 ; draw font
                 include "Source/Draw/Font/Include.inc"
 Size:           EQU $-Begin                                                     ; размер кода
-                if (Size.Code.Page3 - Size) < 0
-                    error "allocated memory ran out!"
-                endif
+
+                ; проверка размера кода страницы 3
+                assert Size <= Size.Code.Page3, "Page 3 code exceeds allocated space"
+
                 COMPRESSED_ASSET \
                 "Builder/Assets/Code/Original/Pages/Page3.pack", \
                 "Builder/Assets/Code/Compressed/Page3.pack.ar"

@@ -10,7 +10,7 @@
 ;   ℹ️ код расположен в странице 1
 ; -----------------------------------------
 AdjRenderBufCol:;
-                LD HL, Adr.RenderBuffer + 80
+                LD HL, Adr.RenderBuffer + RENDER_BUFFER_HEIGHT
                 LD D, H
 
                 LD BC, (SCR_WORLD_SIZE_X << 8) | SCR_WORLD_SIZE_X

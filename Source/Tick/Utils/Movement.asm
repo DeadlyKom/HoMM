@@ -113,9 +113,9 @@ FacePath:       LD E, (IX + FObject.Position.X.High)
                 SBC A, A
                 CCF
                 ADC A, #00
-                ADD A, A
-                ADD A, A
-                ADD A, A
+                ADD A, A    ; x2
+                ADD A, A    ; x4
+                ADD A, A    ; x8
                 ADD A, C
                 XOR C
                 AND %00111000
@@ -488,7 +488,6 @@ StepX:          ; проверка направления движения по 
 .Decrement      DEC A                                                           ; сместить локальную координату влево
                 LD (IX + FObject.Position.X.Low), A
                 RET
-
 ; -----------------------------------------
 ; выполнить один четвертьпиксельный шаг по вертикали
 ; In:
@@ -554,7 +553,6 @@ StepY:          ; проверка направления движения по 
 .Decrement      DEC A                                                           ; сместить локальную координату вверх
                 LD (IX + FObject.Position.Y.Low), A
                 RET
-
 ; -----------------------------------------
 ; сместить локальную координату X вправо на половину ширины гекса
 ; In:
@@ -579,7 +577,6 @@ AddHalfX:       LD A, (IX + FObject.Position.X.Low)
                 INC (IX + FObject.Position.X.High)
 .Store          LD (IX + FObject.Position.X.Low), A
                 RET
-
 ; -----------------------------------------
 ; сместить локальную координату X влево на половину ширины гекса
 ; In:

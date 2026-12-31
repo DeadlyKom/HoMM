@@ -39,7 +39,7 @@ GetTarget:      ; получение координат активного пе�
                 LD A, D
                 AND #01
                 LD C, A
-                ADD A, A
+                ADD A, A    ; x2
                 ADD A, C
                 LD C, A
 

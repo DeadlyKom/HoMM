@@ -177,8 +177,8 @@ BoundScreenBlock:
                 INC A
                 LD C, A                                                         ; количество столбцов
                 LD A, E
-                ADD A, A
-                ADD A, A
+                ADD A, A    ; x2
+                ADD A, A    ; x4
                 LD E, A                                                         ; смещение стартового столбца в Adr.ScreenBlock
 
                 ; проверка высоты bound объекта

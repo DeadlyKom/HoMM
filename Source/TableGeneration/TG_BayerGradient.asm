@@ -151,7 +151,7 @@ TG_BayerGradient:
                 LD B, #00
 
                 ; расчёт 2s, максимальный промежуточный результат равен 114
-                ADD A, A
+                ADD A, A    ; x2
                 LD L, A
                 LD H, B
 

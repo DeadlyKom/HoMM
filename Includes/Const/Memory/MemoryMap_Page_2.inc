@@ -37,8 +37,7 @@ SharedBuffer        EQU #0100                                                   
 RenderBuffer        EQU #0100                                                   ; размер буфера отображения
 TilemapBuffer       EQU #0100                                                   ; размер буфера тайлов отображения (пока зарезервирован)
 EventBuffer         EQU EVENT_SIZE                                              ; размер временного буфера структуры события
-DisplayList         EQU TILEMAP_HEIGHT_DATA * DisplayList.ElementSize
-.ElementSize        EQU 5
+DisplayList         EQU TILEMAP_HEIGHT_DATA * FDisplayList
                 endmodule
 
                 module Adr

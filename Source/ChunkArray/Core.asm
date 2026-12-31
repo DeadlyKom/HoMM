@@ -17,7 +17,7 @@ GetAddress:     PUSH IY
 
                 ; A = (255 - A) << 1 (обратный)
                 CPL
-                ADD A, A
+                ADD A, A    ; x2
                 LD C, A
                 LD B, #00
                 LD A, B

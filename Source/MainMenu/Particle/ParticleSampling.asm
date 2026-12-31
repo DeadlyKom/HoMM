@@ -44,7 +44,7 @@ ParticleSampling:
                 CALL Math.Div8x8                                                ; mod
 
                 ; чтение позиции назначения частицы
-                ADD A, A
+                ADD A, A    ; x2
                 LD L, A
                 LD H, HIGH Adr.PointQueue
                 LD C, (HL)      ; X

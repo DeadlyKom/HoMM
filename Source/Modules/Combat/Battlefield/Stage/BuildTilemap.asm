@@ -36,7 +36,7 @@ BuildTilemap:   ; проверка наличия пака тайлов
 .Mask           CP C
                 JR NC, .MaskReady                                               ; переход, если диапазон маски вмещает все тайлы
 
-                ADD A, A
+                ADD A, A    ; x2
                 JR .Mask
 
 .MaskReady      DEC A

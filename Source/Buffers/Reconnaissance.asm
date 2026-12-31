@@ -180,4 +180,5 @@ Reconnaissance: ; расчёт адреса из таблицы
 .Radius_6       DB 6, 3,4,4,5,5,6,6,6,5,5,4,4,3, #FF
 .Radius_7       DB 7, 4,4,5,5,6,6,7,7,7,6,6,5,5,4,4, #FF
 
+                display " - Reconnaissance:\t\t\t\t\t", /A, Reconnaissance.Event, "\t= busy [ ", /D, $-Reconnaissance.Event, " byte(s)  ]"
                 endif ; ~_BUFFERS_RECONNAISSANCE_

@@ -189,7 +189,7 @@ DrawSpan:       ; расчёт номера первого байта и его 
                 LD (.FirstEdge), A
 
                 ; расчёт маски от левого края до конца байта
-                ADD A, A
+                ADD A, A    ; << 1
                 DEC A
                 LD (.FirstMask), A
 
@@ -341,7 +341,7 @@ PackSourceRow:  ; проверка пиксельного смещения
                 EXX
 
                 ; расчёт старшего адреса второй страницы пары таблицы сдвига
-                ADD A, A
+                ADD A, A    ; x2
                 NEG
                 ADD A, (HIGH Adr.ShiftTable) + #0E
                 INC A

@@ -49,7 +49,7 @@ Make:           ; проверка периода запуска анимаци�
                 ;   D, AF
                 ; -----------------------------------------
                 LD D, A
-                LD E, 40-5
+                LD E, TILEMAP_DATA_SIZE - TILEMAP_WIDTH_DATA
                 CALL Math.Div8x8                                                ; mod
                 EXX
                 ; LD A, 0
@@ -106,7 +106,7 @@ Make:           ; проверка периода запуска анимаци�
                 LD (BufferNum), A
                 RET
 ; -----------------------------------------
-; обновление анимаций невидимых гексагонов
+; обновление анимаций тумана войны
 ; In:
 ; Out:
 ; Corrupt:
@@ -126,7 +126,7 @@ Tick:           ; проверка периода обновления аним�
                 LD A, Const.MaxAnimations
                 SUB B
                 ; проверка наличия активных анимаций
-                RET Z                                                           ; выход, если анимации в буфере отсутствуют
+                JR Z, .Explored                                                 ; переход, если анимации невидимых гексагонов отсутствуют
 
                 LD B, A
                 LD HL, Buffer-1
@@ -169,6 +169,55 @@ Tick:           ; проверка периода обновления аним�
                 ; -----------------------------------------
                 CALL BufferUtilities.UpdateHextile
                 DJNZ .Loop
+
+; -----------------------------------------
+; обновление тумана на исследованных гексагонах
+; -----------------------------------------
+.Explored       ; проверка настройки анимации тумана войны
+                CHECK_CONFIG_FLAG Graphics, GRAPHICS_FOG_ANIMATION_BIT
+                RET Z                                                           ; выход, если анимация тумана выключена
+
+                ; расчёт смещения следующего кадра границы тумана
+                LD HL, Kernel.Hex.FogByDL.IdlePhase
+                LD A, (HL)
+                ADD A, 1 << FOG_IDLE_SHIFT
+                AND FOG_IDLE_PHASE_MASK
+                LD (HL), A
+
+                ; проверка наличия видимых строк карты
+                LD A, (GameState.DisplayListLen)
+                OR A
+                RET Z                                                           ; выход, если список отображения пуст
+
+                ; обход флагов гексагонов и соответствующих им состояний тумана
+                LD HL, Adr.RenderBuffer + RENDER_BUFFER_FLAGS
+                LD DE, Adr.RenderBuffer + RENDER_BUFFER_FOG
+                LD B, TILEMAP_DATA_SIZE
+
+.HexagonLoop    ; проверка видимости гексагона
+                BIT RENDER_FLAG_HEX_FOG_BIT, (HL)
+                JR Z, .NextHexagon                                              ; переход, если гексагон целиком закрыт туманом
+
+                ; проверка режима тумана и наличия закрытых соседей
+                LD A, (DE)
+                BIT RENDER_FOG_RECON_BIT, A
+                JR NZ, .NextHexagon                                             ; переход, если идёт рассеивание тумана
+
+                AND RENDER_FOG_NEIGHBORS_MASK
+                JR Z, .NextHexagon                                              ; переход, если у гексагона нет закрытых соседей
+
+                ; отметка столбцов для восстановления фона под предыдущей маской
+                EX DE, HL
+                CALL BufferUtilities.UpdateHextile
+                EX DE, HL
+                JR C, .NextHexagon                                              ; переход, если гексагон за пределами видимой области
+
+                ; установка флага обновления гексагона перед выводом новой маски
+                SET RENDER_FLAG_HEX_UPDATE_BIT, (HL)
+
+.NextHexagon    INC L
+                INC E
+                DJNZ .HexagonLoop
                 RET
 ; -----------------------------------------
 ; сброс буфера анимаций невидимых гексагонов
@@ -198,6 +247,7 @@ BufferNum       EQU Buffer + Const.MaxAnimations
 MakeCounter     EQU BufferNum + 1
 TickCounter     EQU MakeCounter + 1
 
+                display " - Fog animation:\t\t\t\t\t", /A, Make, "\t= busy [ ", /D, $-Make, " byte(s)  ]"
                 endmodule
 
                 endif ; ~_BUFFERS_FOG_

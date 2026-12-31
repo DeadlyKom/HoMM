@@ -2,7 +2,8 @@
                 ifndef _KERNEL_DRAW_
                 define _KERNEL_DRAW_
 Draw:
-.HexByDL                    EQU Kernel.Hex.HexByDL
+.HexByDL                    EQU Kernel.Hex.HexByDL                                      ; вывод гексагонов по списку отображения
+.FogByDL                    EQU Kernel.Hex.FogByDL                                      ; вывод тумана войны по списку отображения гексагонов
 .HexDLGeneration            EQU Kernel.Hex.HexDLGeneration                              ; генерация списка отображения гексагонов
 .SpriteClipping             EQU Kernel.Sprite.DrawClipping                              ; отображение спрайта с поддержкой обрезки
 .SpriteClipping.HL          EQU Kernel.Sprite.DrawClipping.FSprite                      ; отображение спрайта (HL - адрес структуры FSprite)

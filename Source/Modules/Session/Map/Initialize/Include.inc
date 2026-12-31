@@ -7,6 +7,7 @@
                 include "Objects.asm"
                 include "BaseGraphics.asm"
                 include "GraphicsPackages.asm"
+                include "Source/TableGeneration/TG_FogBypass.asm"
                 include "Source/TableGeneration/TG_MapAdrTable.asm"
                 endmodule
 

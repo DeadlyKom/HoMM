@@ -84,6 +84,9 @@ Begin:          EQU $
                 endif
 Size:           EQU $-Begin                                                     ; размер кода
 
+                ; проверка размещения кернела до начала дополнительного буфера
+                assert Begin + Size <= Adr.ExtraBuffer, "Kernel overlaps ExtraBuffer"
+
                 display " - Sprite info buffer:\t\t\t\t", /A, Adr.SpriteInfoBuffer, "\t= busy [ ", /D, Size.SpriteInfoBuffer, " byte(s)  ]"
                 display " - Extra buffer:\t\t\t\t\t", /A, Adr.ExtraBuffer, "\t= busy [ ", /D, Size.ExtraBuffer, " byte(s)  ]"
                 display " - Sort buffer:\t\t\t\t\t", /A, Adr.SortBuffer, "\t= busy [ ", /D, Size.SortBuffer, " byte(s)  ]"

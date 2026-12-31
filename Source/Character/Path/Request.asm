@@ -522,7 +522,7 @@ Request:        ; проверить границы начальной и кон
                 ; перейти от текущей клетки к родителю
                 CALL .GetParentAdr
                 LD A, (HL)
-                ADD A, A
+                ADD A, A    ; x2
                 LD E, A
                 LD D, #00
                 LD HL, .DirectionTable

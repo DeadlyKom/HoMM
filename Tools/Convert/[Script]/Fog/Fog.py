@@ -3,7 +3,8 @@
 
 Ячейки 0..5 и биты D0..D5: E, SE, SW, W, NW, NE. Ячейка 6: центр.
 Ячейки 7..12: движение в том же порядке. Кадры 0..7.
-Pack.inc подключает таблицы Idle, таблицу рассеивания и общие потоки.
+CreateSprites.inc добавляет адреса функций ядра перед командами каждого столбца.
+Pack.inc подключает таблицы Idle и Recon из sprite_0_offsets.bin и графику из sprite_0.bin.
 При ORG #0000 метки столбцов дают смещения от начала ресурса.
 Нулевое смещение означает отсутствие графики столбца. Раскладка печатается при экспорте.
 """
@@ -21,9 +22,11 @@ WIDTH, HEIGHT = 48, 42
 COLUMNS = WIDTH // 8
 # Точки входа FogColumn уже учитывают скос первого знакоместа.
 FIRST_ROWS = (2, 6, 8, 8, 6, 2)
-ENTRY_POINTS = {2: "x2_", 6: "x6_", 8: "x8"}
 HEADER_SIZE = 2 * 2  # две копии адреса функции, обе DW формирует ассемблер
 SIDES = 6
+E, SE, SW, W, NW, NE = range(SIDES)
+# Биты индекса по возрастанию, порядок пар в ресурсе совпадает с FogByDL.
+IDLE_BITS = ((SW, W, NW), (SE, SW, NW, NE), (E, SE, NE))
 RECON = 7
 CELLS = SIDES + RECON
 INSET = (22, 20, 18, 15, 13, 11, 9, 6, 4, 2)
@@ -232,17 +235,22 @@ def decode(stream, first_rows):
 
 
 def build(masks):
-    """Собираем таблицы из реально задействованных сторон и общий словарь."""
+    """Собираем три таблицы пар Idle и общий словарь графики Idle и Recon."""
     layout, entries = [], []
-    for x in range(COLUMNS):
-        # Учитываем рисунок во всех фазах. У сторон с нулевым вкладом нет бита индекса.
-        bits = [i for i in range(SIDES) if any(frame[i][x] for frame in masks)]
-        layout.append((len(entries) * 2, sum(1 << i for i in bits)))
-        for frame in masks:
-            variants = [0]
-            for bit in bits:
-                variants += [value | frame[bit][x] for value in variants]
-            entries.extend((FIRST_ROWS[x], column) for column in variants)
+    for pair, bits in enumerate(IDLE_BITS):
+        # Шаг кадра фиксирован даже при пустой стороне в рисунке.
+        layout.append((len(entries) * 2, bits))
+        # Сначала регистрируем потоки в порядке C0..C5, сохраняя имена и смещения графики.
+        for x in (2 * pair, 2 * pair + 1):
+            for side in range(SIDES):
+                if side not in bits:
+                    require(not any(frame[side][x] for frame in masks),
+                            f"Idle C{x}: сторона D{side} выходит за маску пары в FogByDL")
+            for frame in masks:
+                variants = [0]
+                for bit in bits:
+                    variants += [value | frame[bit][x] for value in variants]
+                entries.extend((FIRST_ROWS[x], column) for column in variants)
     recon = len(entries) * 2
     # Рассеивание: сначала номер анимации, затем фаза, затем столбец.
     for side in range(SIDES, CELLS):
@@ -265,6 +273,16 @@ def build(masks):
             streams[size] = (first_rows, stream)
             size += HEADER_SIZE + len(stream)
         offsets.append(dictionary[key])
+
+    # Меняем только порядок слов Idle. Правый адрес уходит в стек первым.
+    for base, bits in layout:
+        first = base // 2
+        count = PHASES * (1 << len(bits))
+        middle = first + count
+        end = middle + count
+        left, right = offsets[first:middle], offsets[middle:end]
+        offsets[first:end:2] = right
+        offsets[first + 1:end:2] = left
     return offsets, streams, layout, recon, start, size
 
 
@@ -280,19 +298,17 @@ def verify(offsets, streams, masks, layout, recon):
                 f"Ошибка распаковки по смещению таблицы 0x{offset:04X}")
 
     for phase, frame in enumerate(masks):
-        for mask in range(64):
-            for x, (base, used) in enumerate(layout):
-                # Уплотняем биты номера комбинации в порядке от младшего к старшему.
-                index, stride, expected = 0, 1, 0
-                for side in range(SIDES):
-                    bit = 1 << side
-                    if mask & bit:
-                        expected |= frame[side][x]
-                    if used & bit:
-                        if mask & bit:
-                            index += stride
-                        stride *= 2
-                check(base + 2 * (phase * stride + index), x, expected)
+        for mask in range(1 << SIDES):
+            for pair, (base, bits) in enumerate(layout):
+                # Четыре байта на комбинацию, правое слово предшествует левому.
+                index = sum(((mask >> side) & 1) << bit for bit, side in enumerate(bits))
+                offset = base + 4 * ((phase << len(bits)) + index)
+                for slot, x in enumerate((2 * pair + 1, 2 * pair)):
+                    expected = 0
+                    for side in range(SIDES):
+                        if mask & (1 << side):
+                            expected |= frame[side][x]
+                    check(offset + 2 * slot, x, expected)
         for animation in range(RECON):
             for x, column in enumerate(frame[SIDES + animation]):
                 check(recon + (animation * PHASES + phase) * 12 + 2 * x, x, column)
@@ -322,115 +338,12 @@ def seam_errors(masks):
     return errors
 
 
-FOG_MACRO = """                ; -----------------------------------------
-                ; регистрация уникальных кадров одного столбца
-                ; In:
-                ;   Type?   - Idle, граница тумана или Recon, рассеивание
-                ;   Side?   - направление, сочетание направлений либо Center
-                ;   Column? - номер столбца от 0 до 5, для имени файла добавляется буква C
-                ;   Frames? - маска кадров анимации, для которых подключается файл столбца
-                ;             FOG_F_ALL подключает все кадры, FOG_F4_F7 — с F4 по F7 включительно
-                ;             порядок воспроизведения задают таблицы Idle и Recon
-                ;
-                ;          7    6    5    4    3    2    1    0
-                ;       +----+----+----+----+----+----+----+----+
-                ;       | F8 | F7 | F6 | F5 | F4 | F3 | F2 | F1 |
-                ;       +----+----+----+----+----+----+----+----+
-                ;
-                ;       F8-F1   [7..0]      - флаг, подключение графики столбца для соответствующего кадра анимации
-                ;                             бит 0 соответствует кадру F1, бит 7 соответствует кадру F8
-                ;                               0 - графика столбца отсутствует или уже подключена
-                ;                               1 - подключить файл графики столбца для этого кадра анимации
-                ; -----------------------------------------
-FOG_ANIMATION   macro Type?, Side?, Column?, Frames?
-                define __FOG_TYPE__ Type?
-                define __FOG_SIDE__ Side?
-                define __FOG_COLUMN__ Column?
-                define __FOG_FRAMES__ Frames?
-                lua allpass
-                    -- чтение параметров анимации
-                    local kind = sj.get_define("__FOG_TYPE__")
-                    local side = sj.get_define("__FOG_SIDE__")
-                    local column = tonumber(sj.get_define("__FOG_COLUMN__"))
-                    -- вычисление маски кадров из выражения ассемблера
-                    local frames = _c(sj.get_define("__FOG_FRAMES__"))
-
-                    -- восстановление номера комбинации по направлениям
-                    local bits = { E=1, SE=2, SW=4, W=8, NW=16, NE=32, Center=0 }
-                    local mask = 0
-                    for name in side:gmatch("[^_]+") do
-                        mask = mask + bits[name]
-                    end
-
-                    -- порядок Idle по столбцам и комбинациям, Recon по направлениям и столбцам
-                    local group, variant = column, mask
-                    if kind == "Recon" then
-                        local order = { Center=6, E=7, SE=8, SW=9, W=10, NW=11, NE=12 }
-                        group, variant = order[side], column
-                    end
-
-                    -- выбор точки входа по числу строк первого знакоместа
-                    local entries = { @ENTRIES@ }
-                    local entry = "Kernel.Hex.FogColumn." .. entries[column + 1]
-
-                    -- регистрация только первых вхождений графики
-                    for frame = 1, 8 do
-                        if frames % 2 == 1 then
-                            -- формирование имени файла и локальной метки
-                            local suffix = "_F" .. frame .. "_C" .. column
-                            local file = kind .. "_" .. side .. suffix .. ".bin"
-                            local label = "." .. kind:sub(1, 1) .. "_" .. side .. suffix
-                            -- сокращение длинных меток по тому же правилу, что и в таблицах
-                            if #label > 15 then
-                                label = string.format(".I_M%02X", mask) .. suffix
-                            end
-                            -- сохранение порядка первого появления в таблицах
-                            local key = (group * 8 + frame - 1) * 64 + variant
-                            FogColumns[key] = { label = label, entry = entry, file = file }
-                        end
-                        -- переход к следующему биту маски кадров
-                        frames = math.floor(frames / 2)
-                    end
-                endlua
-                undefine __FOG_TYPE__
-                undefine __FOG_SIDE__
-                undefine __FOG_COLUMN__
-                undefine __FOG_FRAMES__
-                endm
-
-                ; подготовка списка столбцов на текущем проходе
-                lua allpass
-                    FogColumns = {}
-                endlua"""
-
-
-FOG_INCLUDE = """                ; подключение графики в порядке исходных таблиц
-                lua allpass
-                    -- сортировка заполненных позиций без пустых и повторяющихся столбцов
-                    local keys = {}
-                    for key in pairs(FogColumns) do
-                        table.insert(keys, key)
-                    end
-                    table.sort(keys)
-                    -- подключение каждого файла один раз
-                    for _, key in ipairs(keys) do
-                        local col = FogColumns[key]
-                        -- первая копия для RESTORE_BC, вторая для перехода через RET Z
-                        _pl(string.format("%-16sDW %s", col.label, col.entry))
-                        _pl("                DW " .. col.entry)
-                        _pl('                incbin "Columns/' .. col.file .. '"')
-                    end
-                    FogColumns = nil
-                endlua"""
-
-
 def export_tables(folder, offsets, streams, layout, recon):
-    """Выводим символические ссылки и потоки, не изменяя Include.inc и Pack.inc."""
+    """Сохраняем таблицы, список кадров и потоки столбцов для CreateSprites.inc."""
     # общий поток получает имя по первому использованию в таблицах
     directions = ("E", "SE", "SW", "W", "NW", "NE")
     labels = {0: "FOG_COLUMN_NONE"}
-    filenames = {}
-    animations = {}
+    column_files = {}
     bearings = dict(zip(directions, ("восток", "юго-восток", "юго-запад", "запад", "северо-запад", "северо-восток")))
     bearings["Center"] = "из центра во все стороны"
 
@@ -445,25 +358,23 @@ def export_tables(folder, offsets, streams, layout, recon):
             return
         # кадр соответствует шкале Aseprite, столбец отсчитываем от левого края
         name = f"{kind}_{'_'.join(sides)}_F{phase + 1}_C{x}"
-        filenames[pos] = name + ".bin"
         # Сохраняем полное имя файла и сокращаем только локальную метку потока.
         local = f".{kind[0]}_{'_'.join(sides)}_F{phase + 1}_C{x}"
         if len(local) > 15:
             mask = sum(1 << directions.index(side) for side in sides)
             local = f".I_M{mask:02X}_F{phase + 1}_C{x}"
         labels[pos] = "Columns" + local
-        # Включаем кадр только при первом использовании потока во всех таблицах.
-        key = kind, tuple(sides), x
-        animations[key] = animations.get(key, 0) | (1 << phase)
+        column_files[pos] = local, x, name + ".bin"
 
-    # восстанавливаем стороны из уплотнённого индекса каждой комбинации Idle
-    for x, (base, used) in enumerate(layout):
-        active = [name for bit, name in enumerate(directions) if used & (1 << bit)]
-        stride = 1 << len(active)
-        for phase in range(PHASES):
-            for index in range(stride):
-                sides = [name for bit, name in enumerate(active) if index & (1 << bit)]
-                register(base // 2 + phase * stride + index, "Idle", sides, phase, x)
+    # Имена общих файлов определяет первое использование в порядке C0..C5.
+    for pair, (base, bits) in enumerate(layout):
+        stride = 1 << len(bits)
+        for x in (2 * pair, 2 * pair + 1):
+            first = base // 2 + (1 - x % 2)
+            for phase in range(PHASES):
+                for index in range(stride):
+                    sides = [directions[side] for bit, side in enumerate(bits) if index & (1 << bit)]
+                    register(first + 2 * (phase * stride + index), "Idle", sides, phase, x)
     for i, side in enumerate(("Center", *directions)):
         for phase in range(PHASES):
             for x in range(COLUMNS):
@@ -501,13 +412,13 @@ def export_tables(folder, offsets, streams, layout, recon):
         idle.append(f"{label:16}EQU 1 << {label}_BIT")
     idle.append("")
     idle.append(annotated("Idle            EQU $", "таблицы смещений столбцов анимации границы тумана"))
-    for x, (base, used) in enumerate(layout):
-        # Объединяем направления, присутствующие хотя бы в одном кадре столбца.
-        bits = [bit for bit in reversed(range(SIDES)) if used & (1 << bit)]
-        stride = 1 << len(bits)
-        terms = " | ".join(flags[bit] for bit in bits) or "0"
-        idle.append(f".Mask{x}          EQU {terms}")
-        table(idle, f".C{x}", base, stride, f"смещения графики столбца C{x}")
+    idle.append("                ; в каждой паре сначала правый столбец, затем левый для вывода через стек")
+    for pair, (base, bits) in enumerate(layout):
+        left, right = 2 * pair, 2 * pair + 1
+        terms = " | ".join(flags[bit] for bit in reversed(bits))
+        idle.append(f".Mask{right}{left}         EQU {terms}")
+        table(idle, f".C{right}{left}", base, 2 << len(bits),
+              f"смещения графики C{right}, C{left}, по два слова на комбинацию соседей")
         idle.append("")
     movement = [
         annotated("Recon           EQU $", "таблицы смещений столбцов рассеивания тумана"),
@@ -579,65 +490,15 @@ def export_tables(folder, offsets, streams, layout, recon):
         "                ; пиксели X   0..7  8..15 16..23 24..31 32..39 40..47",
         "                ; I — граница тумана, R — рассеивание, M — маска направлений в шестнадцатеричном виде",
     ]
-    # Связываем номера кадров Aseprite с битами маски подключения файлов.
-    frame_flags = [f"FOG_F{i + 1}" for i in range(PHASES)]
     columns.append("")
-    for bit, flag in enumerate(frame_flags):
-        label = flag + "_BIT"
-        columns.append(annotated(f"{label:16}EQU 0x{bit:02X}", f"флаг, подключение графики кадра анимации F{bit + 1}"))
-    columns.append("")
-    for flag in frame_flags:
-        columns.append(f"{flag:16}EQU 1 << {flag}_BIT")
-    columns.append("")
-    columns.append(annotated("FOG_F_ALL       EQU 0xFF", "все кадры анимации"))
-
-    # Объединяем соседние кадры и сохраняем разрывы между сериями.
-    ranges = {}
-    expressions = {}
-    for frames in sorted(set(animations.values())):
-        if frames == (1 << PHASES) - 1:
-            expressions[frames] = "FOG_F_ALL"
-            continue
-        terms = []
-        bit = 0
-        while bit < PHASES:
-            # Ищем первый установленный бит очередной серии.
-            if not frames & (1 << bit):
-                bit += 1
-                continue
-            first = bit
-            while bit < PHASES and frames & (1 << bit):
-                bit += 1
-            # Для одиночного кадра уже есть константа FOG_F1..FOG_F8.
-            if bit == first + 1:
-                terms.append(frame_flags[first])
-            else:
-                label = f"FOG_F{first + 1}_F{bit}"
-                ranges[first, bit] = label
-                terms.append(label)
-        expressions[frames] = " | ".join(terms)
-
-    # Объявляем только используемые диапазоны до первого вызова макроса.
-    for (first, end), label in sorted(ranges.items()):
-        mask = (1 << end) - (1 << first)
-        columns.append(annotated(f"{label:16}EQU 0x{mask:02X}", f"кадры анимации с F{first + 1} по F{end} включительно"))
-    columns.append("")
-    # Единственный источник порядка точек входа для упаковки и макроса ассемблера.
-    functions = ", ".join(f'"{ENTRY_POINTS[rows]}"' for rows in FIRST_ROWS)
-    columns.extend(FOG_MACRO.replace("@ENTRIES@", functions).splitlines())
     columns.append(annotated("Columns         EQU $", "общие потоки графики для таблиц Idle и Recon"))
-    # Группируем кадры первого использования по анимации и номеру столбца.
-    for (kind, sides, x), frames in animations.items():
-        side = "_".join(sides)
-        purpose = "граница тумана" if kind == "Idle" else "рассеивание"
-        description = f"{purpose}, {', '.join(bearings[s] for s in sides)}, столбец C{x}"
-        terms = expressions[frames]
-        call = f"                FOG_ANIMATION {kind + ',':7}{side + ',':17}{x}, {terms}"
-        columns.append(annotated(call, description))
-    columns.extend(FOG_INCLUDE.splitlines())
-    # Сохраняем графику под исходными именами независимо от группировки вызовов.
-    for pos, (_, content) in streams.items():
-        target = directory / filenames[pos]
+    columns.append("")
+    # Сохраняем уникальные столбцы в порядке их смещений в ресурсе.
+    for pos in sorted(streams):
+        local, x, filename = column_files[pos]
+        columns.append(f'{local:16}FOG_COLUMN_x{FIRST_ROWS[x]}   "Columns/{filename}"')
+        content = streams[pos][1]
+        target = directory / filename
         if not target.exists() or target.read_bytes() != content:
             target.write_bytes(content)
     print(f"{directory} ({len(streams)} .bin)")
@@ -696,8 +557,9 @@ def main():
     show("Available", f"{PAGE} B")
     show("Free" if free >= 0 else "Overflow", f"{abs(free)} B")
     print(line)
-    for x, (base, used) in enumerate(layout):
-        show(f"Idle {x}   %{used:06b}", f"0x{base:04X}")
+    for pair, (base, bits) in enumerate(layout):
+        used = sum(1 << bit for bit in bits)
+        show(f"Idle C{2 * pair + 1}, C{2 * pair} %{used:06b}", f"0x{base:04X}")
     show("Recon offset", f"0x{recon:04X}")
     show("Graphics offset", f"0x{start:04X}")
     print(line)

@@ -21,7 +21,7 @@ CRC_8:          XOR A
                 INC HL
                 LD B, #08
 
-.RotateLoop     ADD A, A
+.RotateLoop     ADD A, A    ; << 1
                 JR NC, .NextBit
                 XOR C
 .NextBit        DJNZ .RotateLoop

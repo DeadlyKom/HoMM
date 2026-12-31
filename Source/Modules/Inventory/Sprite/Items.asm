@@ -45,7 +45,6 @@ Load:           ; -----------------------------------------
                 SET_MODULE_PAGE_Inventory                                       ; включение страницы модуля "инвентаря"
                 SAVE_ASSETS_PAGE Inventory.States.Resource.Description.Item.Page ; сохранение страницы загруженного ресурса
                 SAVE_ASSETS_ADDRESS Inventory.States.Resource.Description.Item.Adr ; сохранение адреса загруженного ресурса
-                ; -----------------------------------------
                 RET
 
                 display " - Load item resources:\t\t\t\t", /A, Load, "\t= busy [ ", /D, $-Load, " byte(s) ]"

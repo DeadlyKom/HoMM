@@ -16,7 +16,7 @@
 ;   http://map.grauw.nl/sources/external/z80bits.html#1.2
 ; -----------------------------------------
 Mul16x8_24:     LD HL, #0000
-                ADD A, A
+                ADD A, A    ; << 1
                 JR NC, $+4+1                                                    ; пропустим ADD HL, HL т.к. HL равен нулю, сдвиг не требуется
                 LD H, D
                 LD L, E

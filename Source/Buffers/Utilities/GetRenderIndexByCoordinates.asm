@@ -57,7 +57,7 @@ GetIndexRender: ; вертикаль
                 ADD A, A    ; x2
                 ADD A, A    ; x4
                 ADD A, H    ; x5
-                ADD A, LOW Adr.DisplayList + 1
+                ADD A, LOW Adr.DisplayList + FDisplayList.Index
                 LD L, A
                 LD H, HIGH Adr.DisplayList
                 LD L, (HL)                                                      ; начальный индекс строки с учётом горизонтального смещения

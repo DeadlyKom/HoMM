@@ -51,7 +51,7 @@ Backward:       LD BC, #0001                                                    
                 INC BC
                 JR .Copy
 
-.EliasBacktrack ADD A, A
+.EliasBacktrack ADD A, A    ; << 1
                 RL C
                 RL B
 

@@ -122,7 +122,7 @@ GnomeSort:      LD A, C
                 LD HL, .Offset
                 LD A, B
                 DEC A
-                ADD A, A
+                ADD A, A    ; x2
                 ADD A, (HL)
                 LD L, A
                 LD H, HIGH Adr.SortBuffer

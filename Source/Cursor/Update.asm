@@ -29,7 +29,7 @@ Update:         LD IX, GameState.Cursor
 
 .StateTick      ; проверка запрета отображения курсора
                 LD A, (GameState.Render)
-                ADD A, A    ; x2
+                ADD A, A    ; << 1
 
                 DEC (IX + FCursorState.Counter)                                 ; уменьшение счётчика бездействия
                 RET NZ                                                          ; выход, если счётчик бездействия курсора не обнулён
@@ -54,7 +54,7 @@ Update:         LD IX, GameState.Cursor
 
                 ; проверка запрета отображения курсора
                 LD A, (GameState.Render)
-                ADD A, A    ; x2
+                ADD A, A    ; << 1
                 RET
 
 .SetAnimIndex   ; сохранение индекса анимации
@@ -65,7 +65,7 @@ Update:         LD IX, GameState.Cursor
 
                 ; проверка запрета отображения курсора
                 LD A, (GameState.Render)
-                ADD A, A    ; x2
+                ADD A, A    ; << 1
                 RET
 
                 endif ; ~_CURSOR_UPDATE_

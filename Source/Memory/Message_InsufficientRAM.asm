@@ -36,8 +36,8 @@ InsufficientRAM ; -----------------------------------------
                 ; -----------------------------------------
                 
 .Loop           LD A, R
-                ADD A, A
-                ADD A, A
+                ADD A, A    ; << 1
+                ADD A, A    ; << 1
                 SBC A, A
                 AND #07
                 OUT (#FE), A
@@ -62,10 +62,10 @@ DrawChar:       ; расчёт адреса символа
                 LD D, #00
 
                 ; A *= 8
-                ADD A, A
-                ADD A, A
+                ADD A, A    ; x2
+                ADD A, A    ; x4
                 RL D
-                ADD A, A
+                ADD A, A    ; x8
                 RL D
 
                 ; сложение смещения и адреса

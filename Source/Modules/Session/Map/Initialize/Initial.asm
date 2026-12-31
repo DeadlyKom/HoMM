@@ -17,6 +17,9 @@ Initial:        PUSH HL
                 SET_PAGE_MAP                                                    ; включить страницу работы с картой
                 CALL Tables.TG_MapAdr                                           ; генерация адресов карты/методанных
 
+                ; формирование смещений соседей по ширине загруженной карты
+                CALL Tables.TG_FogBypass
+
                 ; очистка структуры управления популяцией ИИ (FAIDirector)
                 LD HL, Session.SharedCode.Director.AIDirector
                 LD DE, Session.SharedCode.Director.AIDirector + 1

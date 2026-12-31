@@ -90,7 +90,7 @@ HexDLGeneration:; -----------------------------------------
                 ADD A, B
                 DEC A       ; x11
                 ADD A, A    ; x22
-                ADD A, #50  ; + 80
+                ADD A, RENDER_BUFFER_HEIGHT                                     ; + 80
                 LD (DE), A                                                      ; индекс/смещение в рендер буфере обрабатываемого гексагона +80
                 INC E
 
