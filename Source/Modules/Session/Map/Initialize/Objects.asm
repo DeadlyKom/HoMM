@@ -79,10 +79,10 @@ Objects:        ; чтение данных об объектах
 
                 ; проверка наличия данного индекса спрайта в мапе инициализированных спрайтов
                 LD L, A
-                LD H, HIGH Kernel.Sprite.BUFFER_ADDRESS
+                LD H, HIGH Submodules.Sprite.BUFFER_ADDRESS
                 LD A, (HL)
                 
-                CP Kernel.Sprite.EMPTY_INDEX
+                CP Submodules.Sprite.EMPTY_INDEX
                 JR Z, .AddNewIndex                                              ; переход, если индекс спрайта отсутствует в мапе инициализированных спрайтов
 
                 ; чтение индекса спрайта из мапы инициализированных спрайтов

@@ -217,6 +217,11 @@ REG_BUILD_ASSETS_ID_DEBUG macro Label?, Size?, SizeSec?, Flags?, Message?
                                     Submodules.HexOverlay.Size.Sector.ar, \
                                     ASSETS_ARCHIVE, \
                                     "  - Submodules HexOverlay\t\t\t\t"
+                REG_BUILD_ASSETS_ID ASSETS_ID_SUBMODULE_SPRITE, \
+                                    Submodules.Sprite.Size, \
+                                    Submodules.Sprite.Size.Sector.ar, \
+                                    ASSETS_ARCHIVE, \
+                                    "  - Submodules Sprite\t\t\t\t"
                 REG_BUILD_ASSETS_ID ASSETS_ID_DEFAULT_SETTINGS, \
                                     Metadata.Default.Size, \
                                     Metadata.Default.Size.Sector.ar, \

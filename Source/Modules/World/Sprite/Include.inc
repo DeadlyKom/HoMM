@@ -3,17 +3,21 @@
                 define _MODULE_WORLD_SPRITE_INCLUDE_
 
                 module Sprite
-                DISP Adr.CodeToScr
+                ; загрузчик мира расположен сразу за процедурами регистрации спрайтов
+Loader          EQU Submodules.Sprite.CodeEnd
+                DISP Loader
 
-                display "'World' sprite:\t\t\t\t\t-------------------- [ ", /D, Size, "/", /D, Size.CodeToScr, " byte(s) / free ", /D, Size.CodeToScr - Size, "]\t[5]\t ------------------------"
+                display "'World' sprite:\t\t\t\t\t-------------------- [ ", /D, Submodules.Sprite.CodeSize + Size, "/", /D, Size.CodeToScr, " byte(s) / free ", /D, Size.CodeToScr - Submodules.Sprite.CodeSize - Size, "]\t[5]\t ------------------------"
 
                 include "UI.asm"
                 include "Load.asm"
                 include "Cursor.asm"
                 include "Character.asm"
-Size            EQU $-Adr.CodeToScr
+Size            EQU $-Loader
 
                 ENT
+                ; проверка суммарного размера кода регистрации и загрузчика мира
+                assert Submodules.Sprite.CodeSize + Size <= Size.CodeToScr, "world sprite loader exceeds temporary code buffer"
                 endmodule
 
                 endif ; ~_MODULE_WORLD_SPRITE_INCLUDE_

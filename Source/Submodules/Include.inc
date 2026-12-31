@@ -5,6 +5,7 @@
                 ; загружаются в общую память для запуска
                 module Submodules
 Begin           EQU $
+                include "Sprite/Execute.asm"
                 include "Contour/Execute.asm"
                 include "HexOverlay/Execute.asm"
 Size            EQU $-Begin
