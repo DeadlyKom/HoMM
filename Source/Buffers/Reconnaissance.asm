@@ -29,8 +29,20 @@ Reconnaissance.Event
 
                 ; чтение координат рекогносцировки
                 LD DE, (IY + FEventReconnaissance.Position)
+                PUSH BC                                                         ; сохранение номера бита разведки
                 CALL Reconnaissance                                             ; рекогносцировка
-                SET_VIEW_FLAG_A UPDATE_RENDER_BUF_BIT                           ; установка флага обновления Render-буфера
+                POP BC
+
+                ; проверка принадлежности разведки отображаемой группе
+                LD A, C
+                CP MAP_META_FOG_PLAYER_1_BIT
+                JR NZ, .Refresh                                                 ; переход, если разведку провела другая группа
+
+                ; проверка настройки анимации тумана войны
+                CHECK_CONFIG_FLAG_A Graphics, GRAPHICS_FOG_ANIMATION_BIT
+                CALL NZ, RenderBuffer.Reveal                                    ; вызов, если анимация тумана включена
+
+.Refresh        SET_VIEW_FLAG_A UPDATE_RENDER_BUF_BIT                           ; установка флага обновления Render-буфера
 
                 ; ToDo: вызывает принудительно FORCED_FRAME_UPDATE_BIT
                 ;       и вызывает фриз!

@@ -79,6 +79,14 @@ FOG_OFFSET_SIZE             EQU 2                                               
 FOG_COLUMNS_SIZE            EQU HEXTILE_SIZE_X * FOG_OFFSET_SIZE                ; размер шести слов кадра в таблице и на стеке
 FOG_IDLE_SHIFT              EQU 5                                               ; сдвиг номера кадра, 32 байта для крайних пар и 64 для центральной
 FOG_IDLE_PHASE_MASK         EQU RENDER_FOG_FRAME_MASK << FOG_IDLE_SHIFT         ; маска смещения кадра в таблицах Idle
+FOG_IDLE_EDGE_SIZE          EQU RENDER_FOG_FRAME_COUNT << FOG_IDLE_SHIFT        ; размер таблицы одной крайней пары столбцов
+FOG_IDLE_C10                EQU #0000                                           ; смещение таблицы C1, C0 от начала ресурса
+FOG_IDLE_C32                EQU FOG_IDLE_C10 + FOG_IDLE_EDGE_SIZE               ; смещение таблицы C3, C2
+FOG_IDLE_C54                EQU FOG_IDLE_C32 + FOG_IDLE_EDGE_SIZE * 2           ; смещение таблицы C5, C4 с учётом двойного размера C3, C2
+FOG_RECON_OFFSET            EQU FOG_IDLE_C54 + FOG_IDLE_EDGE_SIZE               ; смещение таблицы рассеивания
+FOG_RECON_ANIM_SIZE         EQU RENDER_FOG_FRAME_COUNT * FOG_COLUMNS_SIZE       ; размер таблицы одной анимации рассеивания
+FOG_TABLE_SIZE              EQU FOG_RECON_OFFSET + \
+                                RENDER_FOG_RECON_COUNT * FOG_RECON_ANIM_SIZE    ; общий размер таблиц Idle и Recon в байтах
 FOG_SHADOW_BIT              EQU 0x07                                            ; флаг, теневой экран в старшем байте адреса пикселей
 
 ; -----------------------------------------

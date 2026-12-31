@@ -213,7 +213,7 @@ FogByDL:        SET_PAGE_FOG                                                    
                 OR C
                 LD L, A
                 LD A, D
-                ADD A, HIGH Graphics.Hexagon.World.Fog.Explored.Idle.C54
+                ADD A, HIGH FOG_IDLE_C54
                 LD H, A
                 FOG_IDLE_PAIR
 
@@ -243,13 +243,13 @@ FogByDL:        SET_PAGE_FOG                                                    
 
                 ; расчёт старшего байта адреса C3, C2 с учётом переноса для кадров 5..8
                 LD A, H
-                ADC A, HIGH (Graphics.Hexagon.World.Fog.Explored.Idle.C32 - Graphics.Hexagon.World.Fog.Explored.Idle.C54)
+                ADC A, HIGH (FOG_IDLE_C32 - FOG_IDLE_C54)
                 LD H, A
                 FOG_IDLE_PAIR
 
                 ; расчёт адреса пары C1, C0 по сохранённому смещению
                 LD A, B
-                SUB HIGH (Graphics.Hexagon.World.Fog.Explored.Idle.C54 - Graphics.Hexagon.World.Fog.Explored.Idle.C10)
+                SUB HIGH (FOG_IDLE_C54 - FOG_IDLE_C10)
                 LD H, A
                 LD L, C
                 FOG_IDLE_PAIR
@@ -268,7 +268,7 @@ FogByDL:        SET_PAGE_FOG                                                    
                 ADD HL, DE
 
                 ; расчёт адреса старшего байта C5 для чтения справа налево
-                LD BC, Graphics.Hexagon.World.Fog.Explored.Recon + FOG_COLUMNS_SIZE - 1
+                LD BC, FOG_RECON_OFFSET + FOG_COLUMNS_SIZE - 1
                 ADD HL, BC
 
                 ; добавление видимых столбцов рассеивания в стек вывода

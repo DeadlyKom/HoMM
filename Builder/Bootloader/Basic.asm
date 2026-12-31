@@ -58,6 +58,7 @@ StartBoot:      DI
                 LDIR
 
                 MEMSET_BYTE Adr.HardConfig, 0, Size.HardConfig                  ; очистка конфигурации железа
+                MEMSET_BYTE Adr.GameConfig, 0, Size.GameConfig                  ; очистка конфигурации игры
                 ; -----------------------------------------
                 ; определение доступной памяти
                 ; In:

@@ -2,7 +2,8 @@
                 ifndef _GRAPHICS_HEXAGON_FOG_EXPLORED_PACK_
                 define _GRAPHICS_HEXAGON_FOG_EXPLORED_PACK_
 
-                incbin "sprite_0_offsets.bin"                                   ; таблицы смещений столбцов Idle и Recon
-                incbin "sprite_0.bin"                                           ; адреса функций рисования и графика столбцов
+                COMPRESSED_ASSET \
+                "Builder/Assets/Graphics/Original/Hex/World/Fog/Explored/Pack.pack", \
+                "Builder/Assets/Graphics/Compressed/Hex/World.Fog.Explored.pack.ar"
 
                 endif ; ~ _GRAPHICS_HEXAGON_FOG_EXPLORED_PACK_

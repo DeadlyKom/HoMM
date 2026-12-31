@@ -142,8 +142,8 @@ FOG_COLUMN_x8   macro Include?
 ;   SpriteOffset? - сохранение таблиц смещений столбцов
 ; -----------------------------------------
 CREATE_FOG_SPRITE macro SpriteName?, SpriteOffset?
-                SpriteName?, Columns, $ - Columns
-                SpriteOffset?, Idle, Columns - Idle
+                SpriteName?, Columns, $-Columns
+                SpriteOffset?, Idle, Columns-Idle
                 endm
                 
                 endif ; ~_MACRO_GRAPHIC_HEX_

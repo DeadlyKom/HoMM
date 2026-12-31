@@ -7,6 +7,7 @@
 Const:          ; константные значения
 .MaxAnimations  EQU #0A                                                         ; максимальное количество одновременно активных анимаций
 .InitialTicks   EQU #03                                                         ; начальное значение счётчиков периодов анимации
+.ReconFrames    EQU 4                                                           ; количество кадров рассеивания до перехода к границе тумана
 
 ; -----------------------------------------
 ; запуск анимации невидимого гексагона
@@ -193,6 +194,7 @@ Tick:           ; проверка периода обновления аним�
                 LD HL, Adr.RenderBuffer + RENDER_BUFFER_FLAGS
                 LD DE, Adr.RenderBuffer + RENDER_BUFFER_FOG
                 LD B, TILEMAP_DATA_SIZE
+                LD C, #00                                                       ; количество гексагонов, завершивших рассеивание
 
 .HexagonLoop    ; проверка видимости гексагона
                 BIT RENDER_FLAG_HEX_FOG_BIT, (HL)
@@ -201,12 +203,12 @@ Tick:           ; проверка периода обновления аним�
                 ; проверка режима тумана и наличия закрытых соседей
                 LD A, (DE)
                 BIT RENDER_FOG_RECON_BIT, A
-                JR NZ, .NextHexagon                                             ; переход, если идёт рассеивание тумана
+                JR NZ, .Recon                                                   ; переход, если идёт рассеивание тумана
 
                 AND RENDER_FOG_NEIGHBORS_MASK
                 JR Z, .NextHexagon                                              ; переход, если у гексагона нет закрытых соседей
 
-                ; отметка столбцов для восстановления фона под предыдущей маской
+.Update         ; отметка столбцов для восстановления фона под предыдущей маской
                 EX DE, HL
                 CALL BufferUtilities.UpdateHextile
                 EX DE, HL
@@ -218,7 +220,36 @@ Tick:           ; проверка периода обновления аним�
 .NextHexagon    INC L
                 INC E
                 DJNZ .HexagonLoop
-                RET
+
+                ; восстановление масок соседей после последнего кадра рассеивания
+                LD A, C
+                OR A
+                RET Z                                                           ; выход, если ни один гексагон не закончил рассеивание
+                JP Page1.Buffer.RenderBuffer.FogIdle
+
+.Recon          ; проверка начала рассеивания на текущем тике
+                BIT RENDER_FOG_HALF_BIT, A
+                JR Z, .Advance                                                  ; переход, если первый кадр уже был показан
+                RES RENDER_FOG_HALF_BIT, A
+                LD (DE), A
+                JR .NextHexagon
+
+.Advance        ; проверка последнего кадра перед переходом к границе тумана
+                AND RENDER_FOG_FRAME_MASK
+                CP Const.ReconFrames - 1
+                JR NC, .Complete                                                ; переход, если пора восстановить маску закрытых соседей
+
+                ; смена кадра с сохранением направления рассеивания
+                LD A, (DE)
+                INC A
+                LD (DE), A
+                JR .Update
+
+.Complete       ; завершение рассеивания и возврат к границе тумана
+                XOR A
+                LD (DE), A
+                INC C
+                JR .Update
 ; -----------------------------------------
 ; сброс буфера анимаций невидимых гексагонов
 ; In:
@@ -239,6 +270,14 @@ Reset:          LD HL, Buffer
                 ; инициализация счётчиков периодов анимации
                 LD A, Const.InitialTicks
                 LD (MakeCounter), A
+
+                ; сохранение общего периода анимации при прокрутке и разведке
+                CHECK_CONFIG_FLAG_A Graphics, GRAPHICS_FOG_ANIMATION_BIT
+                JR Z, .InitTicks                                                ; переход, если анимация тумана выключена
+                CHECK_MAIN_FLAG_A ML_ENTER_BIT
+                RET Z                                                           ; выход, если мир уже отображается
+
+.InitTicks      LD A, Const.InitialTicks
                 LD (TickCounter), A
                 RET
 

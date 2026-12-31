@@ -68,10 +68,14 @@ RenderBuffer:
 .LENGTH_LINE    EQU TILEMAP_WIDTH_DATA                                          ; длина линии 
 .LINE_REPEAT    EQU TILEMAP_HEIGHT_DATA                                         ; количество повторений строки
 
+                ; сохранение рассеивания при обновлении видимой части карты
+                CALL .SyncFog
+
                 ; инициализация
                 LD HL, (GameSession.WorldInfo + FWorldInfo.Tilemap)             ; начальный адрес видимой части тайловой карты
                 LD BC, Size.Hextile + Size.HextileBorder
                 ADD HL, BC
+                LD (.FogMap), HL
 
                 LD A, (GameSession.MapSize.Width)
                 SUB .LENGTH_LINE - 1
@@ -261,6 +265,10 @@ RenderBuffer:
                 BIT RENDER_FLAG_HEX_FOG_BIT, (IX + RENDER_BUFFER_FLAGS)
                 JR Z, .FogWrite                                                 ; переход, если гексагон целиком закрыт туманом
 
+                ; проверка активного рассеивания после обновления видимости
+                BIT RENDER_FOG_RECON_BIT, (IX + RENDER_BUFFER_FOG)
+                JR NZ, .FogNext                                                 ; переход, если нужно сохранить направление и кадр рассеивания
+
                 ; преобразование битов разведки в маску закрытых соседей
                 LD A, C
                 CPL
@@ -301,7 +309,8 @@ RenderBuffer:
 
 .FogWrite       ; запись маски и переход к следующему гексагону
                 LD (IX + RENDER_BUFFER_FOG), A
-                INC IXL
+
+.FogNext        INC IXL
                 INC E
                 DEC B
                 JP NZ, .FogHex                                                  ; переход, если в строке остались гексагоны
@@ -330,6 +339,226 @@ RenderBuffer:
                 EXX
                 POP IX
                 RET
+
+                ; -----------------------------------------
+                ; перенос состояния тумана при смещении начала видимой части карты
+                ; -----------------------------------------
+.SyncFog        LD HL, (GameSession.WorldInfo + FWorldInfo.MapPosition)
+.FogOrigin      EQU $+1
+                LD DE, #0000                                                    ; координаты предыдущего окна карты
+                LD (.FogOrigin), HL
+
+                ; проверка настройки анимации и входа в мир
+                CHECK_CONFIG_FLAG_A Graphics, GRAPHICS_FOG_ANIMATION_BIT
+                JR Z, .ClearFog                                                 ; переход, если анимация тумана выключена
+                CHECK_MAIN_FLAG_A ML_ENTER_BIT
+                JR NZ, .ClearFog                                                ; переход, если карта отображается впервые
+
+                ; расчёт координат нового окна относительно предыдущего
+                LD A, L
+                SUB E
+                LD C, A
+                LD A, H
+                SUB D
+                LD B, A
+                OR C
+                RET Z                                                           ; выход, если начало окна не изменилось
+
+                ; сохранение старых состояний на месте обновляемых флагов гексагонов
+                PUSH BC
+                LD HL, Adr.RenderBuffer + RENDER_BUFFER_FOG
+                LD DE, Adr.RenderBuffer + RENDER_BUFFER_FLAGS
+                LD BC, TILEMAP_DATA_SIZE
+                LDIR
+                POP BC
+                LD DE, Adr.RenderBuffer + RENDER_BUFFER_FOG
+                LD H, HIGH Adr.RenderBuffer
+
+.ShiftRow       ; расчёт индекса первого гексагона в старом окне
+                LD A, B
+                ADD A, A    ; x2
+                ADD A, A    ; x4
+                ADD A, B    ; x5
+                ADD A, C
+                LD L, A
+                PUSH BC
+
+                ; проверка наличия строки в старом окне
+                LD A, B
+                CP TILEMAP_HEIGHT_DATA
+                JR C, .InRow                                                    ; переход, если строка была в старом окне
+                LD C, TILEMAP_WIDTH_DATA
+
+.InRow          LD B, TILEMAP_WIDTH_DATA
+.ShiftHex       ; проверка наличия гексагона в старом окне
+                LD A, C
+                CP TILEMAP_WIDTH_DATA
+                LD A, #00
+                JR NC, .ShiftWrite                                              ; переход, если гексагон появился при прокрутке
+                LD A, (HL)
+
+.ShiftWrite     LD (DE), A
+                INC L
+                INC E
+                INC C
+                DJNZ .ShiftHex
+
+                ; переход к следующей строке окна
+                POP BC
+                INC B
+                LD A, E
+                CP RENDER_BUFFER_HEIGHT
+                JR NZ, .ShiftRow                                                ; переход, если остались строки тумана
+                RET
+
+.ClearFog       ; сброс состояний тумана для всего окна карты
+                LD HL, Adr.RenderBuffer + RENDER_BUFFER_FOG
+                LD DE, Adr.RenderBuffer + RENDER_BUFFER_FOG + 1
+                LD BC, TILEMAP_DATA_SIZE - 1
+                LD (HL), #00
+                LDIR
+                RET
+                ; -----------------------------------------
+                ; запуск рассеивания для гексагонов, открытых текущим событием
+                ; IY - адрес структуры FEventReconnaissance
+                ; -----------------------------------------
+.Reveal         PUSH IX
+                LD IX, Adr.RenderBuffer
+                LD DE, (.FogOrigin)
+.FogMap         EQU $+1
+                LD HL, #0000                                                    ; адрес метаданных первого гексагона старого окна
+
+.RevealRow      ; проверка нижней границы карты
+                LD A, (GameSession.MapSize.Height)
+                CP D
+                JR Z, .RevealDone                                               ; переход, если достигнут конец карты
+                JR C, .RevealDone                                               ; переход, если строка ниже границы карты
+                PUSH DE
+                PUSH HL
+                LD A, (GameSession.MapSize.Width)
+                LD C, A
+                LD B, .LENGTH_LINE
+
+.RevealHex      ; проверка правой границы карты
+                LD A, E
+                CP C
+                JR NC, .RevealNext                                              ; переход, если гексагон за правой границей карты
+
+                ; сравнение прежней видимости с результатом рекогносцировки
+                BIT RENDER_FLAG_HEX_FOG_BIT, (IX + RENDER_BUFFER_FLAGS)
+                JR NZ, .RevealNext                                              ; переход, если гексагон был открыт
+                BIT MAP_META_FOG_PLAYER_1_BIT, (HL)
+                JR Z, .RevealNext                                               ; переход, если гексагон остался закрытым
+
+                ; проверка повторной разведки до обновления буфера
+                BIT RENDER_FOG_RECON_BIT, (IX + RENDER_BUFFER_FOG)
+                JR NZ, .RevealNext                                              ; переход, если рассеивание уже началось
+
+                ; расчёт направления от центра рекогносцировки
+                PUSH BC
+                PUSH HL
+                CALL .Direction
+                SET RENDER_FOG_RECON_BIT, A
+                LD C, A
+
+                ; в режиме рассеивания бит сдвига Idle удерживает первый кадр на текущем тике
+                LD A, (Fog.TickCounter)
+                DEC A
+                JR NZ, .Start                                                   ; переход, если до смены кадра остались тики
+                SET RENDER_FOG_HALF_BIT, C
+
+.Start          LD (IX + RENDER_BUFFER_FOG), C
+                POP HL
+                POP BC
+
+.RevealNext     INC HL
+                INC E
+                INC IXL
+                DJNZ .RevealHex
+
+                ; переход к метаданным следующей строки карты
+                POP HL
+                POP DE
+                LD B, #00
+                ADD HL, BC
+                INC D
+                LD A, IXL
+                CP TILEMAP_DATA_SIZE
+                JR NZ, .RevealRow                                               ; переход, если остались строки буфера
+
+.RevealDone     POP IX
+                RET
+                ; -----------------------------------------
+                ; направление рассеивания в сетке со сдвигом нечётных строк на полгексагона
+                ; -----------------------------------------
+.Direction      ; расчёт смещения по горизонтали в половинах гексагона
+                LD A, D
+                AND 1 << FOG_ROW_ODD_BIT
+                LD C, A
+                LD A, E
+                SUB (IY + FEventReconnaissance.Position.X)
+                ADD A, A    ; x2
+                ADD A, C
+                BIT FOG_ROW_ODD_BIT, (IY + FEventReconnaissance.Position.Y)
+                JR Z, .DeltaX                                                   ; переход, если центр находится в чётной строке
+                DEC A
+
+.DeltaX         LD C, A
+                ; проверка совпадения с центром рекогносцировки
+                LD A, D
+                SUB (IY + FEventReconnaissance.Position.Y)
+                LD H, A
+                OR C
+                RET Z                                                           ; выход, если туман расходится из центра во все стороны
+
+                ; расчёт границы между боковым и диагональным направлениями
+                LD A, H
+                OR A
+                JP P, .AbsY                                                     ; переход, если гексагон на уровне центра или ниже
+                NEG
+
+.AbsY           LD L, A
+                ADD A, A    ; x2
+                ADD A, L    ; x3
+                LD L, A
+                LD A, C
+                OR A
+                JP P, .AbsX                                                     ; переход, если гексагон на оси центра или правее
+                NEG
+
+.AbsX           CP L
+                JR C, .Diagonal                                                 ; переход, если гексагон в диагональном секторе
+                JR Z, .Diagonal                                                 ; переход, если гексагон на границе секторов
+
+                ; выбор восточного или западного направления
+                LD A, C
+                OR A
+                LD A, RENDER_FOG_FRAME_COUNT * (FOG_DIR_E_BIT + 1)
+                RET P                                                           ; выход, если гексагон восточнее центра
+                LD A, RENDER_FOG_FRAME_COUNT * (FOG_DIR_W_BIT + 1)
+                RET
+
+.Diagonal       ; проверка положения относительно строки центра
+                LD A, H
+                OR A
+                JP M, .North                                                    ; переход, если гексагон севернее центра
+
+                ; выбор южного направления
+                LD A, C
+                OR A
+                LD A, RENDER_FOG_FRAME_COUNT * (FOG_DIR_SE_BIT + 1)
+                RET P                                                           ; выход, если туман рассеивается на юго-восток
+                LD A, RENDER_FOG_FRAME_COUNT * (FOG_DIR_SW_BIT + 1)
+                RET
+
+.North          ; выбор северного направления
+                LD A, C
+                OR A
+                LD A, RENDER_FOG_FRAME_COUNT * (FOG_DIR_NE_BIT + 1)
+                RET P                                                           ; выход, если туман рассеивается на северо-восток
+                LD A, RENDER_FOG_FRAME_COUNT * (FOG_DIR_NW_BIT + 1)
+                RET
+                ; -----------------------------------------
 
                 display " - Update render buffer:\t\t\t\t", /A, RenderBuffer, "\t= busy [ ", /D, $-RenderBuffer, " byte(s)  ]"
 

@@ -218,6 +218,6 @@ Copy:           LDI     ; FSprite.Info.Width
                 SCF                                                             ; установка флага, успешность добавления
                 RET
 
-                display " - Sprite add:\t\t\t\t\t", /A, Add, "\t= busy [ ", /D, $-Add, " byte(s)  ]"
+                display " - Sprite add:\t\t\t\t\t\t\t= busy [ ", /D, $-Add, " byte(s) ]"
 
                 endif ; ~_SPRITE_ADD_

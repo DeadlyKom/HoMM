@@ -70,6 +70,6 @@ FillSpriteIndices:
                 DJNZ .Loop
                 RET
 
-                display " - Sprite fill sprite indices:\t\t\t", /A, FillSpriteIndices, "\t= busy [ ", /D, $-FillSpriteIndices, " byte(s)  ]"
+                display " - Sprite fill sprite indices:\t\t\t\t\t= busy [ ", /D, $-FillSpriteIndices, " byte(s) ]"
 
                 endif ; ~_SPRITE_FILL_SPRITE_INDICES_

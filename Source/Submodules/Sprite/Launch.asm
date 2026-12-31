@@ -15,6 +15,6 @@ Launch:         ; сохранение страницы сабмодуля ре�
                 SAVE_ASSETS_PAGE Kernel.Submodules.Sprite.Page
                 JP Launch.Deploy                                                ; развёртывание процедур в общей памяти
 
-                display " - Launch submodule 'Sprite':\t\t\t\t\t= busy [ ", /D, $-Launch, " byte(s) ]"
+                display " - Launch submodule 'Sprite':\t\t\t\t\t\t= busy [ ", /D, $-Launch, " byte(s) ]"
 
                 endif ; ~_SUBMODULES_SPRITE_LAUNCH_

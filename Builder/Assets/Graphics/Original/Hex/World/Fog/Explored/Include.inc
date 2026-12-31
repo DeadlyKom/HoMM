@@ -4,15 +4,10 @@
 
                 module Explored                                                 ; граница тумана и рассеивание
                 ORG #0000
-                include "CreateSprites.inc"
-
-                ORG #0000
 Begin           EQU $
-                include "Pack.inc"
+                include "CreateSprites.inc"
 Size            EQU $-Begin
-                COMPRESSED_ASSET \
-                "Builder/Assets/Graphics/Original/Hex/World/Fog/Explored/Pack.pack", \
-                "Builder/Assets/Graphics/Compressed/Hex/World.Fog.Explored.pack.ar"
+                include "Pack.inc"
                 endmodule
 
                 endif ; ~ _GRAPHICS_HEXAGON_FOG_EXPLORED_INCLUDE_

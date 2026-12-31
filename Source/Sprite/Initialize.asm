@@ -14,6 +14,6 @@ Initialize:     XOR A
                 ; использования буфера, как карту инициализированных значений
                 JP_MEMSET_BYTE BUFFER_ADDRESS, EMPTY_INDEX, 256
 
-                display " - Sprite initialize:\t\t\t\t\t", /A, Initialize, "\t= busy [ ", /D, $-Initialize, " byte(s)  ]"
+                display " - Sprite initialize:\t\t\t\t\t\t\t= busy [ ", /D, $-Initialize, " byte(s) ]"
 
                 endif ; ~ _SPRITE_INITIALIZE_

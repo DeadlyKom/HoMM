@@ -22,7 +22,7 @@ FogExplored:    SET_PAGE_ASSETS                                                 
                 PUSH HL
                 POP IX                                                          ; адрес первого смещения
                 EX DE, HL                                                       ; адрес загруженного ресурса
-                LD BC, (Graphics.Hexagon.World.Fog.Explored.Columns - Graphics.Hexagon.World.Fog.Explored.Idle) / FOG_OFFSET_SIZE
+                LD BC, FOG_TABLE_SIZE / FOG_OFFSET_SIZE
 
 .FogColumn      ; проверка наличия графики столбца
                 LD HL, (IX + 0)
