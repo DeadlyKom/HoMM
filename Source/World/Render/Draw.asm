@@ -34,6 +34,10 @@ Draw:           ; -----------------------------------------
                 CALL World.ScreenBlock.Clear                                    ; очистка screen block'ов
                 CALL Event.Initialize                                           ; инициализация работы с событиями
 
+                ; проверка настройки первичного рассеивания тумана
+                CHECK_CONFIG_FLAG_A Graphics, GRAPHICS_FOG_ANIMATION_BIT
+                CALL NZ, .FirstSight                                            ; вызов, если разрешена анимация тумана
+
                 ; обновление миникарты с учётом разведки и положения камеры
                 CALL World.SharedCode.Render.Update.Minimap
 
@@ -86,6 +90,31 @@ Draw:           ; -----------------------------------------
 
                 RES_ALL_MAIN_FLAGS                                              ; сброс всех флагов
                 RET
+                ; -----------------------------------------
+                ; первичная разведка из гексагона выбранного героя
+                ; -----------------------------------------
+.FirstSight     ; проверка наличия героев на карте
+                LD A, (GameSession.WorldInfo + FWorldInfo.HeroNum)
+                OR A
+                RET Z                                                           ; выход, если на карте нет героев
+
+                ; получение центра и радиуса обзора героя
+                SET_PAGE_OBJECT                                                 ; включить страницу работы с объектами
+                LD A, (GameState.PlayerActions + FPlayerActions.SelectedHeroID)
+                CALL Character.Utilities.GetPosHexagon
+                CALL Character.Utilities.GetViewRadius
+                LD (Adr.EventBuffer + FEventReconnaissance.Position), DE
+                LD (Adr.EventBuffer + FEventReconnaissance.Radius), A
+
+                ; получение группы владельца героя
+                LD A, (IX + FCharacter.ParticipantID)
+                CALL Participant.Utilities.GetAdr.HL
+                LD A, (HL)
+                AND PLAYER_GROUP_MASK
+                LD (Adr.EventBuffer + FEventReconnaissance.Group), A
+                SET_PAGE_MAP                                                    ; включить страницу работы с картой
+                JP BufferUtilities.Reconnaissance.Initial
+                ; -----------------------------------------
                 display " - Main draw:\t\t\t\t\t\t", /A, Draw, "\t= busy [ ", /D, $-Draw, " byte(s)  ]"
 
                 endif ; ~_WORLD_RENDER_DRAW_

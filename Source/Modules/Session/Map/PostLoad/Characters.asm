@@ -48,7 +48,14 @@ Characters:     ; создание тестовых участников и пе
 
 .ReconLoop      PUSH BC                                                         ; сохранение счётчика и идентификатора персонажа
 
-                ; получение координат персонажа
+                ; проверка первичной разведки выбранного героя при входе в мир
+                LD A, (GameState.PlayerActions + FPlayerActions.SelectedHeroID)
+                CP C
+                JR NZ, .Explore                                                 ; переход, если это другой персонаж
+                CHECK_CONFIG_FLAG_A Graphics, GRAPHICS_FOG_ANIMATION_BIT
+                JR NZ, .NextHero                                                ; переход, если обзор героя откроется по кольцам
+
+.Explore        ; получение координат персонажа
                 LD A, C
                 ; -----------------------------------------
                 ; получить позицию персонажа в гексагонах
@@ -107,7 +114,7 @@ Characters:     ; создание тестовых участников и пе
                 ; -----------------------------------------
                 CALL BufferUtilities.Reconnaissance
 
-                ; следующий персонаж
+.NextHero       ; следующий персонаж
                 SET_PAGE_OBJECT                                                 ; включить страницу работы с объектами
                 POP BC
                 INC C

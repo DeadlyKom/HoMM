@@ -24,8 +24,8 @@ Reconnaissance.Event
                 ; -----------------------------------------
                 CALL Utilities.GetFogBit
 
-                ; чтение радиуса обзора из события
-                LD A, (IY + FEventReconnaissance.Radius)
+                ; чтение радиуса текущего кольца разведки
+                LD A, (IY + FEventReconnaissance.Ring)
 
                 ; чтение координат рекогносцировки
                 LD DE, (IY + FEventReconnaissance.Position)
@@ -59,7 +59,6 @@ Reconnaissance.Event
 ;   ℹ️ код расположен в странице 1
 ; -----------------------------------------
 Reconnaissance: ; расчёт адреса из таблицы
-                DEC A
                 ADD A, A    ; x2
                 ADD A, LOW .RadiusTable
                 LD L, A
@@ -173,7 +172,8 @@ Reconnaissance: ; расчёт адреса из таблицы
 
                 RET
 
-.RadiusTable    DW .Radius_1
+.RadiusTable    DW .Radius_0
+                DW .Radius_1
                 DW .Radius_2
                 DW .Radius_3
                 DW .Radius_4
@@ -184,6 +184,7 @@ Reconnaissance: ; расчёт адреса из таблицы
                 ; первое значение, смещение по оси Y от центра
                 ; последующие значения смещения влево и вправо от центра, 
                 ; начиная от вехней точки окружности до нижней
+.Radius_0       DB 0, 0, #FF                                                    ; только гексагон героя
 .Radius_1       DB 1, 1,1,1, #FF
 .Radius_2       DB 2, 1,2,2,2,1, #FF
 .Radius_3       DB 3, 2,2,3,3,3,2,2, #FF
@@ -192,5 +193,81 @@ Reconnaissance: ; расчёт адреса из таблицы
 .Radius_6       DB 6, 3,4,4,5,5,6,6,6,5,5,4,4,3, #FF
 .Radius_7       DB 7, 4,4,5,5,6,6,7,7,7,6,6,5,5,4,4, #FF
 
+; -----------------------------------------
+; первичная разведка при появлении героя
+; In:
+;   Adr.EventBuffer - группа, координаты и радиус обзора героя
+; Out:
+; Corrupt:
+;   HL, DE, BC, AF
+; -----------------------------------------
+Reconnaissance.Initial
+                ; проверка принадлежности героя отображаемой группе
+                LD A, (Adr.EventBuffer + FEventReconnaissance.Group)
+                CALL Utilities.GetFogBit
+                LD DE, (Adr.EventBuffer + FEventReconnaissance.Position)
+                LD A, C
+                CP MAP_META_FOG_PLAYER_1_BIT
+                JR NZ, .Instant                                                 ; переход, если герой принадлежит другой группе
+
+                ; проверка видимости центра при возврате в мир
+                CALL Utilities.GetMetaArrayAdr
+                BIT MAP_META_FOG_PLAYER_1_BIT, (HL)
+                JR NZ, .Instant                                                 ; переход, если гексагон героя уже открыт
+
+                ; запуск разведки с нулевого радиуса
+                XOR A
+                LD (Adr.EventBuffer + FEventReconnaissance.Ring), A
+                LD (Adr.EventBuffer + FEventReconnaissance.Frames), A
+                JR .Add
+
+.Instant        ; восстановление полного обзора без повторного рассеивания
+                LD A, (Adr.EventBuffer + FEventReconnaissance.Radius)
+                JP Reconnaissance
+                ; -----------------------------------------
+                ; раскрытие следующего кольца по таймеру тумана
+                ; -----------------------------------------
+.NextRingFrame  EQU 5                                                           ; кадр текущего кольца, на котором открывается следующее
+.Wave           ; проверка смены кадра рассеивания
+                LD A, (Fog.TickCounter)
+                DEC A
+                JR NZ, .Queue                                                   ; переход, если кадр тумана ещё не сменился
+
+                ; проверка завершения анимации предыдущего кольца
+                LD A, (IY + FEventReconnaissance.Frames)
+                OR A
+                JR Z, .Open                                                     ; переход, если открывается гексагон героя
+                DEC (IY + FEventReconnaissance.Frames)
+                JR NZ, .Queue                                                   ; переход, если задержка ещё не истекла
+
+.Open           ; проверка достижения радиуса обзора героя
+                LD A, (IY + FEventReconnaissance.Ring)
+                CP (IY + FEventReconnaissance.Radius)
+                JP NC, Reconnaissance.Event                                     ; переход, если открывается последнее кольцо
+
+                ; сохранение следующего кольца до обновления миникарты
+                LD (IY + FEventReconnaissance.Frames), .NextRingFrame - 1       ; отсчёт с первого кадра
+                INC (IY + FEventReconnaissance.Ring)
+                CALL .Queue
+                DEC (IY + FEventReconnaissance.Ring)
+                JP Reconnaissance.Event
+
+.Queue          ; перенос данных обработанного события для следующего прохода
+                LD HL, Adr.ExtraBuffer
+                LD DE, Adr.EventBuffer + FEvent
+                LD BC, FEventReconnaissance - FEvent
+                LDIR
+
+.Add            ; создание события перед отрисовкой мира
+                LD HL, Adr.EventBuffer
+                LD (HL), EVENT_BEFORE_RENDER | EVENT_LIFETIME_ONCE
+                INC L
+                LD (HL), #00
+                INC L
+                LD (HL), Page.Page1
+                LD HL, .Wave
+                LD (Adr.EventBuffer + FEventReconnaissance.Super.Function), HL
+                JP Event.Add
+                ; -----------------------------------------
                 display " - Reconnaissance:\t\t\t\t\t", /A, Reconnaissance.Event, "\t= busy [ ", /D, $-Reconnaissance.Event, " byte(s)  ]"
                 endif ; ~_BUFFERS_RECONNAISSANCE_

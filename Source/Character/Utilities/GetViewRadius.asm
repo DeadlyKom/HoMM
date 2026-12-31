@@ -12,7 +12,7 @@
 ; -----------------------------------------
 GetViewRadius:  ; ToDo: используя данные о персонаже FCharacter, получить
                 ;       радиус обзора с учётом класса и навыков FSecondarySkill
-                LD A, 1
+                LD A, CHARACTER_VIEW_RADIUS
                 RET
 
                 endif ; ~_CHARACTER_UTILITIES_GET_VIEW_RADIUS_

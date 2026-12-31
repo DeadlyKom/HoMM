@@ -32,6 +32,7 @@ Request:        ; ToDo: учесть модификатор разведки г�
 
                 ; определение радиуса рекогносцировки
                 CALL Character.Utilities.GetViewRadius                          ; получение радиуса обзора персонажа
+                LD (Adr.EventBuffer + FEventReconnaissance.Ring), A             ; при движении сразу открывается весь радиус
                 LD (Adr.EventBuffer + FEventReconnaissance.Radius), A           ; сохранение радиуса обзора в событии
 
                 ; создание события рекогносцировки для группы

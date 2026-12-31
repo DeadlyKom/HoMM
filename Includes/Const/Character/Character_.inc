@@ -2,6 +2,7 @@
                 ifndef _CONST_CHARACTER_
                 define _CONST_CHARACTER_
 CHARACTER_SIZE              EQU 32                                              ; размер структуры объекта Character
+CHARACTER_VIEW_RADIUS       EQU 2                                               ; радиус обзора персонажа в гексагонах
 MAX_PARTICIPANT_PLAYER      EQU 0x04                                            ; максимальное количество героев у игрока
 MAX_PARTICIPANT_CHARACTERS  EQU 0x08                                            ; максимальное количество героев участника
 

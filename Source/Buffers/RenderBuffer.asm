@@ -461,13 +461,28 @@ RenderBuffer:
                 SET RENDER_FOG_RECON_BIT, A
                 LD C, A
 
-                ; в режиме рассеивания бит сдвига Idle удерживает первый кадр на текущем тике
+                ; проверка необходимости полного рассеивания внутри радиуса обзора
+                LD A, (IY + FEventReconnaissance.Ring)
+                CP (IY + FEventReconnaissance.Radius)
+                JR NC, .Edge                                                    ; переход, если открывается граница тумана
+
+                ; удержание первого кадра внутреннего кольца до вывода
                 LD A, (Fog.TickCounter)
                 DEC A
-                JR NZ, .Start                                                   ; переход, если до смены кадра остались тики
-                SET RENDER_FOG_HALF_BIT, C
+                LD A, RENDER_FOG_WAIT_FULL
+                JR Z, .First                                                    ; переход, если кадр сменится до отрисовки
+                LD A, RENDER_FOG_RECON_FULL
+                JR .First
 
-.Start          LD (IX + RENDER_BUFFER_FOG), C
+.Edge           ; удержание первого кадра границы до вывода
+                LD A, (Fog.TickCounter)
+                DEC A
+                LD A, #00
+                JR NZ, .First                                                   ; переход, если до смены кадра остались тики
+                LD A, RENDER_FOG_WAIT_EDGE
+
+.First          OR C
+                LD (IX + RENDER_BUFFER_FOG), A
                 POP HL
                 POP BC
 

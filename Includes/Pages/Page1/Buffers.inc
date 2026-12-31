@@ -28,4 +28,5 @@ BufferUtilities:
 .SpriteBound.Wrap               EQU Page1.Buffer.SpriteBound.Wrap                           ; обновление Render-буфера указанного bound спрайта              (обёртка)
 .Reconnaissance                 EQU Page1.Buffer.Reconnaissance                             ; рекогносцировка
 .Reconnaissance.Event           EQU Page1.Buffer.Reconnaissance.Event                       ; рекогносцировка                                               (обёртка)
+.Reconnaissance.Initial         EQU Page1.Buffer.Reconnaissance.Initial         ; первичная разведка из центра
                 endif ; ~_PAGE_1_BUFFERS_

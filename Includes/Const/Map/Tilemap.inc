@@ -71,6 +71,9 @@ RENDER_FOG_NEIGHBORS_MASK   EQU FOG_DIR_E | FOG_DIR_SE | FOG_DIR_SW | \
 RENDER_FOG_FRAME_MASK       EQU RENDER_FOG_FRAME_COUNT - 1                      ; маска номера кадра анимации тумана
 RENDER_FOG_DIR_MASK         EQU %00111000                                       ; маска номера анимации рассеивания
 RENDER_FOG_RECON_MASK       EQU RENDER_FOG_DIR_MASK | RENDER_FOG_FRAME_MASK     ; маска направления и фазы рассеивания
+RENDER_FOG_RECON_FULL       EQU 1 << RENDER_FOG_HALF_BIT                        ; флаг, полное рассеивание внутреннего кольца
+RENDER_FOG_WAIT_EDGE        EQU RENDER_FOG_FRAME_MASK                           ; начало короткого рассеивания в текущем тике
+RENDER_FOG_WAIT_FULL        EQU RENDER_FOG_WAIT_EDGE - 1                        ; начало полного рассеивания в текущем тике
 
 ; -----------------------------------------
 ; параметры таблиц смещений графики тумана

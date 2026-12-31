@@ -227,23 +227,36 @@ Tick:           ; проверка периода обновления аним�
                 RET Z                                                           ; выход, если ни один гексагон не закончил рассеивание
                 JP Page1.Buffer.RenderBuffer.FogIdle
 
-.Recon          ; проверка начала рассеивания на текущем тике
-                BIT RENDER_FOG_HALF_BIT, A
-                JR Z, .Advance                                                  ; переход, если первый кадр уже был показан
-                RES RENDER_FOG_HALF_BIT, A
-                LD (DE), A
-                JR .NextHexagon
-
-.Advance        ; проверка последнего кадра перед переходом к границе тумана
-                AND RENDER_FOG_FRAME_MASK
+.Recon          ; проверка последнего кадра границы и внутренних колец
+                AND RENDER_FOG_RECON_FULL | RENDER_FOG_FRAME_MASK
                 CP Const.ReconFrames - 1
-                JR NC, .Complete                                                ; переход, если пора восстановить маску закрытых соседей
+                JR Z, .Complete                                                 ; переход, если завершилось рассеивание на границе
+                CP RENDER_FOG_RECON_FULL | RENDER_FOG_FRAME_MASK
+                JR Z, .Complete                                                 ; переход, если завершилось полное рассеивание
+
+                ; проверка начала рассеивания перед текущей сменой кадра
+                CP RENDER_FOG_WAIT_EDGE
+                JR Z, .FirstEdge                                                ; переход, если начинается рассеивание на границе
+                CP RENDER_FOG_WAIT_FULL
+                JR Z, .FirstFull                                                ; переход, если начинается полное рассеивание
 
                 ; смена кадра с сохранением направления рассеивания
                 LD A, (DE)
                 INC A
                 LD (DE), A
                 JR .Update
+
+.FirstFull      ; установка первого кадра внутреннего кольца
+                LD A, (DE)
+                AND (1 << RENDER_FOG_RECON_BIT) | RENDER_FOG_DIR_MASK
+                OR RENDER_FOG_RECON_FULL
+                JR .First
+
+.FirstEdge      ; установка первого кадра границы
+                LD A, (DE)
+                AND (1 << RENDER_FOG_RECON_BIT) | RENDER_FOG_DIR_MASK
+.First          LD (DE), A
+                JR .NextHexagon
 
 .Complete       ; завершение рассеивания и возврат к границе тумана
                 XOR A
