@@ -17,6 +17,7 @@ InView:         ; инициализация
                 LD (AddObjects.Offset), A
                 LD (AddObjects.OffsetUI), A
                 LD (AddObjects.OffsetDecal), A
+                LD IYL, A                                                       ; сброс счётчика объектов UI
                 LD IX, AddObjects
                 EXX
 
@@ -69,9 +70,14 @@ InView:         ; инициализация
                 
                 EXX
 
+                ; сохранение количества объектов UI для обоих проходов по SortBuffer
+                LD A, IYL
+                LD (Draw.NumUI), A
+
+                ; проверка наличия объектов в списке
 .Num            EQU $+1
                 LD A, #00
-                OR A                                                            ; выставление флагов
+                OR A
                 RET
 ; -----------------------------------------
 ; добавление объектов чанка в список видимых объектов
@@ -82,6 +88,7 @@ InView:         ; инициализация
 ; Out:
 ;   Adr.SortBuffer - адреса объектов в порядке Decal, World, UI
 ;   InView.Num     - количество объектов в SortBuffer
+;   IYL            - количество объектов UI в SortBuffer
 ; Corrupt:
 ;   HL, BC, AF, HL', DE', BC', AF'
 ; Note:
@@ -339,6 +346,7 @@ AddObjects:     ; инициализация
 ;   сортировка сохраняет порядок добавления объектов с одинаковым ZOrder
 ; -----------------------------------------
 .InsertUI       ; вставка нового UI объекта в список
+                INC IYL                                                         ; увеличение количества объектов UI
                 EX DE, HL
                 LD (HL), E
                 INC L

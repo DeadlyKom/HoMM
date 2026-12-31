@@ -86,7 +86,6 @@ PipelineHexagons:
                 ; -----------------------------------------
                 SET_PAGE_OBJECT                                                 ; включить страницу работы с объектами
                 CALL World.SharedCode.Render.Object.InView                      ; формирование списка объектов в области видимости
-                PUSH AF
                 CALL NZ, World.SharedCode.Render.Object.DirtyEnvir              ; анализ видимых объектов и выставление флагов гексагонов, которые требуется перерисовать
 
                 SET_PAGE_MAP                                                    ; включить страницу работы с картой
@@ -95,15 +94,16 @@ PipelineHexagons:
                 RESTORE_BC                                                      ; защитная от порчи данных с разрешённым прерыванием
                 CALL Draw.HexByDL
 
+                SET_PAGE_SCREEN_SHADOW                                          ; включение страницы теневого экрана
+                CALL World.ScreenBlock.HexAnalysis                              ; анализ обновления гексагонов
+
+                CALL Object.Draw                                                ; отображение объектов без UI
+
                 ; проверка настройки анимации тумана войны
                 CHECK_CONFIG_FLAG Graphics, GRAPHICS_FOG_ANIMATION_BIT
                 CALL NZ, Draw.FogByDL                                           ; вызов, если анимация тумана включена
 
-                SET_PAGE_SCREEN_SHADOW                                          ; включение страницы теневого экрана
-                CALL World.ScreenBlock.HexAnalysis                              ; анализ обновления гексагонов
-
-                POP AF
-                CALL NZ, Object.Draw                                            ; отображение объектов в массиве SortBuffer
+                CALL Object.Draw.FromUI                                         ; отображение объектов интерфейса
 
                 ; -----------------------------------------
                 SET_MODULE_PAGE_World                                           ; включить страницу модуля "мира"

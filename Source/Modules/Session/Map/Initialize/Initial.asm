@@ -20,6 +20,10 @@ Initial:        PUSH HL
                 ; формирование смещений соседей по ширине загруженной карты
                 CALL Tables.TG_FogBypass
 
+                ; выбор начального значения для сдвига кадров тумана на карте
+                LD A, R
+                LD (Page1.Buffer.RenderBuffer.FogSeed), A
+
                 ; очистка структуры управления популяцией ИИ (FAIDirector)
                 LD HL, Session.SharedCode.Director.AIDirector
                 LD DE, Session.SharedCode.Director.AIDirector + 1
