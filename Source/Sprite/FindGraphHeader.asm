@@ -63,6 +63,6 @@ FindGraphHeader:;
                 SCF                                                             ; ошибка поиска
                 RET
 
-                display " - Sprite find GraphHeader:\t\t\t\t", /A, FindGraphHeader, "\t= busy [ ", /D, $-FindGraphHeader, " byte(s)  ]"
+                display " - Sprite find GraphHeader:\t\t\t\t\t\t= busy [ ", /D, $-FindGraphHeader, " byte(s) ]"
 
                 endif ; ~_SPRITE_FIND_GRAPH_HEADER_

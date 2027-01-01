@@ -48,6 +48,8 @@
                 ADD_ASSETS 3, PAGE_N, 0x0000, "Builder/Assets/Code/Compressed/Submodules.Contour.pack.ar", Submodules.Contour.Size.Sector.ar
                 ; ASSETS_ID_SUBMODULE_HEX_OVERLAY
                 ADD_ASSETS 3, PAGE_N, 0x0000, "Builder/Assets/Code/Compressed/Submodules.HexOverlay.pack.ar", Submodules.HexOverlay.Size.Sector.ar
+                ; ASSETS_ID_SUBMODULE_SPRITE
+                ADD_ASSETS 3, PAGE_N, 0x0000, "Builder/Assets/Code/Compressed/Submodules.Sprite.pack.ar", Submodules.Sprite.Size.Sector.ar
                 ; ASSETS_ID_DEFAULT_SETTINGS
                 ADD_ASSETS 3, Page.ObjectDefaultSettings, Adr.ObjectDefaultSettings, "Builder/Assets/Metadata/Compressed/Default/DefaultSettings.meta.ar", Metadata.Default.Size.Sector.ar
                 ; ASSETS_ID_CURSOR_PACK

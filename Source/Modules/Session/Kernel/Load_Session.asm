@@ -40,6 +40,7 @@ Load_Session:   ; копирование блока
                 LD B, #00   ; идентификатор картинки (временно)
                 LAUNCH_ASSET_FUNCTION Progress.Initialize, ExecuteModule.Progress
                 PUSH_USER_HANDLER                                               ; сохранить обработчик прерываний
+                CALL_IN_PAGE Page.AssetManager, Kernel.Submodules.Sprite        ; запуск сабмодуля регистрации спрайтов
                 SET_USER_HANDLER SharedCode.Interrupt                           ; установить обработчик на время загрузки
 
                 ; копирование календарного времени из слота в состояние "сессии"
@@ -55,6 +56,7 @@ Load_Session:   ; копирование блока
                 ; загрузка карты
                 LD A, (GameSession.SaveSlot + FSaveSlot.MapID)
                 CALL SharedCode.Load.Map
+                EXE_ASSETS_NOT_PARAM ASSETS_ID_SUBMODULE_SPRITE, Sprite.Release ; освобождение сабмодуля регистрации спрайтов
                 CALL SharedCode.PostLoad.Launch                                 ; подготовка карты к использованию
 
                 ; установка порога завершения подготовки сессии
