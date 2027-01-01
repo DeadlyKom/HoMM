@@ -52,7 +52,7 @@ Core:           EI
                 ; -----------------------------------------
                 LD HL, .DefaultConfig
                 LD DE, Adr.GameConfig
-                LD BC, Size.GameConfig
+                LD BC, FGameConfig
                 CALL Memcpy.FastLDIR
 
                 ; -----------------------------------------
