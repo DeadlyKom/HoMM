@@ -142,7 +142,7 @@ UpdateParticles:
                 SUB H
 
                 LD L, A
-                ADD A, A
+                ADD A, A    ; << 1
                 SBC A, A
                 LD H, A
                 
@@ -181,7 +181,7 @@ UpdateParticles:
                 SUB H
 
                 LD L, A
-                ADD A, A
+                ADD A, A    ; << 1
                 SBC A, A
                 LD H, A
 

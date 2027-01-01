@@ -36,8 +36,8 @@ InsufficientRAM ; -----------------------------------------
                 ; -----------------------------------------
                 
 .Loop           LD A, R
-                ADD A, A
-                ADD A, A
+                ADD A, A    ; << 1
+                ADD A, A    ; << 1
                 SBC A, A
                 AND #07
                 OUT (#FE), A

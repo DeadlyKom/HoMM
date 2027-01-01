@@ -153,7 +153,7 @@ DrawOR_XOR:     ; проверка положения спрайта относ�
                 ; расчёт шага трафарета с учётом пропущенных байтов спрайта
                 ADD A, IYH
                 LD (Function.OR_XOR.NextRow.StencilStep), A                     ; младший байт шага трафарета
-                ADD A, A
+                ADD A, A    ; << 1
                 SBC A, A
                 LD (Function.OR_XOR.NextRow.StencilStep + 1), A                 ; старший байт шага трафарета
 
@@ -233,7 +233,7 @@ DrawOR_XOR:     ; проверка положения спрайта относ�
                 LD A, D                                                         ; хранит позицию спрайта по вертикали в пикселях
                 SUB Const.StencilPosY << 3
                 LD L, A
-                ADD A, A
+                ADD A, A    ; << 1
                 SBC A, A
                 LD H, A
                 LD B, H
@@ -251,7 +251,7 @@ DrawOR_XOR:     ; проверка положения спрайта относ�
                 AND %00011111
                 SUB Const.StencilPosX                                           ; X / 8 - 25
                 LD C, A
-                ADD A, A
+                ADD A, A    ; << 1
                 SBC A, A
                 LD B, A
 

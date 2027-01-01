@@ -67,7 +67,7 @@ Distance:       PUSH BC                                                         
 
                 ; знаково расширить смещение строки до 16 бит
                 LD C, A
-                ADD A, A
+                ADD A, A    ; << 1
                 SBC A, A
                 LD B, A
                 ADD HL, BC  ; HL - глобальная координата CurrentX
@@ -114,7 +114,7 @@ Distance:       PUSH BC                                                         
 
                 ; знаково расширить смещение целевой строки до 16 бит
                 LD C, A
-                ADD A, A
+                ADD A, A    ; << 1
                 SBC A, A
                 LD B, A
                 ADD HL, BC  ; HL - глобальная координата TargetX

@@ -22,8 +22,8 @@ TG_ScrAdr:      ; -----------------------------------------
 .RowLoop        ; расчёт младший байт
                 LD A, L
                 AND D
-                ADD A, A
-                ADD A, A
+                ADD A, A    ; << 1
+                ADD A, A    ; << 1
                 LD (HL), A
 
                 INC H

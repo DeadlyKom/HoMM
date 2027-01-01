@@ -50,8 +50,8 @@ PixelAddressP:  LD A, D
                 ; OR #C0
                 EX AF, AF'
                 LD A, D
-                ADD A, A
-                ADD A, A
+                ADD A, A    ; << 1
+                ADD A, A    ; << 1
                 LD D, A
                 LD A, E
                 RRA
