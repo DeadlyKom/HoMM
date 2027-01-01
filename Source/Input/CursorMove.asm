@@ -38,19 +38,19 @@ MoveDown:           LD HL, Mouse.PositionY
 .SetMaxLocationY    LD A, #BF                               ; фиксируем значение
                     JR SetMouseLocationY
 
-InitAcceleration:   LD A, (GameConfig.SpeedCursorMin)
+InitAcceleration:   LD A, (GameConfig.Options.Input.SpeedCursorMin)
 .Set                LD (Speed), A
                     NEG
                     LD (NegSpeed), A
                     RET
-AccelerateCursor:   LD HL, GameConfig.SpeedCursorMax
+AccelerateCursor:   LD HL, GameConfig.Options.Input.SpeedCursorMax
                     LD A, (Speed)
                     INC A
                     CP (HL)
                     RET NC
 
                     JR InitAcceleration.Set
-DecelerateCursor:   LD HL, GameConfig.SpeedCursorMin
+DecelerateCursor:   LD HL, GameConfig.Options.Input.SpeedCursorMin
                     LD A, (Speed)
                     DEC A
                     CP (HL)

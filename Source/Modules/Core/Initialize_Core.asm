@@ -109,15 +109,29 @@ Core:           EI
                     VK_SPACE,                                                   ; клавиша по умолчанию режима "остановки времени"
                     VK_Q,                                                       ; клавиша перехода к предыдущему
                     VK_E,                                                       ; клавиша перехода к следующему
-                    ;
-                    O_CENTER_SMOOTH | \
-                    INPUT_KEYBOARD | \
-                    O_DESC_TRANSPARENT | \
-                    O_SHOW_HEX_GRID,                                            ; флаги игровых настроек
-                    CURSOR_MIN_SPEED,                                           ; минимальная скорость курсора
-                    CURSOR_MAX_SPEED,                                           ; максимальная скорость курсора
-                    2,                                                          ; скорость скролла тайловой карты
-                    PLAYBACK_SPEED_DEFAULT                                      ; масштаб проигрывания мирового времени
+                    ; игровые настройки
+                    {
+                        ; игровой процесс
+                        {
+                            GAMEPLAY_AUTOSAVE_OFF,                              ; автосохранение
+                            PLAYBACK_SPEED_DEFAULT                              ; масштаб проигрывания мирового времени
+                        },
+                        { GRAPHICS_FOG_ANIMATION_ON | GRAPHICS_HEX_GRID_ON },   ; графика
+                        { AUDIO_MUSIC_ON },                                     ; звук
+                        ; интерфейс
+                        {
+                            INTERFACE_LANGUAGE_ENGLISH | \
+                            INTERFACE_DESC_TRANSPARENT | \
+                            INTERFACE_CAMERA_SMOOTH,                            ; флаги интерфейса
+                            2                                                   ; скорость скролла тайловой карты
+                        },
+                        ; управление
+                        {
+                            INPUT_DEVICE_KEYBOARD,                              ; устройство ввода
+                            CURSOR_MIN_SPEED,                                   ; минимальная скорость курсора
+                            CURSOR_MAX_SPEED                                    ; максимальная скорость курсора
+                        }
+                    }
                 }
 
 .DefaultSlot    FSaveSlot {

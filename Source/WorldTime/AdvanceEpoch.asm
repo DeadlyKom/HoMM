@@ -10,10 +10,10 @@
 ; Note:
 ;   вызывается только на переходе CadenceStep 7 -> 0
 ;   каждая новая эпоха продвигает игровое время
-;   с масштабом GameConfig.PlaybackSpeed без повторного обхода планировщика
+;   с масштабом GameConfig.Options.Gameplay.PlaybackSpeed без повторного обхода планировщика
 ; ----------------------------------------
 AdvanceEpoch:   ; чтение скорости проигрывания
-                LD A, (GameConfig.PlaybackSpeed)
+                LD A, (GameConfig.Options.Gameplay.PlaybackSpeed)
 
                 ifdef _DEBUG
                 OR A

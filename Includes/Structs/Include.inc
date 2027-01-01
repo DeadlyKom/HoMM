@@ -16,7 +16,6 @@
                 include "Path.inc"
                 include "Tick.inc"
                 include "Size.inc"
-                include "Keys.inc"
                 include "Frame.inc"
                 include "WorldInfo.inc"
                 include "WorldTime.inc"
@@ -42,9 +41,6 @@
                 include "Object/Include.inc"
                 include "StateTree/Include.inc"
 
-                include "Game_State.inc"
-                include "Game_Config.inc"
-                include "Hard_Config.inc"
-                include "Game_Session.inc"
+                include "Game/Include.inc"
 
                 endif ; ~_STRUCTS_INCLUDE_

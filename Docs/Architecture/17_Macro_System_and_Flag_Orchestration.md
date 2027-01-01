@@ -108,8 +108,8 @@
 - `RES_RENDER_FLAGS`
 
 Они используют:
-- `Includes/Structs/Game_State.inc`
-- `Includes/Variables/Game_State.inc`
+- `Includes/Structs/Game/State.inc`
+- `Includes/Variables/Game/State.inc`
 - `Includes/Const/Game/Game_State.inc`
 
 Именно здесь появляется связь между:
