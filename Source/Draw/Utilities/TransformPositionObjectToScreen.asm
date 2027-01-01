@@ -83,7 +83,7 @@ TransformToScr.Store:
                 LD (Kernel.Sprite.DrawClipping.PositionY), HL
                 RET
 
-                display " - Transform position object to screen:\t\t", /A, TransformToScr, "\t= busy [ ", /D, $ - TransformToScr, " byte(s)  ]"
+                display " - Transform position object to screen:\t\t", /A, TransformToScr, "\t= busy [ ", /D, $-TransformToScr, " byte(s)  ]"
                 endmodule
 
                 endif ; ~ _DRAW_UTILS_TRANSFORM_POSITION_OBJECT_TO_SCREEN_

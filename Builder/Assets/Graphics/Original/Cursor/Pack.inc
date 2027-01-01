@@ -9,9 +9,9 @@ Graph:          EQU $
 Graph.Num:      EQU ($-Graph) / FGraphicHeader
 
 Idle:           ; анимации спрайтов курсора "бездействие"
-                SPRITE 24, 23, -2, -1, OR_XOR_SAVE, 0, Sprite._0
-                SPRITE 24, 23, -2, -1, OR_XOR_SAVE, 0, Sprite._1
-                SPRITE 24, 24, -2, -2, OR_XOR_SAVE, 0, Sprite._2
+                SPRITE 24, 23, -2,   -1, OR_XOR_SAVE, 0, Sprite._0
+                SPRITE 24, 23, -2,   -1, OR_XOR_SAVE, 0, Sprite._1
+                SPRITE 24, 24, -2,   -2, OR_XOR_SAVE, 0, Sprite._2
 .Num            EQU ($-Idle) / FSprite
 Click:           ; анимации спрайтов курсора "клик"
                 SPRITE 24, 23, -2, -1-2, OR_XOR_SAVE, 0, Sprite._0

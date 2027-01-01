@@ -8,7 +8,7 @@
                 display "'Bootloader':\t\t\t\t\t\t-------------------------------------------------------------------------"
 Begin:          EQU $
                 include "Basic.asm"
-Size:           EQU $ - Begin
+Size:           EQU $-Begin
                 SIZE_TO_SECTORS Size, Sector
                 
                 if PASS = 2

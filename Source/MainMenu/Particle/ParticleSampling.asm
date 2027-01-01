@@ -82,10 +82,10 @@ ParticleSampling:
                 LD (IY + FTargetParticle.Target), BC
                 RES 0, (IY + FTargetParticle.Flags)                             ; сброс флага спокойствия
 
-                LD (IY + FTargetParticle.Super.Position.X.High), 144            ; горизонтальное начало
+                LD (IY + FTargetParticle.Super.Position.X.High), PARTICLE_POS_X ; горизонтальное начало
                 CALL Math.Rand8
-                AND %00111111
-                ADD A, 72-16
+                AND PARTICLE_MASK_Y
+                ADD A, PARTICLE_POS_Y - PARTICLE_SHIFT_Y
                 LD (IY + FTargetParticle.Super.Position.Y.High), A              ; вертикальное начало 72 + 0..31
 
                 XOR A
@@ -101,7 +101,7 @@ ParticleSampling:
 ; высвобождение подготовленных элементов в буфере очереди точек
 .Flush          LD A, (RefillPointQueue.NumAvailable)
                 NEG
-                ADD A, Size.PointQueue-1
+                ADD A, Size.PointQueue - 1
                 OR A
                 RET Z                                                           ; выход, если буфер очереди точек пустой
 

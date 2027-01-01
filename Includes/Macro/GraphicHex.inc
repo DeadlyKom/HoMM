@@ -7,12 +7,12 @@ MAKE_TO_GRAPHICS_PACKAGE macro Label?, AssetID?
 GRAPHICS_PACKAGE_COUNTER  defl 0                                                ; счётчик гексагональных тайлов
 @Label?         EQU GRAPHICS_PACKAGE_COUNTER
                 DB AssetID?
-GRAPHICS_PACKAGE_COUNTER = GRAPHICS_PACKAGE_COUNTER+1
+GRAPHICS_PACKAGE_COUNTER = GRAPHICS_PACKAGE_COUNTER + 1
                 endm
 ADD_TO_GRAPHICS_PACKAGE macro Label?, AssetID?
 Label?          EQU GRAPHICS_PACKAGE_COUNTER
                 DB AssetID?
-GRAPHICS_PACKAGE_COUNTER = GRAPHICS_PACKAGE_COUNTER+1
+GRAPHICS_PACKAGE_COUNTER = GRAPHICS_PACKAGE_COUNTER + 1
                 endm
 
                 ; таблица сопоставления гексагональных тайлов и графического пакетов, где
@@ -112,5 +112,28 @@ CREATE_HEX_SPRITE macro SpriteName?, SpriteOffset?, Include_0?, Include_1?, Incl
 .SizeOffsets    EQU $-.BeginOffsets
                 SpriteOffset?, .BeginOffsets, .SizeOffsets
                 endm
-                
+; -----------------------------------------
+; формирование столбца тумана с учётом скоса гексагона
+; In:
+;   Include? - имя файла команд и графики столбца
+; Note:
+;   x2, x6, x8 - количество строк первого знакоместа для пар C0 и C5, C1 и C4, C2 и C3
+;   первая копия адреса для RESTORE_BC, вторая для перехода через RET Z
+; -----------------------------------------
+FOG_COLUMN_x2   macro Include?
+                DW Kernel.Hex.FogColumn.x2_
+                DW Kernel.Hex.FogColumn.x2_
+                incbin Include?
+                endm
+FOG_COLUMN_x6   macro Include?
+                DW Kernel.Hex.FogColumn.x6_
+                DW Kernel.Hex.FogColumn.x6_
+                incbin Include?
+                endm
+FOG_COLUMN_x8   macro Include?
+                DW Kernel.Hex.FogColumn.x8
+                DW Kernel.Hex.FogColumn.x8
+                incbin Include?
+                endm
+
                 endif ; ~_MACRO_GRAPHIC_HEX_

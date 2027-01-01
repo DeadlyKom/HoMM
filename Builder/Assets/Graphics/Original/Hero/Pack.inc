@@ -90,14 +90,14 @@ Sprites:        ; анимации спрайтов
                 SPRITE 24, 28,  6-5+Sprites.Ox,  2+Sprites.Oy, M_OR_XOR, 0, Sprite.UpRight_6
                 SPRITE 24, 28,  6-5+Sprites.Ox,  2+Sprites.Oy, M_OR_XOR, 0, Sprite.UpRight_7
 
-.Idle           SPRITE 16, 29,  8+Sprites.Ox,    2+Sprites.Oy, OR_XOR,   0, Sprite.Up_Idle
-                SPRITE 21, 28,  6+Sprites.Ox,    2+Sprites.Oy, OR_XOR,   0, Sprite.UpRight_Idle
-                SPRITE 25, 26,  4+Sprites.Ox,    4+Sprites.Oy, OR_XOR,   0, Sprite.Right_Idle
-                SPRITE 21, 28,  6+Sprites.Ox,    3+Sprites.Oy, OR_XOR,   0, Sprite.DownRight_Idle
-                SPRITE 16, 30,  8+Sprites.Ox,    1+Sprites.Oy, OR_XOR,   0, Sprite.Down_Idle
-                SPRITE 24, 28,  2+Sprites.Ox,    3+Sprites.Oy, M_OR_XOR, 0, Sprite.DownRight_Idle
-                SPRITE 32, 26, -4+Sprites.Ox,    4+Sprites.Oy, M_OR_XOR, 0, Sprite.Right_Idle
-                SPRITE 24, 28,  2+Sprites.Ox,    2+Sprites.Oy, M_OR_XOR, 0, Sprite.UpRight_Idle
+.Idle           SPRITE 16, 29,    8+Sprites.Ox,  2+Sprites.Oy, OR_XOR,   0, Sprite.Up_Idle
+                SPRITE 21, 28,    6+Sprites.Ox,  2+Sprites.Oy, OR_XOR,   0, Sprite.UpRight_Idle
+                SPRITE 25, 26,    4+Sprites.Ox,  4+Sprites.Oy, OR_XOR,   0, Sprite.Right_Idle
+                SPRITE 21, 28,    6+Sprites.Ox,  3+Sprites.Oy, OR_XOR,   0, Sprite.DownRight_Idle
+                SPRITE 16, 30,    8+Sprites.Ox,  1+Sprites.Oy, OR_XOR,   0, Sprite.Down_Idle
+                SPRITE 24, 28,    2+Sprites.Ox,  3+Sprites.Oy, M_OR_XOR, 0, Sprite.DownRight_Idle
+                SPRITE 32, 26,   -4+Sprites.Ox,  4+Sprites.Oy, M_OR_XOR, 0, Sprite.Right_Idle
+                SPRITE 24, 28,    2+Sprites.Ox,  2+Sprites.Oy, M_OR_XOR, 0, Sprite.UpRight_Idle
 Sprite:
 .Up_0           incbin "Up_0.spr"
 .Up_1           incbin "Up_1.spr"

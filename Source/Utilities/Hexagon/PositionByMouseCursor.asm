@@ -203,7 +203,7 @@ GetPosByMouse:  ; сброс флага, необходимости дополн
                 
                 ; сравнение угла с константным
                 LD A, (HL)
-                CP 8*256/24
+                CP HEXTILE_SLOPE_TG
                 JR NC, .SetPosition                                             ; переход, если находимся за пределами константного угла
                                                                                 ; т. е. принадлежим ранее рассчитанным координатам и корректировка не требуется
                 ; проверка чётности строки
@@ -246,7 +246,7 @@ GetPosByMouse:  ; сброс флага, необходимости дополн
                 
                 ; сравнение угла с константным
                 LD A, (HL)
-                CP 8*256/24
+                CP HEXTILE_SLOPE_TG
                 JR NC, .SetPosition                                             ; переход, если находимся за пределами константного угла
                                                                                 ; т. е. принадлежим ранее рассчитанным координатам и корректировка не требуется
                 ; проверка чётности строки
@@ -273,17 +273,20 @@ GetPosByMouse:  ; сброс флага, необходимости дополн
 
                 ; align 256
 .TgTable        lua allpass
-                for x = 1, 24 do
-                    for y = 1, 8 do
-                        local value = math.floor(y/x * 256)
+                local width = sj.get_label("HEXTILE_HALF_X")
+                local height = sj.get_label("HEXTILE_SLOPE_Y")
+                local scale = sj.get_label("HEXTILE_TG_SCALE")
+                for x = 1, width do
+                    for y = 1, height do
+                        local value = math.floor(y/x * scale)
                         if value ~= value then
                             value = 0
                         end
                         if value == math.huge then
                             value = 0
                         end
-                        if value >= 256 then
-                            value = 255
+                        if value >= scale then
+                            value = scale - 1
                         end
                         
                         -- print (x, y, value)

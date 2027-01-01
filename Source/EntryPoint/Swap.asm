@@ -30,7 +30,7 @@ Swap:           ; проверка флага ожидания переключ�
                 RENDER_FLAGS_A
                 AND SWAP_TARGET_MASK
                 JP Z, Screen.Swap                                               ; переключение автоматическое
-                BIT SWAP_TARGET_BITS+1, A
+                BIT SWAP_TARGET_BITS + 1, A
                 JP Z, Screen.ShowBase                                           ; отображение базового экрана
                 JP Screen.ShowShadow                                            ; отображение теневого экрана
 

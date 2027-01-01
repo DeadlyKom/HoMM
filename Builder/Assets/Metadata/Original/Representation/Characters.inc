@@ -3,7 +3,7 @@
                 define _METADATA_REPRESENTATION_CHARACTERS_
 
 MAKE_REPRESENT  macro Label?, Name?, HeroID?, AppearanceID?
-@Label?         EQU ($ - Characters) >> 4
+@Label?         EQU ($-Characters) >> 4
 
 .Name           define __REPRESENT_NAME__ Name?
                 lua allpass
@@ -14,7 +14,7 @@ MAKE_REPRESENT  macro Label?, Name?, HeroID?, AppearanceID?
                     Convert (name)
                 endlua
                 undefine __REPRESENT_NAME__
-                DS 14 - ($ - .Name), ' '
+                DS 14 - ($-.Name), ' '
 
                 DB HeroID?
                 DB AppearanceID?

@@ -49,7 +49,7 @@ Make:           ; проверка периода запуска анимаци�
                 ;   D, AF
                 ; -----------------------------------------
                 LD D, A
-                LD E, 40-5
+                LD E, TILEMAP_DATA_SIZE - TILEMAP_WIDTH_DATA
                 CALL Math.Div8x8                                                ; mod
                 EXX
                 ; LD A, 0
@@ -129,7 +129,7 @@ Tick:           ; проверка периода обновления аним�
                 RET Z                                                           ; выход, если анимации в буфере отсутствуют
 
                 LD B, A
-                LD HL, Buffer-1
+                LD HL, Buffer - 1
                 LD D, HIGH Adr.RenderBuffer
 
 .Loop           ; проверка занятости элемента буфера анимаций

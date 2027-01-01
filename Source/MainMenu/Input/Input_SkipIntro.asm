@@ -38,7 +38,7 @@ SkipIntro:      ; проверка наличие флага символа "Ч�
 
 .IncCounter     LD HL, MainMenu.Base.Render.Draw_Chur.Counter
                 LD A, (HL)
-                CP #13+1
+                CP MainMenu.Base.Render.Draw_Chur.CounterMax                    ; проверка достижения последнего кадра символа "Чур"
                 
                 CALL .SetFlag
                 JP Z, .SkipIntro                                                ; переход, если прогроесс достих максимального значения

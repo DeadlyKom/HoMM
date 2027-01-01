@@ -106,7 +106,7 @@ NoShift.Table:
                 DW NoShift._OX_XX,      NoShiftLR._OX_X_XX                      ; +1.0
                 DW NoShift._OX_X,       NoShiftLR._OX_XX_X                      ; +2.0
 
-                display " - Draw function 'No Shift OR & XOR - Save':\t\t", /A, Begin_NoShift, "\t= busy [ ", /D, $ - Begin_NoShift, " byte(s)  ]"
+                display " - Draw function 'No Shift OR & XOR - Save':\t\t", /A, Begin_NoShift, "\t= busy [ ", /D, $-Begin_NoShift, " byte(s)  ]"
 
                 endmodule
 

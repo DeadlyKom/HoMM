@@ -77,7 +77,7 @@ SET_RENDER_FLAGS macro Flags?
 ; -----------------------------------------
 SET_RENDER_AUTO macro
                 RENDER_FLAGS
-                RES_FLAGS ((1 << SWAP_TARGET_BITS) | (1 <<(SWAP_TARGET_BITS+1)))
+                RES_FLAGS ((1 << SWAP_TARGET_BITS) | (1 << (SWAP_TARGET_BITS + 1)))
                 endm
 ; -----------------------------------------
 ; установка Render флага переключение экрана на базовый
@@ -88,7 +88,7 @@ SET_RENDER_AUTO macro
 SET_RENDER_BASE macro
                 RENDER_FLAGS
                 SET_FLAG SWAP_TARGET_BITS
-                RES_FLAG (SWAP_TARGET_BITS+1)
+                RES_FLAG (SWAP_TARGET_BITS + 1)
                 endm
 ; -----------------------------------------
 ; установка Render флага переключение экрана на теневой
@@ -98,7 +98,7 @@ SET_RENDER_BASE macro
 ; -----------------------------------------
 SET_RENDER_SHADOW macro
                 RENDER_FLAGS
-                SET_FLAGS ((1 << SWAP_TARGET_BITS) | (1 <<(SWAP_TARGET_BITS+1)))
+                SET_FLAGS ((1 << SWAP_TARGET_BITS) | (1 << (SWAP_TARGET_BITS + 1)))
                 endm
 ; -----------------------------------------
 ; сброс Render флага

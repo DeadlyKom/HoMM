@@ -51,7 +51,7 @@ CheckError:     DI
                 CCF
                 ADC A, #30
                 DAA
-                LD (ErrorMessages.TypeError+0), A
+                LD (ErrorMessages.TypeError + 0), A
 
                 ; младший полубайт
                 LD A, B
@@ -61,7 +61,7 @@ CheckError:     DI
                 CCF
                 ADC A, #30
                 DAA
-                LD (ErrorMessages.TypeError+1), A
+                LD (ErrorMessages.TypeError + 1), A
                 LD DE, ErrorMessages.Unrecognize
                 
 .DrawError      ; отображение ошибки

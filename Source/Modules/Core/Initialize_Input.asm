@@ -175,7 +175,7 @@ ApplyPresetKeys ; копирование пресета клавиш в конф
                 LD DE, Input.ArrayKeys
 
                 ; копирование из конфигурации в функцию обработки клавиш
-                rept NUMBER_KEYS_ID-1
+                rept NUMBER_KEYS_ID - 1
                 LDD
                 DEC DE
                 endr
@@ -185,7 +185,7 @@ ResetStateKeys: ; обнуление состояний виртуальных �
                 LD L, E
                 DEC DE
                 LD (HL), #00
-                rept NUMBER_KEYS_ID-1
+                rept NUMBER_KEYS_ID - 1
                 LDD
                 endr
 

@@ -116,7 +116,7 @@ BetweenPages:   ; инициализация
 .BUFFER         EQU Adr.ExtraBuffer                                             ; адрес буфера
 .BUFFER_SIZE    EQU #0400                                                       ; размер буфера
 
-                display " - Memcpy pages:\t\t\t\t\t", /A, FromPage, "\t= busy [ ", /D, $ - FromPage, " byte(s)  ]"
+                display " - Memcpy pages:\t\t\t\t\t", /A, FromPage, "\t= busy [ ", /D, $-FromPage, " byte(s)  ]"
 
                 endmodule
 

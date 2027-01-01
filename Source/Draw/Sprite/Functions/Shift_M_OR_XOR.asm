@@ -403,7 +403,7 @@ Shift.Table:
                 DW Shift_OX_Left._xXX_Xx,   Shift_OX_Left._xXX_Xx               ; -2.5 байт
                 DW Shift_OX_Left._xXXX_x,   Shift_OX_Left._xXXX_x               ; -3.5 байт
 
-                display " - Draw function 'Shift Mirror OR & XOR': \t\t", /A, Begin_Shift, "\t= busy [ ", /D, $ - Begin_Shift, " byte(s)  ]"
+                display " - Draw function 'Shift Mirror OR & XOR': \t\t", /A, Begin_Shift, "\t= busy [ ", /D, $-Begin_Shift, " byte(s)  ]"
                 endmodule
 
                 endif ; ~ _DRAW_SPRITE_FUNCTION_SHIFT_M_OR_XOR_

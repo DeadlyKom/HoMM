@@ -219,7 +219,7 @@ Restore:        ; инициализация стека
                 LD H, A
                 JP (IX)
 
-                display " - Memcpy screen restore bound:\t\t\t", /A, Restore, "\t= busy [ ", /D, $ - Restore, " byte(s)  ]"
+                display " - Memcpy screen restore bound:\t\t\t", /A, Restore, "\t= busy [ ", /D, $-Restore, " byte(s)  ]"
                 endmodule
                 endmodule
 

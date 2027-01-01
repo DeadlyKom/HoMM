@@ -297,7 +297,7 @@
 
 Builder:
 - собирает модуль дважды;
-- сравнивает две версии через `LUA/MakeTransitionTable.lua`;
+- сравнивает две версии через `Script/Lua/MakeTransitionTable.lua`;
 - получает список адресозависимых мест;
 - добавляет в начало блока `AdjustmentAddress.asm`;
 - дописывает таблицу смещений;

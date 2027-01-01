@@ -15,7 +15,7 @@ Begin:          EQU $
                     end
                 endlua
 TableEnd:       EQU $
-Num:            EQU (TableEnd-Begin) / 2
+Num:            EQU (TableEnd - Begin) / 2
 
                 ; ----------------------------------------
 Progress.x1     DB Progress.N.x1                                                ; 3.8%

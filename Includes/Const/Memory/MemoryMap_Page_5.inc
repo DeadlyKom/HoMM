@@ -75,7 +75,7 @@ SharedPoint     EQU Adr.EntryPoint + Size.EntryPoint                            
 Port_7FFD       EQU PORT_7FFD                                                   ; адрес хранения номера странички
 AY.R7_Settings  EQU #7FFF                                                       ; адрес хранения настроек микшера AY
 Booloader
-.StackTop       EQU MemBank_03-2                                                ; расположение стека (загрузчика)
+.StackTop       EQU MemBank_03 - 2                                              ; расположение стека (загрузчика)
                 endmodule
 
 

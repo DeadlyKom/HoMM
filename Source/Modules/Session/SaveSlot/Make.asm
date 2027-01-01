@@ -11,7 +11,7 @@
 ; -----------------------------------------
 Make_Info:      ; создание контрольной суммы
                 LD HL, GameSession.SaveSlot
-                LD DE, FSaveSlot-1
+                LD DE, FSaveSlot - 1
                 CALL Session.Utilities.CRC_8
                 LD (GameSession.SaveSlot + FSaveSlot.CRC), A
                 

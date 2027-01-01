@@ -103,7 +103,7 @@ Restore:        ; инициализация стека
 .Table          ; адреса записи строк шириной 2–16 знакомест с шагом 2
                 DW .Row2, .Row4, .Row6, .Row8, .Row10, .Row12, .Row14, .Row16
 
-                display " - Memcpy screen restore attributes:\t\t\t", /A, Restore, "\t= busy [ ", /D, $ - Restore, " byte(s)  ]"
+                display " - Memcpy screen restore attributes:\t\t\t", /A, Restore, "\t= busy [ ", /D, $-Restore, " byte(s)  ]"
                 endmodule
                 endmodule
 

@@ -263,6 +263,6 @@ HexUpdateAnalysis:
                 LD C, A
                 JP .HexagonLoop
 
-                display " - Hexagon update analysis:\t\t\t\t", /A, HexUpdateAnalysis, "\t= busy [ ", /D, $ - HexUpdateAnalysis, " byte(s)  ]"
+                display " - Hexagon update analysis:\t\t\t\t", /A, HexUpdateAnalysis, "\t= busy [ ", /D, $-HexUpdateAnalysis, " byte(s)  ]"
 
                 endif ; ~_MODULE_WORLD_SCREEN_REFRESH_HEXAGON_UPDATE_ANALYSIS_

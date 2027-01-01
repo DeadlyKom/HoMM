@@ -37,6 +37,7 @@ Draw_Chur:      RES_FLAG_MODIFY MainMenu.Base.Render.UpdateScreen.ChurFlag      
                 DW Chur_Forward.Frame_17
                 DW Chur_Forward.Frame_18
                 DW Chur_Forward.Frame_19
+.CounterMax     EQU ($-.ForwardTable) / FAddress - 1                            ; индекс последнего кадра с учётом пустого элемента в начале таблицы
 
 .BackwardTable  ; таблица переходов обратного рисования
                 DW Chur_Backward.Frame_0

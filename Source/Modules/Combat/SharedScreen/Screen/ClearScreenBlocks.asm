@@ -24,6 +24,6 @@ ClearScrBlock:  ; расчёт адреса второго байта карты
                 endr
                 RET
 
-                display " - Clear screen blocks:\t\t\t\t", /A, ClearScrBlock, "\t= busy [ ", /D, $ - ClearScrBlock, " byte(s)  ]"
+                display " - Clear screen blocks:\t\t\t\t", /A, ClearScrBlock, "\t= busy [ ", /D, $-ClearScrBlock, " byte(s)  ]"
 
                 endif ; ~_MODULE_COMBAT_SCREEN_REFRESH_CLEAR_SCREEN_BLOCKS_

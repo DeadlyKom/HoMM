@@ -33,7 +33,7 @@ Interrupt:      SET_PAGE_SCREEN_SHADOW                                          
                 LD A, (HL)
                 OR A
                 JR NZ, $+7
-                LD (HL), DURATION.TILE_TICK+1
+                LD (HL), DURATION.TILE_TICK + 1
                 EX DE, HL
                 INC (HL)
                 EX DE, HL
@@ -44,7 +44,7 @@ Interrupt:      SET_PAGE_SCREEN_SHADOW                                          
                 LD A, (HL)
                 OR A
                 JR NZ, $+6
-                LD (HL), DURATION.OBJECT_TICK+1
+                LD (HL), DURATION.OBJECT_TICK + 1
                 EX DE, HL
                 INC (HL)
                 ; --------------------------------------------------------------

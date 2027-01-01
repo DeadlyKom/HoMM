@@ -99,8 +99,8 @@ Initialize:     ; -----------------------------------------
                 ; -----------------------------------------
                 LD HL, PlayerState
                 LD (HL), A
-                LD DE, PlayerState+1
-                LD BC, PlayerState.ClearStateEnd-PlayerState-1
+                LD DE, PlayerState + 1
+                LD BC, PlayerState.ClearStateEnd - PlayerState - 1
                 LDIR
                 INC A
                 LD (PlayerState.TickCounter), A

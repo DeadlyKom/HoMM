@@ -62,7 +62,7 @@ VirtKeysTable:  KEY_ENTRY SVK_CAPS_SHIFT, HalfRow_CS_V
                 KEY_ENTRY SVK_N, HalfRow_B_SPC
                 KEY_ENTRY SVK_B, HalfRow_B_SPC
 
-                display "\t - Keybord:\t\t\t\t\t", /A, Begin, "\t= busy [ ", /D, $ - Begin, " byte(s)  ]"
+                display "\t - Keybord:\t\t\t\t\t", /A, Begin, "\t= busy [ ", /D, $-Begin, " byte(s)  ]"
 
                 endmodule
 

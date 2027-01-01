@@ -44,11 +44,11 @@ Spawn:          ; -----------------------------------------
                 LD D, H
                 LD E, L
                 INC DE
-                rept OBJECT_SIZE-1
+                rept OBJECT_SIZE - 1
                 LDI
                 endr
                 else
-                LD BC, OBJECT_SIZE-1
+                LD BC, OBJECT_SIZE - 1
                 LDIR
                 endif
                 POP DE                                                          ; восстановление положения объекта в знакоместах

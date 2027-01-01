@@ -206,7 +206,7 @@ Save:           ; инициализация стека
                 POP HL
                 JP (IX)
 
-                display " - Memcpy screen save bound:\t\t\t\t", /A, Save, "\t= busy [ ", /D, $ - Save, " byte(s)  ]"
+                display " - Memcpy screen save bound:\t\t\t\t", /A, Save, "\t= busy [ ", /D, $-Save, " byte(s)  ]"
                 endmodule
                 endmodule
 

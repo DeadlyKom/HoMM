@@ -320,7 +320,7 @@ WRITE_TWO_BYTES_BACKWARD_ macro
 ;   Исходная и целевая строки должны помещаться в строках экрана.
 ; -----------------------------------------
 MEMCPY_BYTES    macro NumByte?
-                rept (NumByte?)-1
+                rept (NumByte?) - 1
                 LDI
                 endr
                 LD A, (HL)
@@ -364,7 +364,7 @@ MEMCPY_BYTES_   macro NumByte?
 ;   Исходная и целевая строки должны помещаться в строках экрана.
 ; -----------------------------------------
 MEMCPY_BYTES_R  macro NumByte?
-                rept (NumByte?)-1
+                rept (NumByte?) - 1
                 LDD
                 endr
                 LD A, (HL)
@@ -388,7 +388,7 @@ MEMCPY_BYTES_R  macro NumByte?
 ;   Исходная и целевая строки должны помещаться в строках экрана.
 ; -----------------------------------------
 MEMCPY_BYTES_R_ macro NumByte?
-                rept (NumByte?)-1
+                rept (NumByte?) - 1
                 LDD
                 endr
                 LD A, (HL)

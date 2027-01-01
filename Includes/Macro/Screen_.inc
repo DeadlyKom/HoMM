@@ -131,7 +131,7 @@ JumpCLS         macro ScreenAddress?, Value?
 CLS_LDIR        macro ScreenAddress?, Value?
                 SCREEN_ADR_REG HL, (ScreenAddress?) + 0, 0, 0
                 SCREEN_ADR_REG DE, (ScreenAddress?) + 1, 0, 0
-                LD BC, ImageSize-1
+                LD BC, ImageSize - 1
                 LD (HL), Value?
                 LDIR
                 endm
@@ -161,7 +161,7 @@ CLS_SCR_SHADOW_IN_PAGE macro Value?, Inc?, Paper?, Bright?
 ;   на адрес 0x4000 и запись при прерывании будет осуществлена в ПЗУ
 ; -----------------------------------------
 CLS_RECT        macro ScreenAddress?, X?, Y?, SizeX?, SizeY?, Value?
-                SCREEN_ADR_REG HL, (ScreenAddress?), ((X?) + (SizeX?)-1) << 3, ((((Y?)-1) << 3) + (SizeY?)) + 7
+                SCREEN_ADR_REG HL, (ScreenAddress?), ((X?) + (SizeX?) - 1) << 3, ((((Y?) - 1) << 3) + (SizeY?)) + 7
                 RESTORE_DE
                 LD (.ContainerSP), SP
                 LD DE, Value?

@@ -2,7 +2,7 @@
                 ifndef _INPUT_INCLUDE_
                 define _INPUT_INCLUDE_
 
-                display " - Input: \t\t\t\t\t\t", /A, $, "\t= busy [ ", /D, Input.End - $, " byte(s)  ]"
+                display " - Input: \t\t\t\t\t\t", /A, $, "\t= busy [ ", /D, Input.End-$, " byte(s)  ]"
 
                 include "Const.inc"
                 include "Keyboard/Include.inc"
@@ -20,7 +20,7 @@ Begin:          EQU $
                 include "CheckKeyState.asm"
                 include "CursorMove.asm"
 
-                display "\t - Cursor:\t\t\t\t\t", /A, Begin, "\t= busy [ ", /D, $ - Begin, " byte(s)  ]"
+                display "\t - Cursor:\t\t\t\t\t", /A, Begin, "\t= busy [ ", /D, $-Begin, " byte(s)  ]"
 End:            EQU $
                 endmodule
 

@@ -57,7 +57,7 @@ Mul32x8_40:     ; TODO optimize
 
                 RET
 
-                display " - Multiply 32x8_40: \t\t\t\t\t", /A, Mul32x8_40, " = busy [ ", /D, $ - Mul32x8_40, " byte(s)  ]"
+                display " - Multiply 32x8_40: \t\t\t\t\t", /A, Mul32x8_40, " = busy [ ", /D, $-Mul32x8_40, " byte(s)  ]"
 
                 endmodule
 

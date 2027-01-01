@@ -20,8 +20,8 @@ Initialize:     ; загрузка данных с диска о ресурса�
 
                 ; очистка массива ресурсов
                 LD HL, Adr.AssetsTable
-                LD DE, Adr.AssetsTable+1
-                LD BC, Size.AssetsTable-1
+                LD DE, Adr.AssetsTable + 1
+                LD BC, Size.AssetsTable - 1
                 LD (HL), ASSETS_EMPTY_ELEMENT
                 LDIR
 

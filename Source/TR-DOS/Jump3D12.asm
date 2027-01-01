@@ -57,7 +57,7 @@ Shutdown:       DI
                 JR Z, .RestoreRegs
 
                 ; включение прерыания (по умолчанию)
-                LD A, HIGH Adr.Interrupt-1
+                LD A, HIGH Adr.Interrupt - 1
                 LD I, A
                 IM 2
                 EI

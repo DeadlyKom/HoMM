@@ -445,7 +445,7 @@ LOAD_OR_RESUME_ASSETS macro ID?, Resume?
 ; Corrupt:
 ; -----------------------------------------
 EXE_ASSETS_NOT_PARAM macro AssetID?, Func?
-                LD HL, .Continue+3
+                LD HL, .Continue + 3
                 PUSH HL
                 PUSH_PAGE                                                       ; сохранение номера страницы в стеке
                 LD HL, SetPageInStack
@@ -473,7 +473,7 @@ JP_EXE_ASSETS_NOT_PARAM macro AssetID?, Func?
 ; Corrupt:
 ; -----------------------------------------
 EXE_ASSET_FUNCTION_ONE_PARAM macro AssetID?
-                LD HL, .Continue+3
+                LD HL, .Continue + 3
                 EX (SP), HL
                 PUSH_PAGE                                                       ; сохранение номера страницы в стеке
                 PUSH HL
@@ -510,7 +510,7 @@ JP_EXE_ASSET_FUNCTION_ONE_PARAM macro AssetID?
 EXE_ASSETS_FUNCTION_TWO_PARAMS macro AssetID?, Func?
                 POP DE                                                          ; первый параметр (FunctionID)
                 POP BC                                                          ; второй параметр
-                LD HL, .Continue+3
+                LD HL, .Continue + 3
                 PUSH HL                                                         ; адрес продолжения после возврата из ресурса
                 PUSH_PAGE                                                       ; сохранение номера страницы в стеке
                 LD HL, SetPageInStack

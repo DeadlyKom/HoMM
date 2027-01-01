@@ -83,7 +83,7 @@ Screen_4:
                 JP NZ, .Loop_04
                 RET
 
-                display " - Memcpy screen block 'LDI':\t\t\t\t", /A, Begin, "\t= busy [ ", /D, $ - Begin, " byte(s)  ]"
+                display " - Memcpy screen block 'LDI':\t\t\t\t", /A, Begin, "\t= busy [ ", /D, $-Begin, " byte(s)  ]"
                 endmodule
 
                 endif ; ~_MEMORY_COPY_SCREEN_BLOCK_LDI_

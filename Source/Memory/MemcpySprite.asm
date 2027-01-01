@@ -74,7 +74,7 @@ Sprite:         ; установка адреса расположения сп�
                 LD HL, Adr.SharedBuffer
                 RET
 
-                display " - Memcpy sprite:\t\t\t\t\t", /A, Sprite, "\t= busy [ ", /D, $ - Sprite, " byte(s)  ]"
+                display " - Memcpy sprite:\t\t\t\t\t", /A, Sprite, "\t= busy [ ", /D, $-Sprite, " byte(s)  ]"
 
                 endmodule
 

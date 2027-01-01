@@ -96,6 +96,6 @@ Block:          ; расчёт номера верхней пиксельной 
                 MEMCPY_BYTES_R_ 2
                 RET
 
-                display " - Restore screen block:\t\t\t\t", /A, Block, "\t= busy [ ", /D, $ - Block, " byte(s)  ]"
+                display " - Restore screen block:\t\t\t\t", /A, Block, "\t= busy [ ", /D, $-Block, " byte(s)  ]"
 
                 endif ; ~_MODULE_COMBAT_SCREEN_REFRESH_RESTORE_SCREEN_BLOCK_

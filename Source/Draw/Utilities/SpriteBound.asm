@@ -384,7 +384,7 @@ SpriteBound:    ; --------------------------------------------------------------
                 OR A                                                            ; флаг успешности определения bound спрайта
                 RET
 
-                display " - Get sprite AABB:\t\t\t\t\t", /A, SpriteBound, "\t= busy [ ", /D, $ - SpriteBound, " byte(s)  ]"
+                display " - Get sprite AABB:\t\t\t\t\t", /A, SpriteBound, "\t= busy [ ", /D, $-SpriteBound, " byte(s)  ]"
                 endmodule
 
                 endif ; ~ _DRAW_UTILS_GET_SPRITE_AABB_

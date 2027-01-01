@@ -217,7 +217,7 @@ Rand8:          LD HL, .Table
                 error "whole table must be within single 256 byte block"
                 endif
 
-                display " - RNG 8-bit: \t\t\t\t\t", /A, Rand8, "\t= busy [ ", /D, $ - Rand8, " byte(s)  ]"
+                display " - RNG 8-bit: \t\t\t\t\t", /A, Rand8, "\t= busy [ ", /D, $-Rand8, " byte(s)  ]"
                 endmodule
 
                 endif ; ~_MATH_RAND_8

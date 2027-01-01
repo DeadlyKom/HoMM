@@ -52,7 +52,7 @@ OpenWindow:     SET_REG_ATTR_IPB A, BLACK, CYAN, 0
                 ; Note:
                 ; -----------------------------------------
                 SET_REG_ATTR_IPB A, BLACK, WHITE, 0
-                SCREEN_ATTR_ADR_REG DE, SCR_ADR_BASE, Window.PosX-1, (Window.PosY >> 3) -1
+                SCREEN_ATTR_ADR_REG DE, SCR_ADR_BASE, Window.PosX - 1, (Window.PosY >> 3) - 1
                 LD BC, ((Window.SizeX + 2) << 8) | (Window.SizeY >> 3) + 2
                 JP AttributeRect
 ; -----------------------------------------

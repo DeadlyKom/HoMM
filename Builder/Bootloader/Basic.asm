@@ -84,7 +84,7 @@ StartBoot:      DI
                 LD H, D
                 LD L, E
                 INC E
-                LD BC, Size.InitialBlockMem-1
+                LD BC, Size.InitialBlockMem - 1
                 LD (HL), B
                 LDIR
 

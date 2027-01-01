@@ -30,7 +30,7 @@ Begin:          EQU $
                 ; assets manager
                 include "Source/AssetsManager/Include.inc"
 End:            EQU $
-Size:           EQU End-Begin
+Size:           EQU End - Begin
                 ENT
                 endmodule
 

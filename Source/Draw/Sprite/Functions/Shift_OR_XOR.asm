@@ -399,7 +399,7 @@ Shift.Table:
                 DW Shift_OX_Right._xX_XXx,  Shift_OX_Right._xX_XXx_             ; +2.5 байт
                 DW Shift_OX_Right._x_XXXx,  Shift_OX_Right._x_XXXx_             ; +3.5 байт
 
-                display " - Draw function 'Shift OR & XOR': \t\t\t", /A, Begin_Shift, "\t= busy [ ", /D, $ - Begin_Shift, " byte(s)  ]"
+                display " - Draw function 'Shift OR & XOR': \t\t\t", /A, Begin_Shift, "\t= busy [ ", /D, $-Begin_Shift, " byte(s)  ]"
                 endmodule
 
                 endif ; ~ _DRAW_SPRITE_FUNCTION_SHIFT_OR_XOR_

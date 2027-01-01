@@ -26,7 +26,7 @@ TilemapBuffer:
                 
                 ; копирование POP_PUSH_LINE * LINE_REPEAT байт тайлов
 .Offset         defl 0
-                dup .LINE_REPEAT-1
+                dup .LINE_REPEAT - 1
                 LD SP, HL
                 ; т.к. POP_PUSH_LINE фиксированно и равно 6 байт, 
                 ; код соответствет копированию строго 6 байт
@@ -54,7 +54,7 @@ TilemapBuffer:
                 POP DE      ; +6
 
                 ; портит 1 байт #BB28, его пропускаем
-                LD HL, Adr.TilemapBuffer + .POP_PUSH_LINE + .Offset-2
+                LD HL, Adr.TilemapBuffer + .POP_PUSH_LINE + .Offset - 2
                 LD (HL), E
                 ; сохранение 6 байт
                 LD SP, HL
@@ -68,7 +68,7 @@ TilemapBuffer:
 
                 RET
 
-                display " - Memcpy tilemap:\t\t\t\t\t", /A, Begin, "\t= busy [ ", /D, $ - Begin, " byte(s)  ]"
+                display " - Memcpy tilemap:\t\t\t\t\t", /A, Begin, "\t= busy [ ", /D, $-Begin, " byte(s)  ]"
                 endmodule
 
                 endif ; ~_MEMORY_COPY_TILEMAP_

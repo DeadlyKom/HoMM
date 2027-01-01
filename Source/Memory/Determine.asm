@@ -23,8 +23,8 @@ Const:          ; константные значения
 ; -----------------------------------------
 Determine:      ; инициализация битового массива доступного ОЗУ (не доступно)
                 LD HL, Adr.TilemapBuffer
-                LD DE, Adr.TilemapBuffer+1
-                LD BC, Size.AvailableMem-1
+                LD DE, Adr.TilemapBuffer + 1
+                LD BC, Size.AvailableMem - 1
                 LD (HL), C
                 LDIR
                 

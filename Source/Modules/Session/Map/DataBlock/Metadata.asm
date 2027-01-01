@@ -14,8 +14,8 @@ Metadata:       SET_PAGE_MAP                                                    
                 ; инициализация метаданных карты значением по умолчанию
                 ; ToDo: в дальнейшем эти данные должны браться из сохранения
                 LD HL, Adr.MapMetadata
-                LD DE, Adr.MapMetadata+1
-                LD BC, Size.MapMetadata-1
+                LD DE, Adr.MapMetadata + 1
+                LD BC, Size.MapMetadata - 1
                 LD (HL), MAP_META_DEFAULT_VALUE
                 CALL Memcpy.FastLDIR
                 CALL Minimap.GenFog                                             ; генерация тумана для миникарты

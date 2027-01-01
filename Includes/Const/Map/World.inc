@@ -13,5 +13,10 @@ HEXTILE_SIZE_Y          EQU 5                                                   
 HEXTILE_BASE_SIZE_Y     EQU 4                                                   ; высота основания гексагона по вертикали (в знакоместах)
 HEXTILE_ALL_Y           EQU 8                                                   ; максимальная высота гексагона по вертикали (в знакоместах)
 
+HEXTILE_HALF_X          EQU (HEXTILE_SIZE_X >> 1) << 3                          ; половина ширины гексагона в пикселях
+HEXTILE_SLOPE_Y         EQU (HEXTILE_BASE_SIZE_Y >> 2) << 3                     ; высота скоса гексагона в пикселях
+HEXTILE_TG_SCALE        EQU 1 << 8                                              ; масштаб тангенса, 8 бит дробной части
+HEXTILE_SLOPE_TG        EQU HEXTILE_SLOPE_Y * HEXTILE_TG_SCALE / HEXTILE_HALF_X ; тангенс угла наклона грани гексагона
+
 
                 endif ; ~_CONST_MAP_WORLD_

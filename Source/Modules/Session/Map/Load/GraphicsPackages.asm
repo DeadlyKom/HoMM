@@ -27,7 +27,7 @@ GraphicsPackages:
 
                 ; обнуление значений страших адресов
                 DEC E
-                SET 7, E
+                SET HEX_PACK_HIGH_BIT, E                                        ; выбор ячейки для старшего байта адреса последнего пакета
                 LD C, A
                 LD H, D
                 LD L, E
@@ -37,7 +37,7 @@ GraphicsPackages:
                 JR Z, $+4
                 LDDR
 
-                RES 7, L
+                RES HEX_PACK_HIGH_BIT, L                                        ; возврат к первому идентификатору пакета
                 LD B, A
 
                 ; обнуление количества загруженных спрайтов
@@ -61,10 +61,10 @@ GraphicsPackages:
                 ; инициализация буфера новыми значениями
                 ; позволит избавится от лишних обращений к менеджеру ресурсов
                 SAVE_ASSETS_PAGE HL                                             ; сохранение страницы загруженного ресурса
-                SET 7, L
+                SET HEX_PACK_HIGH_BIT, L                                        ; выбор ячейки для старшего байта адреса загруженного пакета
                 LD A, (GameState.Assets + FAssets.Address.Adr.High)
                 LD (HL), A
-                RES 7, L
+                RES HEX_PACK_HIGH_BIT, L                                        ; возврат к ячейке с номером страницы того же пакета
                 INC L
 
                 POP BC
@@ -97,7 +97,7 @@ GraphicAsset:   PUSH HL
 
                 ; чтение количество гексагональных тайлов в блоке
                 ; значение всегда находится по смещению 0x0020
-                LD L, #20
+                LD L, HEX_PACK_CAPACITY * HEX_PACK_ENTRY_SIZE
                 LD B, (HL)                                                      ; количество гексагональных тайлов в блоке
                 LD L, #00
                 PUSH BC
@@ -130,7 +130,7 @@ GraphicAsset:   PUSH HL
                 PUSH HL
                 POP IX
 
-                LD DE, 192
+                LD DE, HEX_FRAME_COUNT * HEX_FRAME_OFFSETS_SIZE
 
                 ; определение наличие анимации в первой и во второй половине
                 ; сли анимации имеются хоть в одной половинке, таблица смещений должна быть полной
@@ -141,10 +141,10 @@ GraphicAsset:   PUSH HL
                 RRA
                 RRA
                 OR C
-                AND #0F
+                AND HEX_ANIM_COUNT_MASK
                 OR A
                 JR NZ, $+4                                                      ; переход, если имеются анимации
-                LD E, 12+2
+                LD E, HEX_FRAME_OFFSETS_SIZE + HEX_SPRITE_LENGTH_SIZE
 
                 EX AF, AF'
                 ADD HL, DE
@@ -165,7 +165,7 @@ GraphicAsset:   PUSH HL
 
                 ; -----------------------------------------
                 ; цикл обхода таблицы смещений
-                dup 15
+                dup HEX_FRAME_COUNT - 1
                 CALL ColumnOffset
                 edup
 .OmeSprite      CALL ColumnOffset
@@ -186,17 +186,17 @@ GraphicAsset:   PUSH HL
                 ; BC - длина блока данных спрайта
                 ; IX - адрес смещения
 ColumnOffset:   ; проверка первого пустого смещения
-                LD HL, (IX + 2)                                                 ; чтение 2х байт смещения (не нулевой колонки)
+                LD HL, (IX + HEX_COLUMN_OFFSET_SIZE)                            ; чтение 2х байт смещения (не нулевой колонки)
                 LD A, L
                 OR H
                 JR Z, .Next                                                     ; переход, если смещение отсутствует
 
 .Offset         defl 0
-                dup 6
+                dup HEXTILE_SIZE_X
                 LD HL, (IX + .Offset)
                 ADD HL, DE
                 LD (IX + .Offset), HL
-.Offset         = .Offset + 2
+.Offset         = .Offset + HEX_COLUMN_OFFSET_SIZE
                 edup
 
                 ; переход к следующему блоку данных спрайта
@@ -212,7 +212,7 @@ ColumnOffset:   ; проверка первого пустого смещени�
 
 .Next           ; смещение адреса в таблице смещений к следующему значению
                 EX DE, HL
-                LD DE, 12
+                LD DE, HEX_FRAME_OFFSETS_SIZE
                 ADD IX, DE
                 EX DE, HL
                 RET                                                             ; ранний выход, т.к. пустое смещение

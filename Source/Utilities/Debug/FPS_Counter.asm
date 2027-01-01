@@ -86,7 +86,7 @@ Render:         ; сохранение адреса вывода консоли
                 POP HL
                 JP Console.SetScreenAdr
 
-                display " - FPS_Counter: \t\t[DEBUG]\t\t\t", /A, Begin, "\t= busy [ ", /D, $ - Begin, " byte(s)  ]"
+                display " - FPS_Counter: \t\t[DEBUG]\t\t\t", /A, Begin, "\t= busy [ ", /D, $-Begin, " byte(s)  ]"
                 endmodule
 
                 endif ; ~_FPS_COUNTER_

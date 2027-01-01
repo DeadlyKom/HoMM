@@ -91,7 +91,7 @@ Screen_16x16:   ; расчёт номера верхней пиксельной 
                 MEMCPY_BYTES_R_ 2
                 RET
 
-                display " - Memcpy screen block 16x16:\t\t\t\t", /A, Screen_16x16, "\t= busy [ ", /D, $ - Screen_16x16, " byte(s)  ]"
+                display " - Memcpy screen block 16x16:\t\t\t\t", /A, Screen_16x16, "\t= busy [ ", /D, $-Screen_16x16, " byte(s)  ]"
                 endmodule
 
                 endif ; ~_MEMORY_COPY_SCREEN_BLOCK_16X16_

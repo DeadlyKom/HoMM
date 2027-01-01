@@ -38,7 +38,7 @@ Draw:           ; опредение объекта привязки
                 ; определение типа объекта привязки (OBJECT_CLASS_CHARACTER и OBJECT_CLASS_CHARACTER_AI)
                 ; ToDo: добавить обработку других типов объектов привязки,
                 ;       текущая реализация поддерживает только привязку к персонажу
-                CP OBJECT_CLASS_CHARACTER_AI+1
+                CP OBJECT_CLASS_CHARACTER_AI + 1
                 JP C, Draw.IconChar                                             ; отображениt иконки персонажа
 
                 ifdef _DEBUG

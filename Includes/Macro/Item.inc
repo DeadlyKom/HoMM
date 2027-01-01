@@ -93,7 +93,7 @@ ITEM_PROPERTY   macro Type?, Value?
 ;   Label? - метка предмета из ITEM_BASE или ITEM_BASE_MIN_MAX
 ; -----------------------------------------
 ITEM_END        macro Label?
-Label? _ .PropNum EQU ($ - Label? _ .Props) / FItemProperty
+Label? _ .PropNum EQU ($-Label? _ .Props) / FItemProperty
                 endm
 
 ; -----------------------------------------

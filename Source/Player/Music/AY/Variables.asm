@@ -34,7 +34,7 @@ PlayerState     ; начало рабочей области проигрыва�
 
 .NotePeriods    DS PT3_NOTE_TABLE_BYTES                                         ; 96 двухбайтовых периодов нот, заполняются при инициализации
 
-.ChannelVolume  EQU .AYRegisters+AmplC                                          ; временный результат расчёта громкости, совпадает с регистром громкости C в буфере
+.ChannelVolume  EQU .AYRegisters + AmplC                                        ; временный результат расчёта громкости, совпадает с регистром громкости C в буфере
 
 .ClearStateEnd  EQU .VolumeTable + PT3_VOLUME_LEVELS                            ; граница очистки рабочего состояния при Initialize
 

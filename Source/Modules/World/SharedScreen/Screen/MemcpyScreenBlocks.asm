@@ -47,55 +47,55 @@ Memcpy:         LD HL, .Table
                 ;   HL  - начальный адрес
                 ;   IXL - высота в знакоместах
                 ; -----------------------------------------
-Block_0         SCREEN_ADR_REG HL, SCR_ADR_BASE, (6*0 + 1) << 3, (6*0 + 1) << 3
+Block_0         SCREEN_ADR_REG HL, SCR_ADR_BASE, (6 * 0 + 1) << 3, (6 * 0 + 1) << 3
                 LD IXL, #06
                 JP Memcpy.Screen_6
-Block_1         SCREEN_ADR_REG HL, SCR_ADR_BASE, (6*1 + 1) << 3, (6*0 + 1) << 3
+Block_1         SCREEN_ADR_REG HL, SCR_ADR_BASE, (6 * 1 + 1) << 3, (6 * 0 + 1) << 3
                 LD IXL, #06
                 JP Memcpy.Screen_6
-Block_2         SCREEN_ADR_REG HL, SCR_ADR_BASE, (6*2 + 1) << 3, (6*0 + 1)<< 3
+Block_2         SCREEN_ADR_REG HL, SCR_ADR_BASE, (6 * 2 + 1) << 3, (6 * 0 + 1)<< 3
                 LD IXL, #06
                 JP Memcpy.Screen_6
-Block_3         SCREEN_ADR_REG HL, SCR_ADR_BASE, (6*3 + 1) << 3, (6*0 + 1) << 3
-                LD IXL, #06
-                JP Memcpy.Screen_4
-Block_4         SCREEN_ADR_REG HL, SCR_ADR_BASE, (6*0 + 1) << 3, (6*1 + 1) << 3
-                LD IXL, #06
-                JP Memcpy.Screen_6
-Block_5         SCREEN_ADR_REG HL, SCR_ADR_BASE, (6*1 + 1) << 3, (6*1 + 1) << 3
-                LD IXL, #06
-                JP Memcpy.Screen_6
-Block_6         SCREEN_ADR_REG HL, SCR_ADR_BASE, (6*2 + 1) << 3, (6*1 + 1) << 3
-                LD IXL, #06
-                JP Memcpy.Screen_6
-Block_7         SCREEN_ADR_REG HL, SCR_ADR_BASE, (6*3 + 1) << 3, (6*1 + 1) << 3
+Block_3         SCREEN_ADR_REG HL, SCR_ADR_BASE, (6 * 3 + 1) << 3, (6 * 0 + 1) << 3
                 LD IXL, #06
                 JP Memcpy.Screen_4
-Block_8         SCREEN_ADR_REG HL, SCR_ADR_BASE, (6*0 + 1) << 3, (6*2 + 1) << 3
+Block_4         SCREEN_ADR_REG HL, SCR_ADR_BASE, (6 * 0 + 1) << 3, (6 * 1 + 1) << 3
                 LD IXL, #06
                 JP Memcpy.Screen_6
-Block_9         SCREEN_ADR_REG HL, SCR_ADR_BASE, (6*1 + 1) << 3, (6*2 + 1) << 3
+Block_5         SCREEN_ADR_REG HL, SCR_ADR_BASE, (6 * 1 + 1) << 3, (6 * 1 + 1) << 3
                 LD IXL, #06
                 JP Memcpy.Screen_6
-Block_A         SCREEN_ADR_REG HL, SCR_ADR_BASE, (6*2 + 1) << 3, (6*2 + 1) << 3
+Block_6         SCREEN_ADR_REG HL, SCR_ADR_BASE, (6 * 2 + 1) << 3, (6 * 1 + 1) << 3
                 LD IXL, #06
                 JP Memcpy.Screen_6
-Block_B         SCREEN_ADR_REG HL, SCR_ADR_BASE, (6*3 + 1) << 3, (6*2 + 1) << 3
+Block_7         SCREEN_ADR_REG HL, SCR_ADR_BASE, (6 * 3 + 1) << 3, (6 * 1 + 1) << 3
                 LD IXL, #06
                 JP Memcpy.Screen_4
-Block_C         SCREEN_ADR_REG HL, SCR_ADR_BASE, (6*0 + 1) << 3, (6*3 + 1) << 3
+Block_8         SCREEN_ADR_REG HL, SCR_ADR_BASE, (6 * 0 + 1) << 3, (6 * 2 + 1) << 3
+                LD IXL, #06
+                JP Memcpy.Screen_6
+Block_9         SCREEN_ADR_REG HL, SCR_ADR_BASE, (6 * 1 + 1) << 3, (6 * 2 + 1) << 3
+                LD IXL, #06
+                JP Memcpy.Screen_6
+Block_A         SCREEN_ADR_REG HL, SCR_ADR_BASE, (6 * 2 + 1) << 3, (6 * 2 + 1) << 3
+                LD IXL, #06
+                JP Memcpy.Screen_6
+Block_B         SCREEN_ADR_REG HL, SCR_ADR_BASE, (6 * 3 + 1) << 3, (6 * 2 + 1) << 3
+                LD IXL, #06
+                JP Memcpy.Screen_4
+Block_C         SCREEN_ADR_REG HL, SCR_ADR_BASE, (6 * 0 + 1) << 3, (6 * 3 + 1) << 3
                 LD IXL, #04
                 JP Memcpy.Screen_6
-Block_D         SCREEN_ADR_REG HL, SCR_ADR_BASE, (6*1 + 1) << 3, (6*3 + 1) << 3
+Block_D         SCREEN_ADR_REG HL, SCR_ADR_BASE, (6 * 1 + 1) << 3, (6 * 3 + 1) << 3
                 LD IXL, #04
                 JP Memcpy.Screen_6
-Block_E         SCREEN_ADR_REG HL, SCR_ADR_BASE, (6*2 + 1) << 3, (6*3 + 1) << 3
+Block_E         SCREEN_ADR_REG HL, SCR_ADR_BASE, (6 * 2 + 1) << 3, (6 * 3 + 1) << 3
                 LD IXL, #04
                 JP Memcpy.Screen_6
-Block_F         SCREEN_ADR_REG HL, SCR_ADR_BASE, (6*3 + 1) << 3, (6*3 + 1) << 3
+Block_F         SCREEN_ADR_REG HL, SCR_ADR_BASE, (6 * 3 + 1) << 3, (6 * 3 + 1) << 3
                 LD IXL, #04
                 JP Memcpy.Screen_4
 
-                display " - Copy memory screen blocks to shadow screen:\t", /A, Memcpy, "\t= busy [ ", /D, $ - Memcpy, " byte(s)  ]"
+                display " - Copy memory screen blocks to shadow screen:\t", /A, Memcpy, "\t= busy [ ", /D, $-Memcpy, " byte(s)  ]"
 
                 endif ; ~_MODULE_WORLD_SCREEN_REFRESH_MEMORY_COPY_SCREEN_BLOCKS_

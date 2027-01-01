@@ -29,7 +29,7 @@ BaseGraphics:   PUSH HL
                 RET
 List.BaseGraphicsPackageIDs:
                 ; список идентификаторов ресурсов графических пакетов
-                MAKE_TO_GRAPHICS_PACKAGE BASE_HEX_GRAPHICS_PACKAGE, ASSETS_ID_HEX_FOG 
+                MAKE_TO_GRAPHICS_PACKAGE BASE_HEX_GRAPHICS_PACKAGE, ASSETS_ID_HEX_FOG_UNEXPLORED
 List.BaseGraphicsPackageIDs.Size EQU $-List.BaseGraphicsPackageIDs
 
                 display " - Load base graphics packages:\t\t\t", /A, BaseGraphics, "\t= busy [ ", /D, $-BaseGraphics, " byte(s)  ]"

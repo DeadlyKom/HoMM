@@ -44,7 +44,8 @@ REG_ASSETS_ID_DEBUG macro Label?
                     REG_ASSETS_ID       ASSETS_ID_UI_PAPER_DOLL_MALE_PACK       ; графика: образ персонажа - муржской
                     REG_ASSETS_ID       ASSETS_ID_UI_PAPER_DOLL_FEMALE_PACK     ; графика: образ персонажа - женский
                     REG_ASSETS_ID       ASSETS_ID_UI_ITEMS_PACK                 ; графика: предметов
-                    REG_ASSETS_ID       ASSETS_ID_HEX_FOG                       ; графика: гексагонная, туман
+                    REG_ASSETS_ID       ASSETS_ID_HEX_FOG_EXPLORED              ; графика: граница тумана и рассеивание
+                    REG_ASSETS_ID       ASSETS_ID_HEX_FOG_UNEXPLORED            ; графика: туман неисследованных гексагонов
                     REG_ASSETS_ID       ASSETS_ID_HEX_GRASSLANDS                ; графика: гексагонная, природные ландшафты - луга
                     REG_ASSETS_ID       ASSETS_ID_HEX_BATTLEFIELD_GRASSLANDS    ; графика: гексагоны "поля боя" - луга (SURFACE_TYPE_GRASSLANDS)
                     REG_ASSETS_ID       ASSETS_ID_HEX_BATTLEFIELD_FORESTS       ; графика: гексагоны "поля боя" - леса (SURFACE_TYPE_FORESTS)

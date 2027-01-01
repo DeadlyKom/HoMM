@@ -10,7 +10,7 @@ Begin:          EQU $
                 include "GetMouseCursorPosition.asm"
                 include "UpdateCursor.asm"
 
-                display "\t - Mouse:\t\t\t\t\t", /A, Begin, "\t= busy [ ", /D, $ - Begin, " byte(s)  ]"
+                display "\t - Mouse:\t\t\t\t\t", /A, Begin, "\t= busy [ ", /D, $-Begin, " byte(s)  ]"
 
                 endmodule
 
