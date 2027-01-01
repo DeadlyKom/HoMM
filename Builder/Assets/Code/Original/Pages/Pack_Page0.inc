@@ -19,9 +19,10 @@ Begin:          EQU $
                 include "Source/Participant/Include.inc"
                 include "Builder/Assets/Metadata/Original/Representation/Characters.inc"
 Size:           EQU $-Begin                                                     ; размер кода
-                if (Size.Code.Page0 - Size) < 0
-                    error "allocated memory ran out!"
-                endif
+
+                ; проверка размера кода страницы 0
+                assert Size <= Size.Code.Page0, "Page 0 code exceeds allocated space"
+
                 COMPRESSED_ASSET \
                 "Builder/Assets/Code/Original/Pages/Page0.pack", \
                 "Builder/Assets/Code/Compressed/Page0.pack.ar"

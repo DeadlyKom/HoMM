@@ -13,9 +13,10 @@ Begin:          EQU $
 
                 include "Source/Player/Include.inc"
 Size:           EQU $-Begin                                                     ; размер кода
-                if (Size.Code.Page4 - Size) < 0
-                    error "allocated memory ran out!"
-                endif
+
+                ; проверка размера кода страницы 4
+                assert Size <= Size.Code.Page4, "Page 4 code exceeds allocated space"
+
                 COMPRESSED_ASSET \
                 "Builder/Assets/Code/Original/Pages/Page4.pack", \
                 "Builder/Assets/Code/Compressed/Page4.pack.ar"
