@@ -50,18 +50,18 @@ Hextile:        PUSH DE
                 LD A, E
                 ADD A, B
                 LD B, E
-                CP 40
+                CP TILEMAP_DATA_SIZE
                 EX DE, HL
                 JR NC, .Back1
 
                 LD L, A
-                SET 7, (HL)
+                SET RENDER_FLAG_HEX_UPDATE_BIT, (HL)
                 INC A
-                CP 40
+                CP TILEMAP_DATA_SIZE
                 JR NC, .Back1
 
                 LD L, A
-                SET 7, (HL)
+                SET RENDER_FLAG_HEX_UPDATE_BIT, (HL)
 .Back1          EX DE, HL
 
                 ; назад
@@ -71,11 +71,11 @@ Hextile:        PUSH DE
                 EX DE, HL
                 JP M, .Back2
 
-                SET 7, (HL)
+                SET RENDER_FLAG_HEX_UPDATE_BIT, (HL)
 .Back2          INC L
                 JP M, .Back3
 
-                SET 7, (HL)
+                SET RENDER_FLAG_HEX_UPDATE_BIT, (HL)
 .Back3          EX DE, HL
 
                 POP BC
@@ -84,12 +84,12 @@ Hextile:        PUSH DE
 
                 ; тайл ниже
                 LD A, L
-                ADD A, 22
+                ADD A, SCR_WORLD_SIZE_X
                 JR C, .L1
                 LD E, A
                 EX DE, HL
                 SET 0, (HL)
-                ; SET 1, (HL)                                                     ; ToDo: установка флага обновления половины гексагона
+                ; SET RENDER_FLAG_COLUMN_HALF_BIT, (HL)                           ; ToDo: установка флага обновления половины гексагона
                                                                                 ; если под текущим гексагоном тоже обновляется, то данный включенный флаг
                                                                                 ; блокирует обновление нижнего.
                                                                                 ; необходимо удостовериться что нижний тайл не убновляется перед тем как ставить,
@@ -98,13 +98,13 @@ Hextile:        PUSH DE
 .L1
                 ; тайл выше
                 LD A, L
-                SUB 22
-                CP 80
+                SUB SCR_WORLD_SIZE_X
+                CP RENDER_BUFFER_HEIGHT
                 JR C, .L3
                 LD E, A
                 EX DE, HL
                 SET 0, (HL)
-                ; RES 1, (HL)
+                ; RES RENDER_FLAG_COLUMN_HALF_BIT, (HL)
                 EX DE, HL
 .L3
                 INC L

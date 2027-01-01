@@ -85,12 +85,12 @@ HexDLGeneration:; -----------------------------------------
                 LD (DE), A                                                      ; индекс/смещение в рендер буфере обрабатываемого гексагона
                 INC E
 
-                LD A, C     ; x5
-                ADD A, A    ; x10
+                LD A, C                         ; x5
+                ADD A, A                        ; x10
                 ADD A, B
-                DEC A       ; x11
-                ADD A, A    ; x22
-                ADD A, #50  ; + 80
+                DEC A                           ; x11
+                ADD A, A                        ; x22
+                ADD A, RENDER_BUFFER_HEIGHT     ; + 80
                 LD (DE), A                                                      ; индекс/смещение в рендер буфере обрабатываемого гексагона +80
                 INC E
 

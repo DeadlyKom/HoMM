@@ -53,7 +53,7 @@ RenderBuffer:
                 LD BC, (RENDER_FLAG_HEX_UPDATE << 8) | MAP_META_FOG_PLAYER_1_MASK
 
                 ; копирование
-.Offset         defl 0
+.Offset         defl RENDER_BUFFER_FLAGS
                 dup .LINE_REPEAT - 1
                 ; -----------------------------------------
                 dup .LENGTH_LINE - 1
@@ -81,7 +81,7 @@ RenderBuffer:
                 ; стало 1465 тактов, что позволит корректно работать с областью 5*8 = 40 байт!
 
                 ; инициализация 22 * 8 стобов гексагона
-                LD HL, Adr.RenderBuffer + 80 + 176
+                LD HL, Adr.RenderBuffer + Size.RenderBuffer
                 LD DE, #0101
                 JP SafeFill.b176
 

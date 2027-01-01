@@ -6,6 +6,13 @@ TILEMAP_HEIGHT_DATA     EQU 8                                                   
 TILEMAP_DATA_SIZE       EQU TILEMAP_WIDTH_DATA * TILEMAP_HEIGHT_DATA            ; размер данных в тайловом буфере
 
 ; -----------------------------------------
+;   смещения от начала Adr.RenderBuffer при отображении мира
+; -----------------------------------------
+RENDER_BUFFER_FLAGS         EQU 0                                               ; 0..39 флаги и номер анимации гексагона
+RENDER_BUFFER_FOG           EQU RENDER_BUFFER_FLAGS + TILEMAP_DATA_SIZE         ; 40..79 маска соседей или направление и кадр рассеивания
+RENDER_BUFFER_HEIGHT        EQU RENDER_BUFFER_FOG + TILEMAP_DATA_SIZE           ; 80..255 флаги обновления и биты высоты столбцов
+
+; -----------------------------------------
 ;      7    6    5    4    3    2    1    0
 ;   +----+----+----+----+----+----+----+----+
 ;   | HU | FG | .. | .. | A3 | A2 | A1 | A0 |
@@ -25,5 +32,15 @@ RENDER_FLAG_HEX_ANIM_MASK   EQU %00001111                                       
 
 RENDER_FLAG_HEX_UPDATE      EQU 1 << RENDER_FLAG_HEX_UPDATE_BIT
 RENDER_FLAG_HEX_FOG         EQU 1 << RENDER_FLAG_HEX_FOG_BIT
+
+; -----------------------------------------
+;   флаги обновления столбца гексагона
+; -----------------------------------------
+RENDER_FLAG_COLUMN_HALF_BIT EQU 0x01                                            ; флаг, обновление только верхней половины столбца
+
+; -----------------------------------------
+;   флаги строки списка отображения гексагонов
+; -----------------------------------------
+HEX_DL_PARITY_BIT           EQU 0x07                                            ; флаг, чётность строки в байте первого столбца
 
                 endif ; ~_CONST_MAP_TILEMAP_

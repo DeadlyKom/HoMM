@@ -85,7 +85,7 @@ UpdateMovement: RES_INPUT_TIMER_FLAG SCROLL_MAP_BIT                             
                 SET_VIEW_FLAG_A UPDATE_RENDER_BUF_BIT                           ; установка флага обновления буфера рендера
 
 .Generation     ; установка признаков обновления для 22 * 8 столбцов гексагонов
-                LD HL, Adr.RenderBuffer + 80 + 176
+                LD HL, Adr.RenderBuffer + Size.RenderBuffer
                 LD DE, #0101
                 CALL SafeFill.b176
                 CALL Draw.HexDLGeneration

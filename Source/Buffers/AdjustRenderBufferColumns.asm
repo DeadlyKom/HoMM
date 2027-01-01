@@ -10,7 +10,7 @@
 ;   ℹ️ код расположен в странице 1
 ; -----------------------------------------
 AdjRenderBufCol:;
-                LD HL, Adr.RenderBuffer + 80
+                LD HL, Adr.RenderBuffer + RENDER_BUFFER_HEIGHT
                 LD D, H
 
                 LD BC, (SCR_WORLD_SIZE_X << 8) | SCR_WORLD_SIZE_X
@@ -47,9 +47,9 @@ AdjRenderBufCol:;
                 EX DE, HL
                 BIT 0, (HL)
                 EX DE, HL
-                SET 1, (HL)
+                SET RENDER_FLAG_COLUMN_HALF_BIT, (HL)
                 JR Z, $+4 ; нижний столбец не обновляется, необходимо установить флаг обновления половинки
-                RES 1, (HL)
+                RES RENDER_FLAG_COLUMN_HALF_BIT, (HL)
 
                 ; переход к нижнему столбцу
                 EX DE, HL

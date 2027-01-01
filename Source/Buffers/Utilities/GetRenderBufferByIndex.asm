@@ -28,14 +28,14 @@ GetRenderBuffer LD C, A
                 LD IX, Adr.DisplayList
                 LD A, (GameState.DisplayListLen)
                 LD B, A
-.Loop           LD A, (IX + 1)
+.Loop           LD A, (IX + FDisplayList.Index)
                 CP C
                 JR Z, .First
                 JR C, .InRow    ; в строке (нужно искать)
 
                 ; следующий элемент списка отображения
                 LD A, IXL
-                ADD A, Size.DisplayList.ElementSize
+                ADD A, FDisplayList
                 LD IXL, A
 
                 DJNZ .Loop
@@ -43,12 +43,12 @@ GetRenderBuffer LD C, A
                 RET
 
 .First          ; расчёт ширины гексагона в ренер буфере
-                LD C, (IX + 0)                                                  ; первая рисуемая колонка первого гексагона (0-5)
-                RES 7, C
+                LD C, (IX + FDisplayList.Column)                                ; первая рисуемая колонка первого гексагона (0-5)
+                RES HEX_DL_PARITY_BIT, C                                        ; сброс флага чётности строки, остаётся номер первой видимой колонки (0-5)
                 LD A, HEXTILE_SIZE_X
                 SUB C
                 LD C, A                                                         ; ширина гексагона в ренер буфере (0-5)
-                LD A, (IX + 2)                                                  ; индекс/смещение в рендер буфере обрабатываемого гексагона +80
+                LD A, (IX + FDisplayList.Height)                                ; индекс/смещение в рендер буфере обрабатываемого гексагона +80
                 JR .Success
 
 .InRow          ; расчёт дельты по горизонтали
@@ -56,15 +56,15 @@ GetRenderBuffer LD C, A
                 LD D, A
 
                 ; расчёт ширины гексагона в ренер буфере
-                LD C, (IX + 0)                                                  ; первая рисуемая колонка первого гексагона (0-5)
-                RES 7, C
+                LD C, (IX + FDisplayList.Column)                                ; первая рисуемая колонка первого гексагона (0-5)
+                RES HEX_DL_PARITY_BIT, C                                        ; сброс флага чётности строки, остаётся номер первой видимой колонки (0-5)
                 LD A, HEXTILE_SIZE_X
                 SUB C
                 LD C, A                                                         ; ширина гексагона в ренер буфере (0-5)
                 
                 LD A, SCR_WORLD_SIZE_X
                 EX AF, AF'
-                LD A, (IX + 2)                                                  ; индекс/смещение в рендер буфере обрабатываемого гексагона +80
+                LD A, (IX + FDisplayList.Height)                                ; индекс/смещение в рендер буфере обрабатываемого гексагона +80
 
                 ; цикл поиска
 .HexagonLoop    EX AF, AF'
@@ -86,8 +86,8 @@ GetRenderBuffer LD C, A
 .L1             EX AF, AF'
 
 .Success        PUSH AF
-                LD A, (IX + 0)
-                ADD A, A    ; x2
+                LD A, (IX + FDisplayList.Column)                                ; номер первой видимой колонки и флаг чётности строки
+                ADD A, A    ; << 1
                 SBC A, A
                 LD B, A     ; если нулевая строка то -1, иначе ноль
                 POP AF

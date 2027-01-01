@@ -7,5 +7,6 @@
                 include "Object.inc"
                 include "Surface.inc"
                 include "Metadata.inc"
+                include "DisplayList.inc"
 
                 endif ; ~_STRUCTS_MAP_INCLUDE_
