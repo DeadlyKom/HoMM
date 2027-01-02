@@ -274,6 +274,17 @@ Smooth:         ; проверка наличия персонажей
                 ; подготовка позиции для общей функции установки камеры
                 LD E, D
                 LD D, L
+
+                ; проверка смены левого верхнего гексагона при центрировании
+                LD HL, (GameSession.WorldInfo + FWorldInfo.MapPosition)
+                OR A
+                SBC HL, DE
+                JP Z, SetPosition                                               ; переход, если гексагон остался прежним
+
+                ; обновление буферов для новой позиции карты
+                VIEW_FLAGS
+                SET_FLAG UPDATE_TILEMAP_BUF_BIT                                 ; установка флага обновления буфера тайлов
+                SET_FLAG UPDATE_RENDER_BUF_BIT                                  ; установка флага обновления буфера рендера
                 JP SetPosition
 ; -----------------------------------------
 ; изменение знака 16-битного значения
@@ -297,13 +308,19 @@ Smooth:         ; проверка наличия персонажей
 ; -----------------------------------------
 .DrawFrame      ; подготовка обновления карты и маркера миникарты
                 LD A, (Kernel.Modules.World.Page)
-                CALL_IN_PAGE_A World.Tilemap.SetMapPosition
+                CALL_IN_PAGE_A World.Tilemap.UpdateMovement.Changed
 
-                ; обновление буферов для установленной позиции камеры
+                ; проверка необходимости обновления буфера рендера
+                CHECK_VIEW_FLAG UPDATE_RENDER_BUF_BIT
+                JR Z, .Fog                                                      ; переход, если при смещении камеры сохранились прежние маски тумана
                 CALL_IN_PAGE Page.Page1, World.SharedCode.Tilemap.Update.RenderBuffer
+
+                ; проверка необходимости обновления буфера тайлов
+                CHECK_VIEW_FLAG UPDATE_TILEMAP_BUF_BIT
+                JR Z, .Fog                                                      ; переход, если набор видимых гексагонов не изменился
                 CALL_IN_PAGE Page.Page1, World.SharedCode.Tilemap.Update.TileBuffer
 
-                ; обновление анимации тумана
+.Fog            ; обновление анимации тумана
                 CALL_IN_PAGE Page.Page1, Buffer.Fog.Make
                 CALL_IN_PAGE Page.Page1, Buffer.Fog.Tick
 

@@ -107,6 +107,20 @@
                         "Value": true
                     }
                 ]
+            },
+            {
+                "RegionRect": [
+                    0,
+                    0,
+                    48,
+                    64
+                ],
+                "Metadata": [
+                    {
+                        "Type": "Height",
+                        "Value": false
+                    }
+                ]
             }
         ]
     },
@@ -216,6 +230,20 @@
                     {
                         "Type": "OverrideAttr",
                         "Value": true
+                    }
+                ]
+            },
+            {
+                "RegionRect": [
+                    0,
+                    0,
+                    48,
+                    64
+                ],
+                "Metadata": [
+                    {
+                        "Type": "Height",
+                        "Value": false
                     }
                 ]
             }
@@ -329,6 +357,20 @@
                         "Value": true
                     }
                 ]
+            },
+            {
+                "RegionRect": [
+                    0,
+                    0,
+                    48,
+                    64
+                ],
+                "Metadata": [
+                    {
+                        "Type": "Height",
+                        "Value": false
+                    }
+                ]
             }
         ]
     },
@@ -438,6 +480,20 @@
                     {
                         "Type": "OverrideAttr",
                         "Value": true
+                    }
+                ]
+            },
+            {
+                "RegionRect": [
+                    0,
+                    0,
+                    48,
+                    64
+                ],
+                "Metadata": [
+                    {
+                        "Type": "Height",
+                        "Value": false
                     }
                 ]
             }
@@ -551,6 +607,20 @@
                         "Value": true
                     }
                 ]
+            },
+            {
+                "RegionRect": [
+                    0,
+                    0,
+                    48,
+                    64
+                ],
+                "Metadata": [
+                    {
+                        "Type": "Height",
+                        "Value": false
+                    }
+                ]
             }
         ]
     },
@@ -660,6 +730,20 @@
                     {
                         "Type": "OverrideAttr",
                         "Value": true
+                    }
+                ]
+            },
+            {
+                "RegionRect": [
+                    0,
+                    0,
+                    48,
+                    64
+                ],
+                "Metadata": [
+                    {
+                        "Type": "Height",
+                        "Value": false
                     }
                 ]
             }
@@ -773,6 +857,20 @@
                         "Value": true
                     }
                 ]
+            },
+            {
+                "RegionRect": [
+                    0,
+                    0,
+                    48,
+                    64
+                ],
+                "Metadata": [
+                    {
+                        "Type": "Height",
+                        "Value": false
+                    }
+                ]
             }
         ]
     },
@@ -884,6 +982,20 @@
                         "Value": true
                     }
                 ]
+            },
+            {
+                "RegionRect": [
+                    0,
+                    0,
+                    48,
+                    64
+                ],
+                "Metadata": [
+                    {
+                        "Type": "Height",
+                        "Value": false
+                    }
+                ]
             }
         ]
     },
@@ -993,6 +1105,20 @@
                     {
                         "Type": "OverrideAttr",
                         "Value": true
+                    }
+                ]
+            },
+            {
+                "RegionRect": [
+                    0,
+                    0,
+                    48,
+                    64
+                ],
+                "Metadata": [
+                    {
+                        "Type": "Height",
+                        "Value": false
                     }
                 ]
             }

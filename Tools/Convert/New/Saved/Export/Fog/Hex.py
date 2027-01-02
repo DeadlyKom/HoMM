@@ -107,34 +107,21 @@ def draw(sprite: Dict[str, Any],
     attribute |= int(is_override_attribute) << 7    # 7-ой бит отвечает за хранение флага, перегрузки записи в атрибут экрана
     sprite_data.append(attribute)
 
-    # метаданные высоты для текущей точки (высота знакоместа)
-    if not prediction_flag and not mask_flag:
-        metadata_values_height = get_metadata(sprite, bx * 8, by * 8, "Height") # булевое значение, является ли данное знакоместо высоким или нет?
-        attribute_meta_high = ((attribute_meta_high << 2) & 0xFF)  # сдвиг и сброс 0-го и 1-го бита
-    
-        # установка флага высоты (0-ой бит)
-        if metadata_values_height and metadata_values_height[0].get("Value"):
-            attribute_meta_high |= 1  # установка 0-го бита
-    
-    # переходной вариант, когда флаг prediction_flag установлен, mask_flag сброшен
-    #   0ой бит отвечает за выосоту
-    #   1ый бит за вывод с маской
-    #   2-7 биты высота вывода с маской
-    elif prediction_flag and not mask_flag:
-        metadata_values_height = get_metadata(sprite, bx * 8, by * 8, "Height") # булевое значение, является ли данное знакоместо высоким или нет?
-        attribute_meta_high = ((attribute_meta_high << 2) & 0xFF)  # сдвиг и сброс 0-го и 1-го бита
-    
-        # установка флага высоты (0-ой бит)
-        if metadata_values_height and metadata_values_height[0].get("Value"):
-            attribute_meta_high |= 1  # установка 0-го бита
-        # установка флага маски (1-ый бит) 
-        attribute_meta_high |= 1 << 1
+    # количество строк следующего знакоместа с маской, 0 означает конец столбца
+    if mask_flag:
+        attribute_meta_high = prediction_height << 1
+    else:
+        # биты 7..2 хранят количество строк при переходе к выводу с маской
+        attribute_meta_high = (attribute_meta_high << 2) & 0xFF
 
-    # знакоместо с маской
-    #   бит 0 установлен, все знакоместа с маской высокие
-    #   биты 4..1, количество строк следующего знакоместа, 0 означает конец столбца
-    elif prediction_flag and mask_flag:
-        attribute_meta_high = (prediction_height << 1) | 1
+        # проверка перехода к выводу с маской
+        if prediction_flag:
+            attribute_meta_high |= 1 << 1
+
+    # бит 0, высота текущего знакоместа, без региона Height знакоместо низкое
+    metadata_values_height = get_metadata(sprite, bx * 8, by * 8, "Height")
+    if metadata_values_height and metadata_values_height[0].get("Value"):
+        attribute_meta_high |= 1
 
     sprite_data.append(attribute_meta_high)
 

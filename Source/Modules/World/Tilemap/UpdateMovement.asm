@@ -82,7 +82,21 @@ UpdateMovement: RES_INPUT_TIMER_FLAG SCROLL_MAP_BIT                             
                     World.SharedCode.Render.DebugInfo.Coordinates.Flag          ; установка флага, изменения координат мира
                 endif
                 endif
-                SET_VIEW_FLAG_A UPDATE_RENDER_BUF_BIT                           ; установка флага обновления буфера рендера
+
+                ; проверка смены гексагонов или обновления данных разведки
+                CHECK_VIEW_FLAG UPDATE_RENDER_BUF_BIT
+                JR NZ, .Generation                                              ; переход, если требуется заново сформировать буфер рендера
+
+                ; обновление положения спрайтов при смещении внутри гексагона
+                SET_FLAG FORCED_FRAME_UPDATE_BIT                                ; установка флага принудительного обновления кадра
+                CALL Convert.MapPosToSprFormat
+
+                ; обновление видимых гексагонов с сохранением масок тумана и кадров анимации
+                LD HL, Adr.RenderBuffer + RENDER_BUFFER_FLAGS
+                LD B, TILEMAP_DATA_SIZE
+.Redraw         SET RENDER_FLAG_HEX_UPDATE_BIT, (HL)                            ; установка флага обновления гексагона
+                INC L
+                DJNZ .Redraw
 
 .Generation     ; установка признаков обновления для 22 * 8 столбцов гексагонов
                 LD HL, Adr.RenderBuffer + Size.RenderBuffer
@@ -229,7 +243,11 @@ UpdateTilemap   ; обновление адреса левого верхнег�
                 LD HL, (GameSession.WorldInfo + FWorldInfo.Tilemap)
                 ADD HL, DE
                 LD (GameSession.WorldInfo + FWorldInfo.Tilemap), HL
-                SET_VIEW_FLAG UPDATE_TILEMAP_BUF_BIT                            ; установка флага обновления буфера тайлов
+
+                ; обновление обоих буферов при смене левого верхнего гексагона
+                VIEW_FLAGS
+                SET_FLAG UPDATE_TILEMAP_BUF_BIT                                 ; установка флага обновления буфера тайлов
+                SET_FLAG UPDATE_RENDER_BUF_BIT                                  ; установка флага обновления буфера рендера
                 RET
 DirectionTable  ; таблица единичных векторов для сочетаний битов направления
                 lua allpass

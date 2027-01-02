@@ -90,7 +90,11 @@ PipelineHexagons:
                 CALL NZ, World.SharedCode.Render.Object.DirtyEnvir              ; анализ видимых объектов и выставление флагов гексагонов, которые требуется перерисовать
 
                 SET_PAGE_MAP                                                    ; включить страницу работы с картой
-                CALL BufferUtilities.AdjRenderBufCol                            ; корректировка столбцов рендер буфера
+
+                ; проверка необходимости корректировки столбцов при частичном обновлении
+                CHECK_VIEW_FLAG FORCED_FRAME_UPDATE_BIT
+                CALL Z, BufferUtilities.AdjRenderBufCol                         ; вызов, если принудительное обновление кадра не запрошено
+
                 RESTORE_BC                                                      ; защитная от порчи данных с разрешённым прерыванием
                 CALL Draw.HexByDL
 
