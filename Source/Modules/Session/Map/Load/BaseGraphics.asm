@@ -21,6 +21,10 @@ BaseGraphics:   PUSH HL
                 LD BC, List.BaseGraphicsPackageIDs.Size
                 CALL Session.SharedCode.Load.GraphicsPackages
 
+                ; проверка настройки анимации тумана войны
+                CHECK_CONFIG_FLAG Graphics, GRAPHICS_FOG_ANIMATION_BIT
+                CALL NZ, Session.SharedCode.Load.FogExplored                    ; вызов, если анимация тумана включена
+
                 ; восстановление страницы загруженной карты и параметров списка графических пакетов карты
                 SET_PAGE_LOADED_MAP                                             ; включить страницу загруженной карты
                 POP BC

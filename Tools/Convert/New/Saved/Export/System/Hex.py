@@ -1,3 +1,5 @@
+# Version: 4
+
 import os
 import re
 import json
@@ -40,6 +42,8 @@ def get_height_boundary(boundary_x: int, mask_data: bytearray, bx: int, by: int)
     """
     Определяет высоту заполнения знакоместа (поиск пустой маски).
     """
+    if by < 0:
+        return 0
     for dy in range(7, -1, -1):
         mask = mask_data[get_index(boundary_x, bx, by, dy)]
         if mask == 0:
@@ -126,11 +130,11 @@ def draw(sprite: Dict[str, Any],
         # установка флага маски (1-ый бит) 
         attribute_meta_high |= 1 << 1
 
-    # переходной вариант, когда флаг prediction_flag установлен, mask_flag установлен
-    #   бит отвечает за выосоту не требуется, т.к. все  знакоместа с маской высокие
-    #   0-7 биты высота вывода с маской, 0 окончание
+    # знакоместо с маской
+    #   бит 0 установлен, все знакоместа с маской высокие
+    #   биты 4..1, количество строк следующего знакоместа, 0 означает конец столбца
     elif prediction_flag and mask_flag:
-        attribute_meta_high = attribute_meta_high
+        attribute_meta_high = (prediction_height << 1) | 1
 
     sprite_data.append(attribute_meta_high)
 

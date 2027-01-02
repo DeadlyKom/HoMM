@@ -4,6 +4,7 @@
 
                 module Load
                 include "Metadata.asm"
+                include "FogExplored.asm"
                 include "BaseGraphics.asm"
                 include "GraphicsPackages.asm"
                 endmodule

@@ -5,6 +5,7 @@
                 module Hex
                 include "Column.asm"
                 include "FogColumn.asm"
+                include "FogByDisplayList.asm"
                 include "HexagonDisplayListGeneration.asm"
                 include "HexagonByDisplayList.asm"
                 endmodule

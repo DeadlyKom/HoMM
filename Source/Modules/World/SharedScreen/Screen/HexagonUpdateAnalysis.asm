@@ -83,12 +83,11 @@ HexUpdateAnalysis:
 
                 ; формирование цикла по вертикали (строк гексагонов)
                 LD BC, .RowsLoop
+
+                ; проверка количества строк в списке отображения
                 LD A, (GameState.DisplayListLen)
-                NEG
-                ADD A, #08
-                LD (.RowsJump), A
-.RowsJump       EQU $+1
-                JR NZ, $
+                RRCA                                                            ; младший бит длины списка, 1 для семи строк, 0 для восьми
+                JR C, $+3                                                       ; переход, если в списке семь строк
                 PUSH BC
                 PUSH BC
                 PUSH BC
