@@ -22,4 +22,17 @@ KEY_MASK                EQU 1 << MENU_KEY_BIT      | 1 << ESC_KEY_BIT | \
 MOVEMENT_MASK           EQU 1 << MOVEMENT_LEFT_BIT | 1 << MOVEMENT_RIGHT_BIT | \
                             1 << MOVEMENT_UP_BIT   | 1 << MOVEMENT_DOWN_BIT
 
+; -----------------------------------------
+;   флаги горячих клавиш
+; -----------------------------------------
+NEXT_HOTKEY_BIT         EQU 0x03                                                ; флаг, клавиша перехода к следующему
+PREVIOUS_HOTKEY_BIT     EQU 0x02                                                ; флаг, клавиша перехода к предыдущему
+SUSPEND_HOTKEY_BIT      EQU 0x01                                                ; флаг, клавиша режима "остановки времени"
+SPELLBOOK_HOTKEY_BIT    EQU 0x00                                                ; флаг, клавиша "книга заклинаний"
+
+NEXT_HOTKEY             EQU 1 << NEXT_HOTKEY_BIT
+PREVIOUS_HOTKEY         EQU 1 << PREVIOUS_HOTKEY_BIT
+SUSPEND_HOTKEY          EQU 1 << SUSPEND_HOTKEY_BIT
+SPELLBOOK_HOTKEY        EQU 1 << SPELLBOOK_HOTKEY_BIT
+
                 endif ; ~_CONST_INPUT_MOVEMENT_

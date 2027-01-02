@@ -45,7 +45,8 @@ Core:           EI
                 ; очистка 
                 ; -----------------------------------------
                 MEMSET_BYTE Adr.GameState, 0, Size.GameState                    ; очистка состояний игры
-                MEMSET_BYTE Adr.GameSession, 0, Size.GameSession                ; очистка сессии игры
+                MEMSET_BYTE Adr.GameSession, 0, \
+                            Size.GameSession + Size.InputRuntime                ; очистка сессии игры и состояний ввода (FInputRuntime)
 
                 ; -----------------------------------------
                 ; установка дефолтной конфигурации

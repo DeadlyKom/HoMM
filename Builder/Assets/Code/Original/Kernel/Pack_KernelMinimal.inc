@@ -23,7 +23,7 @@ Begin:          EQU $
 
                 ; decompressor
                 include "Source/Decompressor/Forward.asm"
-                include "Source/Decompressor/Backward.asm"
+                ; include "Source/Decompressor/Backward.asm"
 
                 ; ToDo: перенести код в страницу "менеджера ресурсов",
                 ;       функция Load, при загрузке переключает страницы, что вызывает UB
