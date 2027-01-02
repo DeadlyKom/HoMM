@@ -397,11 +397,11 @@ def export_tables(folder, offsets, streams, layout, recon):
             text = "".join((value + ",").ljust(field_width) for value in row[:-1]) + row[-1]
             lines.append(f"{prefix:16}DW " + text)
 
-    def table(lines, name, base, stride, description):
+    def table(lines, name, base, stride, description, phases=range(PHASES)):
         # Описываем таблицу у метки, чтобы длина строки DW не смещала комментарий.
         lines.append(f"{name:16}; {description}")
-        # Сохраняем все фазы, включая пустую последнюю фазу рассеивания.
-        for phase in range(PHASES):
+        # Порядок строк таблицы не влияет на имена и размещение столбцов.
+        for phase in phases:
             first = base // 2 + phase * stride
             refs = [labels[p] for p in offsets[first:first + stride]]
             emit(lines, "", refs)
@@ -417,21 +417,24 @@ def export_tables(folder, offsets, streams, layout, recon):
         idle.append(f"{label:16}EQU 1 << {label}_BIT")
     idle.append("")
     idle.append(annotated("Idle            EQU $", "таблицы смещений столбцов анимации границы тумана"))
+    idle.append("                ; кадры хранятся в обратном порядке")
     idle.append("                ; в каждой паре сначала правый столбец, затем левый для вывода через стек")
     for pair, (base, bits) in enumerate(layout):
         left, right = 2 * pair, 2 * pair + 1
         terms = " | ".join(flags[bit] for bit in reversed(bits))
         idle.append(f".Mask{right}{left}         EQU {terms}")
         table(idle, f".C{right}{left}", base, 2 << len(bits),
-              f"смещения графики C{right}, C{left}, по два слова на комбинацию соседей")
+              f"смещения графики C{right}, C{left}, по два слова на комбинацию соседей",
+              phases=reversed(range(PHASES)))
         idle.append("")
     movement = [
-        annotated("Recon           EQU $", "таблицы смещений столбцов рассеивания тумана"),
-        "                ; для каждого кадра храним шесть смещений слева направо",
+        annotated("Recon           EQU $", "анимация рассеивания тумана"),
+        "                ; кадры хранятся в обратном порядке",
     ]
     for i, name in enumerate(("Center", "E", "SE", "SW", "W", "NW", "NE")):
         table(movement, "." + name, recon + i * PHASES * COLUMNS * 2, COLUMNS,
-              f"рассеивание, {bearings[name]}, смещения столбцов C0..C5 по кадрам")
+              f"рассеивание, {bearings[name]}, смещения столбцов C0..C5 по кадрам",
+              phases=(*reversed(range(PHASES - 1)), PHASES - 1))
         movement.append("")
     # Каждый уникальный непустой столбец сохраняем вместе с командой конца потока.
     directory = folder / "Columns"
