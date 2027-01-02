@@ -31,7 +31,7 @@ FOG_NEIGHBOR    macro
                 ; перенос бита разведки первого игрока из разряда 6 в CY
                 LD A, (BC)
                 ADD A, A    ; << 1
-                ADD A, A    ; << 1
+                ADD A, A    ; << 1                                              ; MAP_META_FOG_PLAYER_1_BIT
                 endm
 ; -----------------------------------------
 ; обновление Render-буфера
@@ -158,7 +158,7 @@ RenderBuffer:
                 ; выбор таблицы по чётности первой строки карты
                 LD HL, Adr.FogBypassEven
                 LD A, (GameSession.WorldInfo + FWorldInfo.MapPosition.Y)
-                RRA
+                RRA                                                             ; FOG_ROW_ODD_BIT
                 JR NC, .FogStart                                                ; переход, если первая строка карты чётная
 
                 LD HL, Adr.FogBypassOdd
@@ -263,7 +263,7 @@ RenderBuffer:
                 LD B, RENDER_FOG_SIDE_COUNT
 
 .FogSide        ; проверка наличия очередного соседа на карте
-                SLA L
+                SLA L                                                           ; обход направлений от FOG_DIR_NE_BIT до FOG_DIR_E_BIT
                 JR NC, .FogSkip                                                 ; переход, если сосед за пределами карты
 
                 EXX

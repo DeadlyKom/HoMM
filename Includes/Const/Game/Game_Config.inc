@@ -12,8 +12,8 @@ GAMEPLAY_AUTOSAVE_ON            EQU 1 << GAMEPLAY_AUTOSAVE_BIT
 ; -----------------------------------------
 ;   флаги работы с графикой
 ; -----------------------------------------
-GRAPHICS_FOG_ANIMATION_BIT      EQU 0x00                                        ; флаг, анимация тумана войны
-GRAPHICS_HEX_GRID_BIT           EQU 0x01                                        ; флаг, сетка поля боя
+GRAPHICS_FOG_ANIMATION_BIT      EQU 0x07                                        ; флаг, анимация тумана войны
+GRAPHICS_HEX_GRID_BIT           EQU 0x06                                        ; флаг, сетка поля боя
 
 GRAPHICS_FOG_ANIMATION_OFF      EQU 0 << GRAPHICS_FOG_ANIMATION_BIT
 GRAPHICS_FOG_ANIMATION_ON       EQU 1 << GRAPHICS_FOG_ANIMATION_BIT

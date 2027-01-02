@@ -2,20 +2,27 @@
                 ifndef _WORLD_RENDER_OBJECT_DRAW_
                 define _WORLD_RENDER_OBJECT_DRAW_
 ; -----------------------------------------
-; отображение объектов "мира"
+; отображение объектов мира и интерфейса
 ; In:
-;   A  - количество объектов в массиве SortBuffer
 ; Out:
 ; Corrupt:
 ; Note:
 ;   обход SortBuffer начинается с области Decal
-;   при переполнении младшего байта адреса обход автоматически продолжается с начала SortBuffer,
-;   что позволяет добавлять Decal с конца, а World и UI с начала буфера без перемещения области Decal
+;   при переполнении младшего байта адреса обход продолжается с начала SortBuffer
+;   Draw.FromUI начинает обход с первого объекта интерфейса в порядке ZOrder
 ; -----------------------------------------
-Draw:           ; инициализация
+Draw:           ; расчёт количества объектов без UI
+.NumUI          EQU $+1                                                         ; количество объектов UI в SortBuffer
+.Num            EQU $+2                                                         ; общее количество объектов в SortBuffer
+                LD BC, #0000                                                    ; B - общее количество объектов, C - количество объектов UI
+                LD A, B
+                SUB C
+                RET Z                                                           ; выход, если нет объектов без UI
+
+                ; начало обхода с первой декали
                 LD B, A
-                LD D, HIGH Adr.SortBuffer                                       ; старший байт адреса SortBuffer
                 LD A, (AddObjects.OffsetDecal)                                  ; смещение начала области Decal
+.Start          LD D, HIGH Adr.SortBuffer                                       ; старший байт адреса SortBuffer
                 LD E, A                                                         ; адрес первого элемента списка
 
 .Loop           ; чтение адреса объекта
@@ -82,6 +89,16 @@ Draw:           ; инициализация
 .NextObject     POP BC
                 DJNZ .Loop
 .RET            RET
+
+.FromUI         ; проверка наличия объектов интерфейса
+                LD A, (.NumUI)
+                OR A
+                RET Z                                                           ; выход, если объекты интерфейса отсутствуют
+
+                ; начало обхода с первого объекта интерфейса
+                LD B, A
+                LD A, (AddObjects.OffsetUI)                                     ; смещение начала области UI
+                JR .Start
 
 .ForcedVisibility; проверка флага принудительного обновления кадра
                 CHECK_VIEW_FLAG FORCED_FRAME_UPDATE_BIT

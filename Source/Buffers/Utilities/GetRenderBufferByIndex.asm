@@ -87,7 +87,7 @@ GetRenderBuffer LD C, A
 
 .Success        PUSH AF
                 LD A, (IX + FDisplayList.Column)                                ; номер первой видимой колонки и флаг чётности строки
-                ADD A, A    ; << 1
+                ADD A, A    ; << 1                                              ; HEX_DL_PARITY_BIT
                 SBC A, A
                 LD B, A     ; если нулевая строка то -1, иначе ноль
                 POP AF

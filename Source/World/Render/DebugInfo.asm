@@ -206,7 +206,7 @@ DebugInfo:      ifdef DEBUG_INFO_WORLD_TIME
 ; отображение количества видимых объектов
 ; ----------------------------------------
                 ifdef DEBUG_INFO_VISIBLE_OBJECTS
-.VisibleObjects LD A, (World.SharedCode.Render.Object.InView.Num)
+.VisibleObjects LD A, (World.SharedCode.Render.Object.Draw.Num)
 .VisibleObjects.Value EQU $+1
                 CP #FF                                                          ; последнее отображённое количество видимых объектов
                 JR Z, .VisibleObjects.CheckFlag
@@ -220,7 +220,7 @@ DebugInfo:      ifdef DEBUG_INFO_WORLD_TIME
                 LD DE, #1712
                 CALL Console.SetCursor
                 RES_FLAG_MODIFY DebugInfo.VisibleObjects.Flag                   ; сброс флага, после завершения отрисовки
-                LD A, (World.SharedCode.Render.Object.InView.Num)
+                LD A, (World.SharedCode.Render.Object.Draw.Num)
                 JP Console.DrawByte
                 endif
 ; -----------------------------------------
